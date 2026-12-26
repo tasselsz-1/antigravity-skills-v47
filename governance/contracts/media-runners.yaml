@@ -1,0 +1,17 @@
+# 共享媒体执行器接口契约（所有业务线通过此公开契约解耦调用）
+schema: 1
+domain: media-runners
+runners:
+  flow-image-runner:
+    invariants: ["0积分默认4x纯1K交付", "热会话防WAF"]
+  flow-video-runner:
+    contract: governance/contracts/flow-video.yaml
+    invariants: ["单飞锁分波生视频", "先720p定稿再<=10s 0积分1080p超分", "跨业务线经flow-video.yaml与flow_video_adapter解耦对接", "严禁3号account_3生视频"]
+  libtv-video-runner:
+    invariants: ["画布0积分暂存", "JSONL断点续跑"]
+  voice-dubbing-studio:
+    invariants: ["默认Colab强释卡/显式白名单local-gpu禁静默降级", "1.0x零拉伸", "单角色0切换", "48kHz/24bit线性混音守恒", "Flow-190ms视觉口型对齐"]
+  colab-video-translate:
+    invariants: ["零SSH优先", "本地仅做零GPU ffmpeg混音"]
+  colab-ssh-rclone:
+    invariants: ["rm -f /tmp/rclone.conf", "colab stop + Active assignments: 0"]

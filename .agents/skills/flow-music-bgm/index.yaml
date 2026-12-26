@@ -1,0 +1,7 @@
+schema: 1
+pipeline: bgm
+# 生视频后 BGM 配乐（独立业务线；全局与工作区各有一份同名 Skill，按名字归属）
+members:
+  - flow-music-bgm
+always_allow: []
+tasks: []

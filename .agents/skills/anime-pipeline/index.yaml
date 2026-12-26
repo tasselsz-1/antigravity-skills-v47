@@ -1,0 +1,231 @@
+schema: 1
+pipeline: anime
+# 业务线成员（项目隔离 D5）：本窗口进入 anime 后，读其他业务线成员一律拒绝；未列入任何业务线的 Skill 视为共享工具
+members:
+  - anime-pipeline
+  - anime-s1-script
+  - anime-s2-character
+  - anime-s3-storyboard-jimeng
+  - anime-s4-jimeng-to-h3
+  - anime-s5-drive-upload
+  - anime-s6-colab-video
+  - anime-b2-jimeng-video
+  - anime-b3-flow-video
+  - h3-chupian
+always_allow:
+  - anime-pipeline/SKILL.md
+  - anime-pipeline/index.yaml
+tasks:
+  - id: s1.script
+    step: S1
+    title: 原视频生剧本与少儿科普分段编剧
+    triggers:
+      - 第一步
+      - 原视频生剧本
+      - 视频转剧本
+      - 拆原视频写剧本
+      - 写少儿科普剧本
+      - 改一集剧本
+      - 同步重建剧本总稿
+      - anime-s1
+    cards:
+      - anime-s1-script/CARD.md
+      - anime-s1-script/references/01-series-bible-and-cast.md
+      - anime-s1-script/references/02-12x15s-beat-formula.md
+      - anime-s1-script/references/03-anti-continuity-errors.md
+      - anime-s1-script/references/04-source-video-adaptation.md
+    linked: []
+    runners: []
+    inputs:
+      - 参考原视频或原创少儿科普主题
+    outputs:
+      - 00_项目策划与设定总纲.md
+      - 分卷剧本与完整合集_N集剧本总稿.md
+    next: s2.character
+
+  - id: s2.character
+    step: S2
+    title: 角色生成与单集增量资产建库
+    triggers:
+      - 第二步
+      - 角色生成
+      - 生成角色设定图
+      - 单集建库
+      - 立IP建系列
+      - 补新角色和场景
+      - 做多人物身高联图
+      - anime-s2
+    cards:
+      - anime-s2-character/CARD.md
+      - anime-s2-character/references/01-characters-and-anchors.md
+      - anime-s2-character/references/02-scenes-and-scale-rule.md
+      - anime-s2-character/references/03-image-backend-and-qc.md
+    linked: []
+    runners:
+      - flow-image-runner
+    inputs:
+      - 本集剧本 + 既有 series.json
+    outputs:
+      - series.json + 封板 refs/（角色/场景/身高联图/可选声线母本）
+    next: s3.storyboard
+
+  - id: s3.storyboard
+    step: S3
+    title: 剧本生黑白宫格故事板与即梦提示词
+    triggers:
+      - 第三步
+      - 剧本生分镜
+      - 画故事板
+      - 生成即梦提示词
+      - 修改分镜单格
+      - 故事板拼图
+      - anime-s3
+    cards:
+      - anime-s3-storyboard-jimeng/CARD.md
+      - anime-s3-storyboard-jimeng/references/01-script-to-episode-json.md
+      - anime-s3-storyboard-jimeng/references/02-jimeng-18slot-prompts.md
+      - anime-s3-storyboard-jimeng/references/03-storyboard-pitfalls-17.md
+    linked:
+      - path: anime-s2-character/references/03-image-backend-and-qc.md
+        reason: 第三步画故事板共用三路生图后端确认与视觉质检规范
+    runners:
+      - flow-image-runner
+    inputs:
+      - 本集剧本 + series.json + refs/
+    outputs:
+      - epNN/episode.json + storyboards/故事板_SXX.png + prompts/2_视频_SXX.txt
+    next: s4.h3.convert
+
+  - id: b2.jimeng
+    step: B2
+    title: 分叉点2：即梦画布生视频与回流验片拼接
+    triggers:
+      - 分叉点2
+      - 走即梦生视频
+      - 即梦画布出视频
+      - 即梦验片
+      - 抽帧审片
+      - 补拍替换
+      - 拼合成片
+      - anime-b2
+    cards:
+      - anime-b2-jimeng-video/CARD.md
+      - anime-b2-jimeng-video/references/jimeng-canvas-sop.md
+      - anime-b2-jimeng-video/references/clip-qc-and-delivery.md
+    linked: []
+    runners: []
+    inputs:
+      - epNN/prompts/2_视频_SXX.txt + 即梦画布制作总控索引.md
+    outputs:
+      - epNN/clips/*.mp4 + epNN/review/*_帧.jpg + 整集无损拼接成片 + log.md
+    next: ""
+
+  - id: b3.flow
+    step: B3
+    title: 分叉点3：Google Flow Omni 分段出片与物理硬切封板
+    triggers:
+      - 分叉点3
+      - 动漫Flow出片
+      - 走Flow生视频
+      - 即梦转Omni
+      - Omni分段出片
+      - anime-b3
+    cards:
+      - anime-b3-flow-video/CARD.md
+      - anime-b3-flow-video/references/omni-format-card.md
+    linked: []
+    runners:
+      - flow-video-runner
+    inputs:
+      - epNN/episode.json + epNN/prompts/2_视频_SXX.txt + series.json + refs/
+    outputs:
+      - flow_video_job.json + 720p/1080p 分段硬切拼接成片 + *_qc_contact.jpg + *_SEALED_MANIFEST.json
+    next: ""
+
+  - id: s4.h3.convert
+    step: S4
+    title: 即梦提示词转 H3 提示词与封包
+    triggers:
+      - 第四步
+      - 即梦转H3
+      - 即梦提示词转h3提示词
+      - 转H3专用
+      - 打包H3任务
+      - 校验H3提示词
+      - anime-s4
+      - 改H3提示词
+      - h3提示词错误
+      - H3提示词
+    cards:
+      - anime-s4-jimeng-to-h3/CARD.md
+      - anime-s4-jimeng-to-h3/references/h3-prompt-conversion.md
+    linked: []
+    runners: []
+    inputs:
+      - epNN/prompts/2_视频_SXX.txt + series.json + episode.json + refs/ + storyboards/
+      - 或零散即梦提示词 + 本地角色图 + 故事板
+    outputs:
+      - epNN/h3_jobs/manifest.json
+      - epNN/h3_jobs/comfyui_api_SXX.json
+      - epNN/h3_jobs/h3_prompt_SXX.txt
+      - epNN/H3任务核对单.md
+    next: s5.h3.upload
+
+  - id: s5.h3.upload
+    step: S5
+    title: 网盘上传到 Google Drive 与远端校验
+    triggers:
+      - 第五步
+      - 网盘上传
+      - 上传网盘
+      - 传到G盘
+      - 同步到Google Drive
+      - 上传H3素材包
+      - anime-s5
+      - 上传G盘
+      - 刷新网盘
+    cards:
+      - anime-s5-drive-upload/CARD.md
+      - anime-s5-drive-upload/references/gdrive-upload-sop.md
+    linked: []
+    runners: []
+    inputs:
+      - epNN/h3_jobs/manifest.json
+      - refs/
+      - epNN/storyboards/
+    outputs:
+      - gdrive:ai_anime/<系列名> 远端核验通过
+      - epNN/h3_jobs/upload_receipt.json
+      - epNN/网盘上传核对单.md
+    next: s6.h3.colab
+
+  - id: s6.h3.colab
+    step: S6
+    title: Colab 上云生视频与抽帧质检拼接
+    triggers:
+      - 第六步
+      - Colab生视频
+      - H3上云出片
+      - 启动Colab跑H3
+      - 跑manifest出片
+      - Colab出视频
+      - anime-s6
+      - H3出片质检
+      - 拼接H3成片
+    cards:
+      - anime-s6-colab-video/CARD.md
+      - anime-s6-colab-video/references/colab-h3-ops-and-qc.md
+    linked:
+      - path: anime-s5-drive-upload/references/gdrive-upload-sop.md
+        reason: upload_receipt.json 指纹过期时第六步会自动调用第五步同步，需对照回执契约与代理排查
+    runners:
+      - colab-ssh-rclone
+    inputs:
+      - epNN/h3_jobs/manifest.json
+      - epNN/h3_jobs/upload_receipt.json
+    outputs:
+      - epNN/clips/*_h3.mp4
+      - epNN/review/*_帧.jpg
+      - epNN/EPNN_H3成片.mp4
+      - log.md
+    next: ""

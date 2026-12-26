@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大管家 · 全剧常驻总控台</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --shadow: 0 1px 3px rgba(15, 23, 42, .06), 0 4px 16px rgba(15, 23, 42, .04);
+      --radius: 14px;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #263244;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, .16);
+      --ok: #34d399;
+      --ok-soft: rgba(16, 185, 129, .16);
+      --warn: #fbbf24;
+      --warn-soft: rgba(245, 158, 11, .16);
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, .16);
+      --purple: #c4b5fd;
+      --purple-soft: rgba(124, 58, 237, .2);
+      --shadow: 0 2px 12px rgba(0, 0, 0, .35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1420px; margin: 0 auto; padding: 18px 20px 64px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px 18px; box-shadow: var(--shadow); margin-bottom: 16px;
+    }
+    .brand h1 { margin: 0; font-size: 19px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .brand .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .live-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); display: inline-block; box-shadow: 0 0 0 4px var(--ok-soft); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button {
+      font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); padding: 7px 12px; font-size: 13px; font-weight: 600;
+      transition: transform .08s, background .15s, border-color .15s;
+    }
+    button:hover { border-color: var(--accent); background: var(--accent-soft); }
+    button:active { transform: scale(.98); }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.primary:hover { filter: brightness(1.06); }
+    button.small { padding: 4px 9px; font-size: 12px; border-radius: 8px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    @media (max-width: 1024px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px 16px; box-shadow: var(--shadow); cursor: pointer; transition: border-color .15s;
+    }
+    .kpi:hover { border-color: var(--accent); }
+    .kpi .k-label { font-size: 12px; color: var(--muted); }
+    .kpi .k-val { font-size: 24px; font-weight: 800; margin: 4px 0 2px; letter-spacing: -.02em; }
+    .kpi .k-sub { font-size: 12px; color: var(--muted); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tab {
+      padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+    }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .b-ok { background: var(--ok-soft); color: var(--ok); }
+    .b-warn { background: var(--warn-soft); color: var(--warn); }
+    .b-danger { background: var(--danger-soft); color: var(--danger); }
+    .b-accent { background: var(--accent-soft); color: var(--accent); }
+    .b-purple { background: var(--purple-soft); color: var(--purple); }
+    .b-muted { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px;
+    }
+    .card-hd { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+    .card-title { font-size: 16px; font-weight: 700; margin: 0; }
+    .muted { color: var(--muted); font-size: 12.5px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 1100px) { .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 780px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    .ep-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 10px; margin-top: 10px; }
+    .ep-box {
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: var(--surface-2);
+    }
+    .ep-box .ep-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .ep-box .ep-name { font-weight: 700; font-size: 13px; }
+    .ep-box .ep-txt { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .ep-box .ep-next { font-size: 12px; color: var(--accent); margin-top: 5px; font-weight: 600; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+    input[type="text"], select, textarea {
+      font: inherit; font-size: 13px; color: var(--text); background: var(--surface);
+      border: 1px solid var(--border); border-radius: 9px; padding: 7px 11px;
+    }
+    .bar-bg { height: 7px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; margin: 8px 0; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+    .dec-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
+    .dec-btn.sel-prioritize { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .dec-btn.sel-hold { background: var(--warn); color: #fff; border-color: var(--warn); }
+    .dec-btn.sel-archive { background: var(--muted); color: #fff; border-color: var(--muted); }
+    .triage-item {
+      display: flex; gap: 12px; align-items: flex-start; padding: 12px;
+      border: 1px solid var(--border); border-radius: 11px; background: var(--surface-2); margin-bottom: 9px;
+    }
+    .triage-item.is-done { opacity: .62; }
+    .mail-item {
+      border: 1px solid var(--border); border-radius: 11px; padding: 12px 14px;
+      background: var(--surface-2); margin-bottom: 10px;
+    }
+    .mail-item.prio { border-left: 4px solid var(--accent); }
+    .modal-mask {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, .55); display: none;
+      align-items: center; justify-content: center; padding: 18px; z-index: 999;
+    }
+    .modal-mask.open { display: flex; }
+    .modal {
+      width: min(960px, 100%); max-height: 90vh; overflow: auto;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px 22px; box-shadow: 0 20px 60px rgba(0, 0, 0, .35);
+    }
+    .path-chip {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 12px;
+      padding: 4px 9px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-2); cursor: pointer; margin: 3px 5px 3px 0;
+    }
+    .path-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .toast {
+      position: fixed; right: 20px; bottom: 20px; background: #0f172a; color: #fff;
+      padding: 10px 15px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,.25); opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 1200;
+    }
+    .toast.show { opacity: 1; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .code-box {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px;
+      padding: 10px 12px; white-space: pre-wrap; word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <h1><span class="live-dot"></span> 大管家 · 全剧常驻总控台</h1>
+        <div class="sub" id="subLine">加载实时数据中…</div>
+      </div>
+      <div class="actions">
+        <button id="btnRefresh" class="primary">🔄 实时核盘</button>
+        <button id="btnMailCheck">📬 巡检 QQ 邮箱</button>
+        <button id="btnExport">📋 复制决策单</button>
+        <button id="btnTheme">🌓 主题</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <nav class="tabs" id="tabBar">
+      <button class="tab active" data-view="active">🎬 正在制作（分集追踪）</button>
+      <button class="tab" data-view="all">🗂️ 全剧总览（23 档）</button>
+      <button class="tab" data-view="triage">⚡ 待拍板清单</button>
+      <button class="tab" data-view="funnel">📊 产能漏斗与核盘</button>
+      <button class="tab" data-view="mail">📬 QQ 邮箱哨兵（只读）</button>
+    </nav>
+
+    <main id="mainView"></main>
+  </div>
+
+  <div class="modal-mask" id="modalMask">
+    <div class="modal" id="modalBody"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STAGE_LABELS = {
+      online: '已上线运营',
+      producing_launch: '主力在制 / 待发',
+      ready_stock: '成片待发 / 测流',
+      stock_wip: '存量片库 / 待精修',
+      incubating: '剧本孵化 / 储备',
+      paused: '冻结 / 暂停',
+    };
+    const EP_STATUS_META = {
+      done: { cls: 'b-ok', txt: '成片封板' },
+      review: { cls: 'b-purple', txt: '待你终审' },
+      in_progress: { cls: 'b-accent', txt: '制作中' },
+      warn: { cls: 'b-warn', txt: '需处理' },
+      planned: { cls: 'b-muted', txt: '未开动' },
+      paused: { cls: 'b-muted', txt: '已冻结' },
+    };
+    const DEC_LABELS = {
+      prioritize: '🟢 优先推进',
+      hold: '🟡 暂缓观察',
+      archive: '⚪ 归档封存',
+    };
+
+    const state = {
+      snap: null,
+      view: 'active',
+      search: '',
+      stageFilter: 'all',
+      decFilter: 'all',
+      mailTab: 'priority',
+      modalShowId: null,
+    };
+
+    const esc = (s) => String(s ?? '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    async function api(url, opts = {}) {
+      const res = await fetch(url, {
+        headers: { 'Content-Type': 'application/json' },
+        ...opts,
+      });
+      const data = await res.json();
+      if (!res.ok || data.ok === false) {
+        throw new Error(data.error || ('HTTP ' + res.status));
+      }
+      return data;
+    }
+
+    async function loadSnapshot(refresh = false, includeMail = false) {
+      try {
+        const data = refresh
+          ? await api('/api/refresh', { method: 'POST', body: JSON.stringify({ include_mail: includeMail }) })
+          : await api('/api/snapshot');
+        state.snap = data.snapshot;
+        renderAll();
+        if (refresh) toast('已完成全盘本地与 G 盘实时核盘');
+      } catch (e) {
+        toast('刷新失败：' + e.message);
+      }
+    }
+
+    async function saveShowDecision(showId, decision, note) {
+      try {
+        const show = (state.snap?.shows || []).find(s => s.id === showId);
+        const finalNote = note !== undefined ? note : (show?.userNote || '');
+        const nextDec = decision !== undefined ? decision : (show?.userDecision || '');
+        await api('/api/decisions', {
+          method: 'POST',
+          body: JSON.stringify({ shows: { [showId]: { decision: nextDec, note: finalNote } } }),
+        });
+        if (show) {
+          show.userDecision = nextDec;
+          show.userNote = finalNote;
+        }
+        if (state.snap?.decisions?.shows) {
+          if (!nextDec && !finalNote) delete state.snap.decisions.shows[showId];
+          else state.snap.decisions.shows[showId] = { decision: nextDec, note: finalNote };
+          state.snap.summary.decisions_marked = Object.keys(state.snap.decisions.shows).length;
+        }
+        renderKPIs();
+        renderView();
+        if (state.modalShowId === showId) openModal(showId);
+        toast('决策已写入本地 board_decisions.json');
+      } catch (e) {
+        toast('保存失败：' + e.message);
+      }
+    }
+
+    async function saveTriage(tid, done, note) {
+      try {
+        const item = (state.snap?.triage || []).find(t => t.id === tid);
+        const finalDone = done !== undefined ? done : Boolean(item?.done);
+        const finalNote = note !== undefined ? note : (item?.userNote || '');
+        await api('/api/decisions', {
+          method: 'POST',
+          body: JSON.stringify({ triage: { [tid]: { done: finalDone, note: finalNote } } }),
+        });
+        if (item) {
+          item.done = finalDone;
+          item.userNote = finalNote;
+        }
+        const doneCnt = (state.snap?.triage || []).filter(t => t.done).length;
+        state.snap.summary.triage_done = doneCnt;
+        state.snap.summary.triage_open = (state.snap?.triage || []).length - doneCnt;
+        renderKPIs();
+        renderView();
+        toast('待办状态已落盘保存');
+      } catch (e) {
+        toast('保存失败：' + e.message);
+      }
+    }
+
+    async function openLocalPath(p) {
+      try {
+        await api('/api/open-path', { method: 'POST', body: JSON.stringify({ path: p }) });
+        toast('已在资源管理器打开：' + p);
+      } catch (e) {
+        toast('无法打开目录：' + e.message);
+      }
+    }
+
+    async function runMailCheck() {
+      const btn = document.getElementById('btnMailCheck');
+      btn.disabled = true;
+      btn.textContent = '⏳ 正在只读巡检…';
+      try {
+        const res = await api('/api/mail/check', { method: 'POST', body: '{}' });
+        state.snap.mail = res.mail;
+        state.snap.summary.mail_priority_count = res.mail.priority_count || 0;
+        state.snap.summary.mail_new_priority_count = res.mail.new_priority_count || 0;
+        state.snap.summary.mail_unread_priority_count = res.mail.unread_priority_count || 0;
+        renderAll();
+        toast(res.mail.status_message || '邮箱巡检完成');
+      } catch (e) {
+        toast('邮箱巡检异常：' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '📬 巡检 QQ 邮箱';
+      }
+    }
+
+    async function ackMail() {
+      try {
+        const res = await api('/api/mail/ack', { method: 'POST', body: '{}' });
+        state.snap.mail = res.mail;
+        state.snap.summary.mail_new_priority_count = 0;
+        renderAll();
+        toast('已本地标为已知（未改动邮箱服务器）');
+      } catch (e) {
+        toast('操作失败：' + e.message);
+      }
+    }
+
+    async function copyExport() {
+      try {
+        const res = await api('/api/export-markdown');
+        await navigator.clipboard.writeText(res.markdown);
+        toast('已复制 Markdown 决策同步单到剪贴板，可直接发给大管家！');
+      } catch (e) {
+        toast('复制失败：' + e.message);
+      }
+    }
+
+    function renderKPIs() {
+      const s = state.snap;
+      if (!s) return;
+      const sum = s.summary;
+      const mail = s.mail || {};
+      const mailVal = !mail.configured
+        ? '未绑定'
+        : `${mail.priority_count || 0} 封重点`;
+      const mailSub = !mail.configured
+        ? '点此查看 1 分钟只读授权引导'
+        : `未读重点 ${mail.unread_priority_count || 0} · 新增 ${mail.new_priority_count || 0}`;
+
+      document.getElementById('subLine').textContent =
+        `北极星：${s.steward.north_star} ｜ 最近核盘：${s.generated_at} ｜ 记忆 ${s.steward.memory_active} 条 · 派单 ${s.steward.dispatches_total} 条`;
+
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="kpi" onclick="switchView('active')">
+          <div class="k-label">主力在制焦点</div>
+          <div class="k-val">${sum.active_focus_shows} 档</div>
+          <div class="k-sub">共跟踪 ${sum.total_shows} 档节目</div>
+        </div>
+        <div class="kpi" onclick="switchView('all')">
+          <div class="k-label">已完成成片（实时核盘）</div>
+          <div class="k-val">${sum.total_done_eps} 集</div>
+          <div class="k-sub">当前已上线 ${sum.total_online_eps} 集</div>
+        </div>
+        <div class="kpi" onclick="switchView('triage')">
+          <div class="k-label">待拍板关键事项</div>
+          <div class="k-val">${sum.triage_open} / ${sum.triage_total}</div>
+          <div class="k-sub">已勾选完成 ${sum.triage_done} 项</div>
+        </div>
+        <div class="kpi" onclick="switchView('all')">
+          <div class="k-label">已落盘节目决策</div>
+          <div class="k-val">${sum.decisions_marked} 档</div>
+          <div class="k-sub">自动写入 board_decisions.json</div>
+        </div>
+        <div class="kpi" onclick="switchView('mail')">
+          <div class="k-label">QQ 邮箱哨兵（只读）</div>
+          <div class="k-val" style="color:${mail.new_priority_count > 0 ? 'var(--danger)' : 'var(--accent)'}">${esc(mailVal)}</div>
+          <div class="k-sub">${esc(mailSub)}</div>
+        </div>
+      `;
+
+      // Update mail tab badge
+      const mailTabBtn = document.querySelector('.tab[data-view="mail"]');
+      if (mailTabBtn) {
+        const badgeTxt = mail.new_priority_count > 0
+          ? ` (${mail.new_priority_count} 新)`
+          : (mail.configured ? ` (${mail.priority_count || 0})` : ' (待绑)');
+        mailTabBtn.textContent = '📬 QQ 邮箱哨兵' + badgeTxt;
+      }
+    }
+
+    function decButtonsHtml(show) {
+      const d = show.userDecision || '';
+      const toggle = (val) => d === val ? '' : val;
+      return `
+        <div class="dec-row">
+          <button class="small dec-btn ${d === 'prioritize' ? 'sel-prioritize' : ''}" onclick="event.stopPropagation(); saveShowDecision('${esc(show.id)}', '${toggle('prioritize')}')">🟢 优先</button>
+          <button class="small dec-btn ${d === 'hold' ? 'sel-hold' : ''}" onclick="event.stopPropagation(); saveShowDecision('${esc(show.id)}', '${toggle('hold')}')">🟡 暂缓</button>
+          <button class="small dec-btn ${d === 'archive' ? 'sel-archive' : ''}" onclick="event.stopPropagation(); saveShowDecision('${esc(show.id)}', '${toggle('archive')}')">⚪ 归档</button>
+          <button class="small" onclick="event.stopPropagation(); openModal('${esc(show.id)}')">详情 / 备注 →</button>
+        </div>
+      `;
+    }
+
+    function renderActiveView() {
+      const shows = (state.snap?.shows || []).filter(s => s.activeFocus);
+      return shows.map(s => {
+        const probes = (s.liveProbes || []).map(p =>
+          `<span class="badge ${p.exists ? 'b-ok' : 'b-warn'}">${esc(p.label)}：${p.exists ? p.count + ' 项' : '离线'}${p.latest_mtime ? ' · ' + esc(p.latest_mtime) : ''}</span>`
+        ).join(' ');
+        const paths = (s.paths || []).map(p =>
+          `<span class="path-chip" data-open-path="${esc(p)}">📂 ${esc(p.split('\\').slice(-2).join('\\'))}</span>`
+        ).join('');
+        const eps = (s.episodes || []).map(ep => {
+          const m = EP_STATUS_META[ep.status] || { cls: 'b-muted', txt: ep.status };
+          return `
+            <div class="ep-box">
+              <div class="ep-top">
+                <span class="ep-name">${esc(ep.ep)} <span class="muted">${esc(ep.sub || '')}</span></span>
+                <span class="badge ${m.cls}">${esc(ep.stageText || m.txt)}</span>
+              </div>
+              <div style="font-size:12.5px;font-weight:600">${esc(ep.title)}</div>
+              <div class="ep-txt">${esc(ep.detail)}</div>
+              <div class="ep-next">下一步：${esc(ep.next)}</div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <section class="card">
+            <div class="card-hd">
+              <div>
+                <h2 class="card-title">${esc(s.title)} <span class="badge b-accent">${esc(s.priority)}</span> ${s.userDecision ? `<span class="badge b-ok">${esc(DEC_LABELS[s.userDecision] || '')}</span>` : ''}</h2>
+                <div class="muted">${esc(s.alias)} ｜ 成片 ${s.doneEps}/${s.totalEps} ｜ ${esc(s.rightsLabel || '')}</div>
+              </div>
+              <div>${decButtonsHtml(s)}</div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${probes}</div>
+            <div style="font-size:13px;margin-bottom:6px"><strong>当前进展：</strong>${esc(s.currentHeadline)}</div>
+            <div style="font-size:13px;margin-bottom:6px;color:var(--warn)"><strong>当前卡点：</strong>${esc(s.blocker)}</div>
+            <div style="font-size:13px;margin-bottom:8px;color:var(--accent)"><strong>建议动作：</strong>${esc(s.nextAction)}</div>
+            <div style="margin-bottom:8px">${paths}</div>
+            <div class="ep-grid">${eps}</div>
+          </section>
+        `;
+      }).join('');
+    }
+
+    function renderAllView() {
+      const q = state.search.trim().toLowerCase();
+      const shows = (state.snap?.shows || []).filter(s => {
+        if (state.stageFilter !== 'all' && s.stage !== state.stageFilter) return false;
+        if (state.decFilter !== 'all') {
+          if (state.decFilter === 'unmarked' && s.userDecision) return false;
+          if (state.decFilter !== 'unmarked' && s.userDecision !== state.decFilter) return false;
+        }
+        if (q) {
+          const blob = `${s.title} ${s.alias} ${s.track} ${s.currentHeadline} ${s.blocker} ${s.userNote}`.toLowerCase();
+          if (!blob.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const filtersHtml = `
+        <div class="filters">
+          <input type="text" placeholder="搜索剧名 / 进度 / 备注…" value="${esc(state.search)}" oninput="state.search=this.value; renderView()" style="min-width:240px" />
+          <select onchange="state.stageFilter=this.value; renderView()">
+            <option value="all" ${state.stageFilter==='all'?'selected':''}>全部阶段 (${state.snap.shows.length})</option>
+            ${Object.entries(STAGE_LABELS).map(([k, v]) => `<option value="${k}" ${state.stageFilter===k?'selected':''}>${v}</option>`).join('')}
+          </select>
+          <select onchange="state.decFilter=this.value; renderView()">
+            <option value="all" ${state.decFilter==='all'?'selected':''}>全部决策状态</option>
+            <option value="prioritize" ${state.decFilter==='prioritize'?'selected':''}>🟢 优先推进</option>
+            <option value="hold" ${state.decFilter==='hold'?'selected':''}>🟡 暂缓观察</option>
+            <option value="archive" ${state.decFilter==='archive'?'selected':''}>⚪ 归档封存</option>
+            <option value="unmarked" ${state.decFilter==='unmarked'?'selected':''}>未标记</option>
+          </select>
+          <span class="muted">当前显示 ${shows.length} 档</span>
+        </div>
+      `;
+
+      const cardsHtml = shows.map(s => {
+        const pct = s.totalEps > 0 ? Math.min(100, Math.round((s.doneEps / s.totalEps) * 100)) : 0;
+        const rCls = s.rightsTone === 'success' ? 'b-ok' : (s.rightsTone === 'danger' ? 'b-danger' : 'b-warn');
+        return `
+          <div class="card" style="cursor:pointer;margin-bottom:0" onclick="openModal('${esc(s.id)}')">
+            <div class="card-hd" style="margin-bottom:6px">
+              <div>
+                <div style="font-weight:700;font-size:15px">${esc(s.title)}</div>
+                <div class="muted">${esc(s.track)} · ${esc(STAGE_LABELS[s.stage] || s.stage)}</div>
+              </div>
+              <span class="badge b-accent">${esc(s.priority)}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:12px">
+              <span>成片：<strong>${s.doneEps}</strong> / ${s.totalEps || '?'}</span>
+              <span>已上线：${s.onlineEps}</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+            ${s.rightsLabel ? `<div style="margin-bottom:6px"><span class="badge ${rCls}">${esc(s.rightsLabel)}</span></div>` : ''}
+            <div style="font-size:12.5px;margin-bottom:6px">${esc(s.currentHeadline)}</div>
+            ${s.userNote ? `<div class="badge b-purple" style="white-space:normal;border-radius:8px;margin-bottom:4px">备注：${esc(s.userNote)}</div>` : ''}
+            ${decButtonsHtml(s)}
+          </div>
+        `;
+      }).join('');
+
+      return filtersHtml + `<div class="grid-3">${cardsHtml}</div>`;
+    }
+
+    function renderTriageView() {
+      const groups = {};
+      for (const item of (state.snap?.triage || [])) {
+        (groups[item.group] = groups[item.group] || []).push(item);
+      }
+      return Object.entries(groups).map(([grp, items]) => `
+        <section class="card">
+          <h3 class="card-title" style="margin-bottom:12px">${esc(grp)}</h3>
+          ${items.map(t => `
+            <div class="triage-item ${t.done ? 'is-done' : ''}">
+              <input type="checkbox" ${t.done ? 'checked' : ''} onchange="saveTriage('${esc(t.id)}', this.checked)" style="margin-top:4px;transform:scale(1.2)" />
+              <div style="flex:1">
+                <div style="font-weight:700;font-size:14px">${esc(t.title)}</div>
+                <div class="muted" style="margin:3px 0 6px">${esc(t.meta)} ｜ 建议：<strong style="color:var(--accent)">${esc(t.suggest)}</strong></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                  <input type="text" placeholder="写一句拍板备注后回车或失焦自动保存…" value="${esc(t.userNote || '')}"
+                    data-triage-note="${esc(t.id)}"
+                    onblur="handleTriageNoteBlur(this)"
+                    onkeydown="if(event.key==='Enter'){this.blur();}" style="flex:1;min-width:240px" />
+                  <button class="small" onclick="openModal('${esc(t.showId)}')">查看对应剧集</button>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </section>
+      `).join('');
+    }
+
+    function renderFunnelView() {
+      const probes = state.snap?.live_probes || [];
+      const shows = state.snap?.shows || [];
+      const st = state.snap?.steward || {};
+
+      const probeRows = probes.map(p => `
+        <tr>
+          <td><strong>${esc(p.label)}</strong></td>
+          <td><span class="badge ${p.exists ? 'b-ok' : 'b-danger'}">${p.exists ? '在线' : '未找到'}</span></td>
+          <td><strong>${p.count}</strong></td>
+          <td class="muted">${esc(p.latest_mtime || '-')}</td>
+          <td class="muted">${esc((p.sample_names || []).slice(0, 3).join(' / '))}</td>
+          <td><button class="small" data-open-path="${esc(p.path)}">📂 打开</button></td>
+        </tr>
+      `).join('');
+
+      const funnelRows = shows.map(s => {
+        const f = s.funnel || {};
+        return `
+          <tr>
+            <td><a href="#" onclick="event.preventDefault();openModal('${esc(s.id)}')" style="color:var(--accent);font-weight:600;text-decoration:none">${esc(s.title)}</a></td>
+            <td>${esc(STAGE_LABELS[s.stage] || s.stage)}</td>
+            <td>${f.script || 0}</td>
+            <td>${f.storyboard || 0}</td>
+            <td>${f.video || 0}</td>
+            <td><strong>${f.final || s.doneEps || 0}</strong></td>
+            <td>${f.online || s.onlineEps || 0}</td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <section class="card">
+          <div class="card-hd">
+            <h3 class="card-title">实时磁盘与 G 盘核盘探针（${probes.length} 路）</h3>
+            <span class="muted">大管家总账 ${st.projects_count} 项 · 派单 ${st.dispatches_total} 条 · 信箱未结 ${st.open_mailbox} 条</span>
+          </div>
+          <table>
+            <thead><tr><th>探针</th><th>状态</th><th>数量</th><th>最新改动</th><th>最新样本</th><th>操作</th></tr></thead>
+            <tbody>${probeRows}</tbody>
+          </table>
+        </section>
+        <section class="card">
+          <h3 class="card-title" style="margin-bottom:10px">全盘 23 档产能漏斗</h3>
+          <table>
+            <thead><tr><th>节目</th><th>阶段</th><th>剧本</th><th>分镜/故事板</th><th>视频生成</th><th>成片</th><th>已上线</th></tr></thead>
+            <tbody>${funnelRows}</tbody>
+          </table>
+        </section>
+      `;
+    }
+
+    function renderMailView() {
+      const m = state.snap?.mail || {};
+      const msgs = state.mailTab === 'priority' ? (m.priority_messages || []) : (m.recent_messages || []);
+      const setupCard = !m.configured ? `
+        <section class="card" style="border-color:var(--accent)">
+          <h3 class="card-title" style="margin-bottom:8px">🔐 1 分钟完成 QQ 邮箱只读绑定（授权码绝不入聊天/不落盘）</h3>
+          <ol style="margin:6px 0 12px 18px;font-size:13.5px">
+            <li>登录网页版 QQ 邮箱 → 右上角<strong>设置</strong> → <strong>账号</strong> → 下滑开启 <strong>IMAP/SMTP服务</strong>，生成 <strong>16 位授权码</strong>。</li>
+            <li>双击桌面快捷方式 <strong>配置QQ邮箱只读授权码.bat</strong>（隐藏输入，仅写入你当前 Windows 用户环境变量 <code>QQ_MAIL_IMAP_AUTH_CODE</code>）。</li>
+            <li>回到本页点上方 <strong>🔄 立即巡检</strong> 即刻拉取，后台每 ${m.poll_interval_minutes || 15} 分钟自动静默只读巡检，无需重启服务。</li>
+          </ol>
+          <div class="code-box">随时一键解除绑定（PowerShell 执行）：[Environment]::SetEnvironmentVariable("QQ_MAIL_IMAP_AUTH_CODE", $null, "User")</div>
+        </section>
+      ` : '';
+
+      const listHtml = msgs.length ? msgs.map(item => `
+        <div class="mail-item ${item.is_priority ? 'prio' : ''}">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;margin-bottom:4px">
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+              ${item.is_new ? '<span class="badge b-danger">NEW</span>' : ''}
+              ${item.unread ? '<span class="badge b-warn">未读</span>' : '<span class="badge b-muted">已读</span>'}
+              <span class="badge ${item.is_priority ? 'b-accent' : 'b-muted'}">${esc(item.category_label)}</span>
+              <strong>${esc(item.subject)}</strong>
+            </div>
+            <span class="muted">${esc(item.date)}</span>
+          </div>
+          <div class="muted" style="margin-bottom:4px">发件人：${esc(item.from_name)} &lt;${esc(item.from_addr)}&gt; ${item.matched_rules?.length ? '｜命中：' + esc(item.matched_rules.join(', ')) : ''}</div>
+          <div style="font-size:13px">${esc(item.snippet || '(无正文预览)')}</div>
+        </div>
+      `).join('') : `<div class="muted" style="padding:18px 0">暂无匹配邮件。</div>`;
+
+      return `
+        ${setupCard}
+        <section class="card">
+          <div class="card-hd">
+            <div>
+              <h3 class="card-title">QQ 邮箱只读哨兵 <span class="badge b-ok">INBOX readonly=True</span></h3>
+              <div class="muted">账号：${esc(m.account_masked || '未配置')} ｜ 状态：${esc(m.status_message || '')} ｜ 最近巡检：${esc(m.checked_at || '尚未巡检')}</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="small ${state.mailTab==='priority'?'primary':''}" onclick="state.mailTab='priority';renderView()">重点来信 (${(m.priority_messages||[]).length})</button>
+              <button class="small ${state.mailTab==='recent'?'primary':''}" onclick="state.mailTab='recent';renderView()">最新收件 (${(m.recent_messages||[]).length})</button>
+              <button class="small" onclick="runMailCheck()">🔄 立即巡检</button>
+              ${(m.new_priority_count || 0) > 0 ? '<button class="small" onclick="ackMail()">✓ 标为已知</button>' : ''}
+            </div>
+          </div>
+          ${listHtml}
+        </section>
+      `;
+    }
+
+    function renderView() {
+      const el = document.getElementById('mainView');
+      if (!state.snap) return;
+      if (state.view === 'active') el.innerHTML = renderActiveView();
+      else if (state.view === 'all') el.innerHTML = renderAllView();
+      else if (state.view === 'triage') el.innerHTML = renderTriageView();
+      else if (state.view === 'funnel') el.innerHTML = renderFunnelView();
+      else if (state.view === 'mail') el.innerHTML = renderMailView();
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderView();
+    }
+
+    function switchView(v) {
+      state.view = v;
+      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+      renderView();
+    }
+
+    function openModal(showId) {
+      const s = (state.snap?.shows || []).find(x => x.id === showId);
+      if (!s) return;
+      state.modalShowId = showId;
+      const paths = (s.paths || []).map(p =>
+        `<span class="path-chip" data-open-path="${esc(p)}">📂 ${esc(p)}</span>`
+      ).join('') || '<span class="muted">暂无目录</span>';
+      const wins = (s.windows || []).map(w =>
+        `<span class="path-chip" onclick="navigator.clipboard.writeText('conversation://${esc(w.id)}');toast('已复制会话链接')">🪟 ${esc(w.label)}</span>`
+      ).join('') || '<span class="muted">暂无关联窗口</span>';
+      const eps = (s.episodes || []).map(ep => {
+        const m = EP_STATUS_META[ep.status] || { cls: 'b-muted', txt: ep.status };
+        return `<tr><td><strong>${esc(ep.ep)}</strong><div class="muted">${esc(ep.sub||'')}</div></td><td><span class="badge ${m.cls}">${esc(ep.stageText||m.txt)}</span></td><td>${esc(ep.title)}<div class="muted">${esc(ep.detail)}</div></td><td style="color:var(--accent);font-weight:600">${esc(ep.next)}</td></tr>`;
+      }).join('');
+
+      document.getElementById('modalBody').innerHTML = `
+        <div class="card-hd">
+          <div>
+            <h2 class="card-title">${esc(s.title)} <span class="badge b-accent">${esc(s.priority)}</span></h2>
+            <div class="muted">${esc(s.alias)} ｜ ${esc(s.aspect || '')} ｜ 成片 ${s.doneEps}/${s.totalEps}</div>
+          </div>
+          <button class="small" onclick="closeModal()">✕ 关闭</button>
+        </div>
+        <div style="font-size:13.5px;margin-bottom:8px"><strong>当前进展：</strong>${esc(s.currentHeadline)}</div>
+        ${s.blocker ? `<div style="font-size:13.5px;margin-bottom:8px;color:var(--warn)"><strong>卡点：</strong>${esc(s.blocker)}</div>` : ''}
+        ${s.nextAction ? `<div style="font-size:13.5px;margin-bottom:8px;color:var(--accent)"><strong>下一步：</strong>${esc(s.nextAction)}</div>` : ''}
+        ${s.redline ? `<div style="font-size:13px;margin-bottom:10px;color:var(--danger)"><strong>硬红线：</strong>${esc(s.redline)}</div>` : ''}
+        <div style="margin-bottom:10px"><div class="muted" style="margin-bottom:4px">本地与 G 盘路径（点击直开）</div>${paths}</div>
+        <div style="margin-bottom:12px"><div class="muted" style="margin-bottom:4px">关联 AGY 窗口（点击复制链接）</div>${wins}</div>
+        <div class="card" style="background:var(--surface-2);margin-bottom:12px">
+          <div style="font-weight:700;font-size:13px;margin-bottom:6px">你的决策与备注（实时写入本地 board_decisions.json）</div>
+          ${decButtonsHtml(s)}
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <textarea id="modalNoteInput" rows="2" style="flex:1" placeholder="输入对该节目的拍板意见或备注…">${esc(s.userNote || '')}</textarea>
+            <button class="primary" onclick="saveShowDecision('${esc(s.id)}', undefined, document.getElementById('modalNoteInput').value)">保存备注</button>
+          </div>
+        </div>
+        ${eps ? `<table><thead><tr><th>集数</th><th>状态</th><th>详情</th><th>下一步</th></tr></thead><tbody>${eps}</tbody></table>` : ''}
+      `;
+      document.getElementById('modalMask').classList.add('open');
+    }
+
+    function closeModal() {
+      state.modalShowId = null;
+      document.getElementById('modalMask').classList.remove('open');
+    }
+
+    function handleTriageNoteBlur(el) {
+      const tid = el.dataset.triageNote;
+      const item = (state.snap?.triage || []).find(t => t.id === tid);
+      if (el.value !== (item?.userNote || '')) {
+        saveTriage(tid, undefined, el.value);
+      }
+    }
+
+    // Bind events & boot
+    document.addEventListener('click', (e) => {
+      const openEl = e.target.closest('[data-open-path]');
+      if (openEl) {
+        e.stopPropagation();
+        openLocalPath(openEl.dataset.openPath);
+      }
+    });
+    document.getElementById('tabBar').addEventListener('click', (e) => {
+      const btn = e.target.closest('.tab');
+      if (btn) switchView(btn.dataset.view);
+    });
+    document.getElementById('btnRefresh').onclick = () => loadSnapshot(true, false);
+    document.getElementById('btnMailCheck').onclick = () => runMailCheck();
+    document.getElementById('btnExport').onclick = () => copyExport();
+    document.getElementById('btnTheme').onclick = () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem('steward_board_theme', next);
+    };
+    document.getElementById('modalMask').addEventListener('click', (e) => {
+      if (e.target.id === 'modalMask') closeModal();
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+    const savedTheme = localStorage.getItem('steward_board_theme');
+    if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+
+    loadSnapshot(false, false);
+    setInterval(() => loadSnapshot(false, false), 5 * 60 * 1000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>视频复刻交付台</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{display:flex;flex-direction:column;background:#f1f4f3;color:#162b35;font:13px/1.45 "Microsoft YaHei UI","Segoe UI",system-ui,sans-serif}
+header{background:#fff;border-bottom:1px solid #dbe3e3;padding:6px 8px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+#state{font-size:12px;min-width:0;overflow-wrap:anywhere;color:#50636c}#state.on{color:#146044}#state.on:before{content:"● ";font-size:10px}
+button,input,textarea{font:inherit}button{border:1px solid #c7d6d8;border-radius:6px;background:white;padding:5px 9px;color:#20414a;cursor:pointer;white-space:nowrap}button.main{background:#184c52;color:white;border-color:#184c52}
+form{background:white;border-bottom:1px solid #dbe3e3;padding:9px;display:grid;gap:6px}label{display:grid;gap:3px}input{border:1px solid #c7d6d8;border-radius:6px;padding:6px;width:100%;min-width:0}#port{max-width:110px}.fields{display:grid;grid-template-columns:70px 1fr;gap:8px}.help{padding:13px;margin:8px 6px;color:#50636c;font-size:13px}iframe{border:0;width:100%;min-height:0;flex:1;background:#f1f4f3}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><span id="state" role="status">等待本机服务</span><button id="settings" type="button" aria-controls="config">设置</button></header>
+<form id="config">
+<div class="fields"><label>本机端口<input id="port" type="number" min="1" max="65535" required value="18765"></label><label>Token 或连接配置<input id="token" type="password" required autocomplete="off" spellcheck="false"></label></div>
+<div><button class="main" type="submit">重连</button></div>
+</form>
+<p class="help" id="help">请运行「启动交付台.bat」或终端命令，再粘贴工作台顶部的侧栏配置。服务上线后会自动连接。</p>
+<iframe id="desk" title="本机视频复刻交付台" allow="clipboard-read; clipboard-write" referrerpolicy="no-referrer" hidden></iframe>
+<script src="sidepanel.js"></script>
+</body>
+</html>

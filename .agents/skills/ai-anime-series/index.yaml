@@ -1,0 +1,7 @@
+schema: 1
+pipeline: anime-legacy
+# 旧版动画单元剧一体化流程（动漫六步的前身，保留作兼容）。其 scripts 可被其他业务线“执行”，但不可在其他业务线窗口“读取”
+members:
+  - ai-anime-series
+always_allow: []
+tasks: []

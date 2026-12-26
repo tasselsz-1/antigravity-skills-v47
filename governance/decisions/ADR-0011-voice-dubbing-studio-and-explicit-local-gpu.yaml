@@ -1,0 +1,59 @@
+id: ADR-0011
+title: "独立影视级配音引擎 voice-dubbing-studio 合并去冗余、视音主链解耦与显式白名单本地 GPU 授权"
+status: accepted
+date: "2026-12-19"
+domain:
+  - media-runners
+  - dubbing
+  - video-recreation
+  - infra
+rule_summary: >-
+  完整继承 ADR-0004 的 Colab 云端默认优先、严禁未授权本地 GPU 与严禁静默降级本地、以及 Colab try/finally
+  强制清理 /tmp/rclone.conf 并 colab stop 核验 Active assignments: 0 红线；同时基于《示例历史剧》EP02 V2.0
+  全片实测通过证据完成三项升级：(1) 将配音全流程独立工程化落地至 tools/dubbing_studio/ 与单一独立 Skill
+  voice-dubbing-studio（吸收原 colab-voice-dubbing 的 Colab 引擎选型矩阵与 H200 Notebook 并移除冗余旧 Skill），
+  服务独立返修、视频复刻与外语译制三大场景；(2) 默认算力后端仍锁 colab，但开放显式参数 --compute local-gpu
+  （仅在用户明确要求或显式项目配置授权时允许本机 本地 GPU 跑白名单高精度原生 48kHz 模型 VoxCPM 2，其余低精度本地模型继续禁用，
+  云端失败严禁静默降级本地）；(3) 视频复刻主链 P2/P3/P4 与配音解耦（check-delivery 默认 --voice-mode decoupled，
+  通过 governance/contracts/voice-dubbing.yaml 契约交接，保留 --voice-mode legacy 向后兼容）。
+why: >-
+  2026-12-18~19《示例历史剧》EP02 V2.0 实战验证表明：
+  1) 旧版将声线母本与心声合成硬耦合在 P2/P3 九项终检中，既阻塞画面生产推进，又无法独立复用于 EP01 返修或外语译制；
+  2) 实测确立五项影视级配音工程底线：绝对 1.0x 零时间拉伸、单角色单 MASTER + 单引擎 0 切换、线性混音守恒（outside residual = 0.0）、
+     Google Flow 原生音轨视觉口型滞后常数 0.19s（4.5 帧）+ 谷底分句重锚、以及跨浏览器单文件盲听 HTML + DRT/干净字幕审片 MP4 交付；
+  3) 在用户显式授权下，本机 本地 GPU 跑原生 48kHz VoxCPM 2 配合本地 faster-whisper large-v3 与 CAM++ 可秒级完成单句补录与音色蒸馏，
+     同时保留默认 Colab 云端（IndexTTS-2.5 / Fish S2 Pro / 批量 VoxCPM 2）强释卡与禁静默降级红线，兼顾稳定性与返修效率；
+  4) 将 colab-voice-dubbing 合并入 voice-dubbing-studio 可消除双配音 Skill 叠床架屋与路由歧义。
+invariants:
+  - "default_compute_backend == colab 且 forbid_silent_local_fallback == true；仅用户显式传入 --compute local-gpu 时允许白名单模型 [VoxCPM 2] 使用本地 GPU"
+  - "Colab 任务必须具备 try/finally 强释卡（rm -f /tmp/rclone.conf && colab stop && Active assignments: 0）"
+  - "locked_time_stretch_ratio == 1.0（严禁 WSOLA / PSOLA / Rubberband / atempo 时间拉伸）"
+  - "single_voice_per_role_zero_switch == true（单角色单 MASTER + 单引擎，total_voice_switches == 0）"
+  - "linear_mix_outside_residual == 0.0 且统一交付 48000Hz / 24-bit WAV"
+  - "视频复刻 P3 check-delivery 默认 --voice-mode decoupled，保留 --voice-mode legacy 向后兼容"
+locks:
+  policy_keys:
+    - voice_and_gpu.default_compute_backend
+    - voice_and_gpu.allow_explicit_local_gpu_whitelist
+    - voice_and_gpu.forbid_silent_local_fallback
+    - voice_and_gpu.colab_mandatory_release
+    - voice_and_gpu.locked_time_stretch_ratio
+    - voice_and_gpu.flow_native_av_lag_sec
+    - voice_and_gpu.default_remake_voice_mode
+  files:
+    - governance/policies.yaml
+    - governance/contracts/voice-dubbing.yaml
+    - .agents/skills/voice-dubbing-studio/SKILL.md
+    - .agents/skills/colab-ssh-rclone/SKILL.md
+evidence:
+  code_references:
+    - "tools/dubbing_studio/core/constants.py (1.0x 零拉伸、48kHz/24-bit、Flow -190ms 口型标定与白名单算力红线)"
+    - "tools/dubbing_studio/cast/timbre_lock.py (单角色单 MASTER 零切换硬门禁)"
+    - "tools/dubbing_studio/lipsync/valley_aligner.py (绝对 1.0x 谷底分句重锚与底噪床拼接)"
+    - "tools/dubbing_studio/delivery/stem_mixer.py (线性混音守恒 residual==0 与 LUFS/dBTP 门禁)"
+    - ".agents/skills/video-recreation/scripts/v41_batch_guards.py (check-delivery --voice-mode decoupled|legacy)"
+    - "AGENTS.md (第1节 声音复刻与配音云端默认 + 显式授权白名单)"
+do_not_change_unless:
+  - "用户显式授权修改算力白名单或配音工程红线，并附带新离线回归与实测音频验证证据"
+  - "签署新 ADR（supersedes: ADR-0011）"
+supersedes: ADR-0004

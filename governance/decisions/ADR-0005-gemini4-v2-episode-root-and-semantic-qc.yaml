@@ -1,0 +1,61 @@
+id: ADR-0005
+title: "官方 Gemini 4 动态视频 V2 整集总根星形缓存（high/medium 同链一致、硬禁 low）与叙事表意精检门禁"
+status: superseded
+superseded_by: ADR-0007
+date: "2026-12-08"
+domain:
+  - video-recreation
+  - ext-collab
+  - llm-economics
+rule_summary: >-
+  L1/L2/L3 官方 Gemini 4 动态视频拆片锁定 gemini-4-neon，默认 thinking_level="high"
+  （允许整条星形链一致选用 "medium"，严禁设为 "low" 或同链中途切换模型/思考档位）；
+  V2 整集 L1 总根采用 2.5 FPS + resolution="high" + store=True，由 L2/L3 按星形
+  previous_interaction_id 续链吃满 95% 隐式缓存并配合 5.5-6.0 FPS 高动尾部补看；
+  L4-2 分屏精检固定 gemini-4-hydrogen + resolution="high" + thinking_level="medium"；
+  L4-1 高分直通阀必须额外满足无 SEMANTIC_MISMATCH 且非剧情核心因果/情绪转折/复杂轨迹/跨镜衔接镜；
+  官方 Gemini API 专责原生动态视频，严禁用于静态图片审图。
+why: >-
+  在继承 ADR-0001 反直觉经济规律（降 low 破坏 95% 星形隐式缓存导致总成本反升）的基础上，
+  历史片 16:9->9:16 实战（《示例历史剧》EP01 溯源）暴露两类结构性问题：
+  1) 分场独立建基缺少整集统一上下文，L1 用 1.0 FPS low 漏检隐性硬切与跨场空间锚点，升级为 V2 整集 2.5 FPS high 总根 + 星形续链配合 Flex 5 折与 pending interaction 超时续查后，全集实付估算约 $1.47/集（全链 high）或 $1.10/集（全链 medium），显著降低跨场返工；
+  2) 仅凭构图/画质高分直通会放行“结构正确但表意错位”的核心因果镜与复杂动作镜，需在 L4-1 直通阀引入 SEMANTIC_MISMATCH 一票否决并优先采用多图 r2v。
+invariants:
+  - "real_cost = uncached_in * P_in + cached_in * P_cache + (out + thought) * P_out"
+  - "L1/L2/L3 仅允许 gemini-4-neon + thinking_level in ('high', 'medium')，默认 'high'，严禁设为 'low'"
+  - "同一星形 previous_interaction_id 链内禁止切换 model / thinking_level / system_prefix（否则 95% 隐式缓存失效）"
+  - "V2 整集 L1 总根固定 high 分辨率（280 tok/帧）+ 2.5 FPS + store=True，离线默认 service_tier='flex'"
+  - "L4-2 强制 gemini-4-hydrogen + resolution='high' + thinking_level='medium'，且 L4-1 存在 SEMANTIC_MISMATCH 或核心因果/情绪转折/复杂轨迹/跨镜衔接镜时禁止直通跳过 L4-2"
+  - "官方 Gemini API 专责原生动态视频，严禁用于静态图片审图"
+locks:
+  policy_keys:
+    - llm_economics.gemini_official_video.model_l1_l2_l3
+    - llm_economics.gemini_official_video.thinking_level_l1_l2_l3
+    - llm_economics.gemini_official_video.allowed_thinking_levels_l1_l2_l3
+    - llm_economics.gemini_official_video.forbidden_thinking_levels_l1_l2_l3
+    - llm_economics.gemini_official_video.l1_episode_root_fps
+    - llm_economics.gemini_official_video.l1_episode_root_resolution
+    - llm_economics.gemini_official_video.star_cache_enabled
+    - llm_economics.gemini_official_video.model_l4_2
+    - llm_economics.gemini_official_video.thinking_level_l4_2
+  files:
+    - governance/policies.yaml
+    - .agents/skills/video-recreation/sop/channels.yaml
+    - .agents/rules/historical-remake-9x16.md
+    - .agents/rules/gemini-api-boundaries.md
+    - tools/ext_collab/video_eye.py
+evidence:
+  ledger_tool: tools/ext_collab/official_gemini_ledger.py
+  code_references:
+    - "tools/ext_collab/video_eye.py:L11-L72 (V2 纯 Gemini 4 整集总根 2.5 FPS high + high/medium 思考档锁 + 禁 low)"
+    - "tools/ext_collab/ab_split_qc.py (SEMANTIC_MISMATCH 一票否决与 L4-1 高危直通拦截)"
+    - ".agents/skills/video-recreation/sop/channels.yaml:L39-L42 (gemini_official_video 通道契约)"
+  cost_estimate_5min_episode_flex_usd:
+    legacy_adr0001_medium_split: "uncached ~$0.37 (245k) + cached ~$0.02 (250k) + out ~$0.51 (68k) = ~$0.90/ep"
+    v2_episode_root_medium: "uncached ~$0.41 (270k) + cached ~$0.18 (2400k) + out ~$0.51 (68k) = ~$1.10/ep"
+    v2_episode_root_high: "uncached ~$0.41 (270k) + cached ~$0.18 (2400k) + out ~$0.89 (118k) = ~$1.47/ep"
+do_not_change_unless:
+  - "使用 tools/skillctl.py cost-eval 提供新旧方案在至少 1 集同等素材下的 official_gemini_ledger 实付对比（含 uncached_in / cached_in / cache_hit_ratio / 总实付 USD）"
+  - "同时验证 L1/L2/L3 拆片质量与 L4-2 漏检率未劣化，且星形链内不破坏 95% 隐式缓存"
+  - "用户显式审阅数据并批准新建 ADR（supersedes: ADR-0005）"
+supersedes: ADR-0001

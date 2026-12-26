@@ -1,0 +1,38 @@
+id: ADR-0008
+title: "主力/备用 API 并发隔离、旧视觉中转弃用与 channels.yaml 通道级精确锁"
+status: superseded
+superseded_by: ADR-0009
+date: "2026-12-12"
+domain:
+  - infra
+  - video-recreation
+  - llm-economics
+rule_summary: >-
+  继承 ADR-0003 全部通道隔离与风控红线，并将共享文件 .agents/skills/video-recreation/sop/channels.yaml 的锁粒度收束为通道级精确锁（仅锁 channels.{api,codex,api_vision,gemini_relay_vision} 与 lanes），避免修改 Gemini 动态视频通道时误撞并发锁。
+why: >-
+  细化 locks.file_keys 粒度，在保持防 429 雪崩与旧中转禁用红线不变的前提下，消除跨域治理误报。
+invariants:
+  - "主力 OpenAI 兼容 API 遵守私有运行时并发上限（Codex MCP 豁免）"
+  - "独立备用通道遵守私有配置的高峰窗口隔离与独立并发上限"
+  - "任何新任务禁止路由至 gemini_relay_vision；官方 Gemini 客户端锁直连 generativelanguage.googleapis.com"
+locks:
+  policy_keys:
+    - llm_economics.gpt_dual_channel.default_channel
+    - llm_economics.gpt_dual_channel.retired_channels
+    - concurrency_pools.primary_api_max_concurrency
+    - concurrency_pools.secondary_api_peak_block_hours
+    - concurrency_pools.secondary_api_max_concurrency
+  file_keys:
+    .agents/skills/video-recreation/sop/channels.yaml:
+      - channels.api
+      - channels.codex
+      - channels.api_vision
+      - channels.gemini_relay_vision
+      - lanes
+  files:
+    - governance/policies.yaml
+    - .agents/rules/openai-api-limits.md
+    - .agents/rules/secondary-api-limits.md
+    - .agents/rules/gemini-api-boundaries.md
+    - .agents/skills/video-recreation/sop/channels.yaml
+supersedes: ADR-0003

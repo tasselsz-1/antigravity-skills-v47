@@ -1,0 +1,190 @@
+{
+  "nameOrId": "Wan 3.0",
+  "modelName": "wanx3.0",
+  "modelKey": "wanx3.0",
+  "toolKey": "wanx3.0",
+  "modality": "video",
+  "schema": {
+    "modelKey": "wanx3.0",
+    "modelName": "Wan 3.0",
+    "modelVendor": "Wan",
+    "baseType": 44,
+    "properties": {
+      "magic": true,
+      "mention": true,
+      "supportVideoContinuation": true,
+      "supportAttachment": {
+        "attachment": {
+          "type": [
+            "docx",
+            "doc",
+            "xlsx",
+            "xls",
+            "pptx",
+            "ppt",
+            "pdf",
+            "txt",
+            "md",
+            "key",
+            "pages",
+            "numbers"
+          ],
+          "size": "100MB",
+          "max": 1
+        },
+        "link": {
+          "max": 1
+        }
+      },
+      "count": [
+        1,
+        2,
+        4
+      ],
+      "template": {
+        "displayName": "特效",
+        "maxCount": 1
+      },
+      "prompt": {
+        "maxLength": 20000
+      },
+      "ratio": {
+        "displayName": "比例",
+        "enum": [
+          {
+            "value": "adaptive",
+            "displayName": "自适应"
+          },
+          "16:9",
+          "9:16",
+          "4:3",
+          "1:1",
+          "3:4"
+        ],
+        "default": "adaptive",
+        "originalField": "ratio",
+        "component": "singleButton"
+      },
+      "duration": {
+        "displayName": "视频时长",
+        "min": 2,
+        "max": 30,
+        "step": 1,
+        "default": 5,
+        "originalField": "duration",
+        "component": "slider"
+      },
+      "resolution": {
+        "displayName": "清晰度",
+        "enum": [
+          "480P",
+          "720P",
+          "1080P"
+        ],
+        "default": "720P",
+        "originalField": "resolution",
+        "component": "singleButton"
+      },
+      "enableSound": {
+        "displayName": "生成音频",
+        "tips": "为生成的视频添加音频内容",
+        "enum": [
+          {
+            "value": "on",
+            "displayName": "开启"
+          },
+          {
+            "value": "off",
+            "displayName": "关闭"
+          }
+        ],
+        "default": "on",
+        "originalField": "enableSound",
+        "component": "singleButton"
+      },
+      "modeType": {
+        "originalField": "modeType",
+        "items": {
+          "frames2video": [
+            1,
+            2
+          ],
+          "mixed2video": [
+            1,
+            20
+          ],
+          "videoExtend2video": [
+            1,
+            20
+          ]
+        },
+        "mixed2videoConfig": {
+          "videoMax": 5,
+          "imageMax": 10,
+          "audioMax": 5,
+          "allowAudioOnly": true
+        }
+      },
+      "extendPrompt": {
+        "displayName": "智能扩写",
+        "default": 1,
+        "component": "switch",
+        "originalField": "extendPrompt",
+        "tips": "Wan官方提示词扩写，关闭后生成效果大概率会下降"
+      }
+    },
+    "config": {
+      "settings": {
+        "text2video": [
+          "ratio",
+          "resolution",
+          "duration",
+          "enableSound"
+        ],
+        "frames2video": [
+          "ratio",
+          "resolution",
+          "duration",
+          "enableSound"
+        ],
+        "mixed2video": [
+          "ratio",
+          "resolution",
+          "duration",
+          "enableSound"
+        ],
+        "videoExtend2video": [
+          "ratio",
+          "resolution",
+          "duration",
+          "enableSound"
+        ]
+      },
+      "advancedSettings": [
+        "extendPrompt"
+      ],
+      "generateTypes": {
+        "text": 53,
+        "image": 54,
+        "checkpointId": 23302411
+      }
+    },
+    "rules": [
+      {
+        "require": [
+          "prompt",
+          "media"
+        ],
+        "mode": "any"
+      },
+      {
+        "require": [
+          "prompt"
+        ],
+        "forModeTypes": [
+          "text2video"
+        ]
+      }
+    ]
+  }
+}

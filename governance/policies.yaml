@@ -1,0 +1,110 @@
+# Skill-as-Code L1 策略单一事实源（Global + Workspace 统一策略库）
+# 铁律：
+#   1. 具体数值、模型档位、并发池上限、预算阈值仅允许维护于本文件及 imports 所指单一事实源；
+#   2. L2/L3 Skill 与 Rules 仅引用 Policy Key / ADR ID，严禁私自改写或硬编码冲突数值；
+#   3. 标注 locked_by: ADR-XXXX 的策略键受防迎合门禁保护，未提交新账单/实验证据与新 ADR 禁止修改。
+schema: 1
+version: "1.4"
+updated_at: "2026-12-19"
+
+# 聚合引用现有单一事实源（向后兼容 video-recreation/sop，零重复抄写）
+imports:
+  video_models: .agents/skills/video-recreation/sop/models.yaml
+  video_facts: .agents/skills/video-recreation/sop/facts.yaml
+  video_channels: .agents/skills/video-recreation/sop/channels.yaml
+  video_deprecated: .agents/skills/video-recreation/sop/deprecated.yaml
+
+llm_economics:
+  cost_formula: "uncached_in * P_in + cached_in * P_cache + out * P_out"
+  cache_hit_ratio_formula: "cached_in / (uncached_in + cached_in)"
+  gemini_official_video:
+    model_l1_l2_l3: gemini-4-neon
+    thinking_level_l1_l2_l3: high
+    allowed_thinking_levels_l1_l2_l3: ["high", "medium"]
+    forbidden_thinking_levels_l1_l2_l3: ["low"]
+    l1_episode_root_fps: 2.5
+    l1_episode_root_resolution: high
+    star_cache_enabled: true
+    star_cache_link_field: previous_interaction_id
+    model_l4_2: gemini-4-hydrogen
+    resolution_l4_2: high
+    thinking_level_l4_2: medium
+    forbid_static_image_review: true
+    locked_by: ADR-0007
+  subagent_routing:
+    main_window_default_model: gemini-4-neon-high
+    small_task_stay_in_main_window_max_steps: 15
+    forbid_inherit_model: true
+    default_research_model: flash_lite
+    default_review_model: flash
+    image_generator_max_calls_per_invocation: 1
+    image_generator_forbid_read_file: true
+    image_generator_max_concurrency: 2
+    locked_by: ADR-0006
+  gpt_dual_channel:
+    default_channel: api
+    api_base_url: "https://api.openai.com/v1"
+    api_model: gpt-6.3-astra
+    api_default_reasoning_effort: high
+    api_deep_review_reasoning_effort: max
+    api_max_effort_max_concurrency: 3
+    codex_model: gpt-6.2-sol
+    codex_transport: codex_sol_bridge
+    forbid_raw_codex_exec: true
+    static_vision_review_channel: api_vision
+    retired_channels: ["gemini_relay_vision"]
+    locked_by: ADR-0010
+
+concurrency_pools:
+  primary_api_max_concurrency: null  # Configure in private runtime env
+  primary_api_worker_max_concurrency: null
+  primary_api_worker_budget_range: null
+  secondary_api_base_url: "https://api.secondary-gateway.example/v1"
+  secondary_api_peak_block_hours: []
+  secondary_api_max_concurrency: null
+  locked_by: ADR-0010
+
+voice_and_gpu:
+  default_compute_backend: colab
+  forbid_local_gpu_tts: false
+  require_explicit_local_gpu_opt_in: true
+  allow_explicit_local_gpu_whitelist: ["VoxCPM 2"]
+  forbid_silent_local_fallback: true
+  default_cast_voice_model: "VoxCPM 2"
+  default_dialogue_voice_model: "IndexTTS-2.5"
+  voice_sample_rate_hz: 48000
+  voice_bit_depth: 24
+  locked_time_stretch_ratio: 1.0
+  flow_native_av_lag_sec: 0.19
+  default_remake_voice_mode: decoupled
+  colab_default_p1_gpu: T4
+  colab_default_p2_p3_p4_gpu: L4
+  colab_mandatory_release: true
+  locked_by: ADR-0011
+
+subtitle_standards:
+  forbid_all_punctuation: true
+  mode: zero_punctuation_extreme
+  preserve_dialogue_script_punctuation: true
+  core_module: tools/core/subtitle_contract.py
+  applies_to: ["srt", "vtt", "ass", "fcpxml", "subtitle_csv", "davinci_st1", "burn_in"]
+  allowed_visible_categories: ["L", "M", "N", "single_ascii_space"]
+  note: "仅作用于字幕显示层（连数字小数点、英文撇号及全部中英文标点符号一律清除，仅留文字/数字与词句间单空格）；剧本与TTS配音台词必须保留标点以保停顿语气。"
+
+constitution_budgets:
+  global_gemini_md_max_lines: 60
+  global_gemini_md_max_bytes: 8500
+  workspace_agents_md_max_lines: 60
+  workspace_agents_md_max_bytes: 8500
+
+query_budgets:
+  default_query_budget_bytes: 4500
+  header_card_max_bytes: 1200
+  stale_skill_days: 90
+
+context_guard_thresholds:
+  tier1_soft_brake_tokens: 180000
+  tier2_urgent_handover_tokens: 240000
+  idle_cache_warn_tokens: 140000
+  idle_cache_ttl_sec: 300
+  skill_doc_index_threshold_bytes: 6000

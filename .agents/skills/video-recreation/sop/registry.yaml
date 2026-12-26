@@ -1,0 +1,473 @@
+# 复刻 SOP 索引（单一事实源）。路径一律相对工作区 <WORKSPACE_ROOT>；global: 前缀表示 ~/.gemini/config/skills。
+# role: router 总控 | stage_owner 主棒 | runner 执行器 | extension 扩展插件（insert 挂入主链）
+#       auxiliary 按需专项 | library 公共参考 | entry 兼容入口
+# scope: sop 属于复刻 SOP | external 工作区内其它 Skill（仍需登记，防漏登记）
+# consumes/produces 路径相对“项目根”（projects/<项目>），{ep} = 分集名。
+# triggers 与 SKILL.md description 中的引号口令保持一致；trigger_priority 用于声明允许的重叠（高者优先）。
+sop_version: "4.9"
+registry_schema: 1
+
+states:
+  # 代码字面量全集（batch_ops.compute_phase_status + v41_batch_guards.evaluate_post_p2_phase_status）
+  - P1_A_CUT_AND_BIBLE
+  - P1_B_SCENE_DIRECT_WRITE
+  - W1_COLAB_TRANSNET_SPLIT
+  - W2_OPUS_BIBLE_AND_MODEL_LOCK
+  - W3_MICRO_SCENE_PROMPTS_AND_AUDIT
+  - W4_MERGE_TABLES_AND_ALIGNMENT
+  - P2_PLAN_BATCHES
+  - P2_RUN_BATCHES
+  - P2_WAVE_GENERATION
+  - P3_DELIVERY_VERIFY
+  - WAIT_HUMAN_VIDEO_DROP
+  - P4A_COLAB_VSR_AND_FCPXML
+  - P4B_MASTER_VERIFY
+  - WAIT_HUMAN_MASTER_REVIEW
+  - ALL_DONE
+
+stages:
+  - id: P1
+    title: 拆片与圣经
+    enters_on: [P1_A_CUT_AND_BIBLE, P1_B_SCENE_DIRECT_WRITE, W1_COLAB_TRANSNET_SPLIT, W2_OPUS_BIBLE_AND_MODEL_LOCK, W3_MICRO_SCENE_PROMPTS_AND_AUDIT, W4_MERGE_TABLES_AND_ALIGNMENT]
+  - id: P2
+    title: 分波生成
+    enters_on: [P2_PLAN_BATCHES, P2_RUN_BATCHES, P2_WAVE_GENERATION]
+  - id: P3
+    title: 交付核验
+    enters_on: [P3_DELIVERY_VERIFY, WAIT_HUMAN_VIDEO_DROP]
+  - id: P4
+    title: 超分与母版
+    enters_on: [P4A_COLAB_VSR_AND_FCPXML, P4B_MASTER_VERIFY, WAIT_HUMAN_MASTER_REVIEW, ALL_DONE]
+
+# 主链判定顺序（v41_batch_guards.py:1787-1798 + batch_ops.py:3621-3644）
+state_order: [W1_COLAB_TRANSNET_SPLIT, W2_OPUS_BIBLE_AND_MODEL_LOCK, W3_MICRO_SCENE_PROMPTS_AND_AUDIT, W4_MERGE_TABLES_AND_ALIGNMENT, P1_A_CUT_AND_BIBLE, P1_B_SCENE_DIRECT_WRITE, P2_PLAN_BATCHES, P2_RUN_BATCHES, P2_WAVE_GENERATION, P3_DELIVERY_VERIFY, WAIT_HUMAN_VIDEO_DROP, P4A_COLAB_VSR_AND_FCPXML, P4B_MASTER_VERIFY, WAIT_HUMAN_MASTER_REVIEW, ALL_DONE]
+
+# 已知基线触发词重叠豁免（F3：不得擅改现有 Skill 触发词，先在此显式登记优先级或语义区分）
+trigger_exemptions:
+  - skills: [video-recreation-p4, flow-video-runner]
+    triggers: ["P4-0", "Veo/Omni生视频", "Flow生视频", "第四棒生视频"]
+    resolution: "priority (video-recreation-p4=10 > flow-video-runner=5)"
+    reason: "第四棒主棒含前置环节 P4-0 路由，实际执行委派给 flow-video-runner"
+  - skills: [video-recreation-p3, libtv-video-runner]
+    triggers: ["第三棒LibTV"]
+    resolution: "priority (video-recreation-p3=10 > libtv-video-runner=5)"
+    reason: "第三棒收口按需衔接 LibTV 出片，主棒优先判定后再调 runner"
+  - skills: [video-recreation-p3, flow-music-bgm]
+    triggers: ["MusicFX 配乐词", "配乐", "做配乐", "自动配乐", "生视频后配乐"]
+    resolution: "semantic_distinct"
+    reason: "p3 仅在投喂手册写 MusicFX 配乐提示词；flow-music-bgm 负责生视频后实际生成 WAV/Stems 配乐（P4 试点）"
+
+skills:
+  - id: video-recreation
+    path: .agents/skills/video-recreation
+    role: router
+    scope: sop
+    status: active
+    summary: "超薄总控路由器 + 公共 scripts/ 宿主（按 phase-status 分发各棒，零跨棒通读）"
+    triggers: ["视频复刻", "复刻主控", "主控开跑"]
+    trigger_priority: 10
+    calls: [video-recreation-p1, video-recreation-p2, video-recreation-p3, video-recreation-p4, video-recreation-fix]
+
+  - id: video-recreation-p1
+    path: .agents/skills/video-recreation-p1
+    role: stage_owner
+    stage: P1
+    scope: sop
+    status: active
+    summary: "第一棒：切分/ASR、导演圣经路由锁模、微场次出词双盲审与合稿三表终检（按窗单卡 w1–w4）"
+    triggers: ["第一棒", "P1", "视频切分", "出脚本和视频提示词", "P1-窗1", "P1-窗2", "P1-窗3", "P1-窗4"]
+    consumes: []
+    produces:
+      - 中间文件/原片分析/{ep}/cuts.csv
+      - 中间文件/原片分析/{ep}/物理切点清单.json
+      - 中间文件/原片分析/{ep}/phase1_colab_done.json
+      - 中间文件/原片分析/{ep}/storyboard_grids/storyboard_index.json
+      - 中间文件/原片分析/{ep}/ref_clean_frames
+      - 中间文件/在制工作区/{ep}/asr_transcript.json
+      - 中间文件/在制工作区/{ep}/episode_context_bible.json
+      - 中间文件/在制工作区/{ep}/episode_director_bible.json
+      - 中间文件/在制工作区/{ep}/style_and_cast.json
+      - 中间文件/在制工作区/{ep}/待生图帧清单.json
+      - 中间文件/在制工作区/{ep}/prompt_visual_audit.json
+      - 分集/{ep}/{ep}_视频提示词.md
+      - 分集/{ep}/{ep}_分镜头脚本.xlsx
+    uses_models: []
+    calls: [video-prompt-writer, character-scene-style]
+
+  - id: video-recreation-p2
+    path: .agents/skills/video-recreation-p2
+    role: stage_owner
+    stage: P2
+    scope: sop
+    status: active
+    summary: "第二棒：48kHz 声线母本、两阶 prototype-sheet 与生图三选一（codex/local/flow）分波出图双检"
+    triggers: ["第二棒", "P2", "跑批次生图", "做声线母本", "Wave 1/2/3/4"]
+    consumes:
+      - 中间文件/原片分析/{ep}/cuts.csv
+      - 中间文件/在制工作区/{ep}/待生图帧清单.json
+      - 中间文件/在制工作区/{ep}/style_and_cast.json
+    produces:
+      - 中间文件/在制工作区/{ep}/当前制作审核分类.json
+      - 中间文件/在制工作区/{ep}/生成批次/*/jobs.json
+      - 中间文件/在制工作区/{ep}/生成批次/*/finalize_receipt.json
+    uses_models: [image.character]
+    calls: [flow-image-runner, character-scene-style]
+
+  - id: video-recreation-p3
+    path: .agents/skills/video-recreation-p3
+    role: stage_owner
+    stage: P3
+    scope: sop
+    status: active
+    summary: "第三棒：--flow-only 解锁生视频、冷却窗并行心声/旁白与配乐、投喂手册与静态九项终检"
+    triggers: ["第三棒", "P3", "克隆台词", "生成投喂手册", "九项终检", "第三棒LibTV"]
+    trigger_priority: 10
+    consumes:
+      - 中间文件/原片分析/{ep}/cuts.csv
+      - 中间文件/在制工作区/{ep}/当前制作审核分类.json
+    produces:
+      - 中间文件/索引与制作记录/交付自查状态/{ep}_第三棒静态九项核验.json
+    uses_models: []
+    calls: [libtv-video-runner, voice-dubbing-studio]
+
+  - id: video-recreation-p4
+    path: .agents/skills/video-recreation-p4
+    role: stage_owner
+    stage: P4
+    scope: sop
+    status: active
+    summary: "第四棒：P4-0 生视频入库、P4A 720p 代理定稿/原生 1K 直通与缺口超分/FCPXML、P4B 两步封板（60fps 按需加载）"
+    triggers: ["第四棒", "P4", "P4-0", "第四棒生视频", "Veo/Omni生视频", "Flow生视频", "第四棒A/P4A", "第四棒B/P4B", "超分换音色", "生成FCPXML", "成片终检", "封板"]
+    trigger_priority: 10
+    consumes:
+      - 中间文件/原片分析/{ep}/cuts.csv
+      - 中间文件/索引与制作记录/交付自查状态/{ep}_第三棒静态九项核验.json
+      - 中间文件/在制工作区/{ep}/原始生成视频/segment_*.mp4
+    produces:
+      - 中间文件/在制工作区/{ep}/已超分1K_24fps/segment_*.mp4
+      - 分集/{ep}/{ep}_达芬奇自动时间线.fcpxml
+      - 中间文件/索引与制作记录/交付自查状态/{ep}_第四棒成片母带终检.json
+      - 分集/{ep}/{ep}_1K24fps_成片.mp4
+    uses_models: [video.main, video.native_speech, video.ambient]
+    calls: [flow-video-runner]
+
+  - id: video-recreation-fix
+    path: .agents/skills/video-recreation-fix
+    role: auxiliary
+    scope: sop
+    status: active
+    summary: "按需专项：定点改图、单帧返修与转场重对齐（改图前三选一：codex/local/flow）"
+    triggers: ["改图", "单帧返修", "某张图重画", "转场重对齐"]
+    uses_models: [image.character]
+
+  - id: flow-video-runner
+    path: .agents/skills/flow-video-runner
+    role: runner
+    stage: P4
+    scope: sop
+    status: active
+    summary: "P4-0 执行器：Flow 防限流单飞锁分波生视频（先 720p 代理定稿再 0 积分换原生 1080p）"
+    triggers: ["P4-0", "Veo/Omni生视频", "Flow生视频", "Flow自动出片", "Flow分波生视频", "第四棒生视频", "flow-video-runner"]
+    trigger_priority: 5          # 与 p4 重叠：p4 主棒优先，再路由到本 runner
+    consumes:
+      - 中间文件/原片分析/{ep}/cuts.csv
+    produces:
+      - 中间文件/在制工作区/{ep}/原始生成视频/segment_*.mp4
+    uses_models: [video.main, video.native_speech, video.ambient]
+
+  - id: flow-image-runner
+    path: .agents/skills/flow-image-runner
+    role: runner
+    stage: P2
+    scope: sop
+    status: active
+    summary: "P2 执行器：Flow Ultra 0 积分 4x 纯 1K 自动生图、双池路由与 4K 按需放大"
+    triggers: ["Flow生图", "gflow生图", "Flow自动生图", "Flow 4x生图", "Flow 1x生图", "Nano Banana批量生图", "Flow 4K放大", "flow-image-runner"]
+    uses_models: [image.character, image.normal]
+
+  - id: libtv-video-runner
+    path: .agents/skills/libtv-video-runner
+    role: runner
+    stage: P3
+    scope: sop
+    status: active
+    summary: "第三棒后置执行器：消费投喂总表执行 LibTV 0 积分画布暂存或分波出片并合流至原始生成视频"
+    triggers: ["LibTV生视频", "LibTV生图", "libtv出片", "LibTV批量生视频", "LibTV剧集出片", "LibTV画布暂存", "第三棒LibTV", "libtv-video-runner"]
+    trigger_priority: 5          # 与 p3 重叠“第三棒LibTV”：p3 主棒优先
+    uses_models: [video.seedance]
+
+  - id: video-prompt-writer
+    path: .agents/skills/video-prompt-writer
+    role: library
+    stage: P1
+    scope: sop
+    status: active
+    summary: "P1 执笔参考：导演脚本、分镜头表、台词表、字幕与双轨视频提示词格式规范"
+    triggers: []
+
+  - id: character-scene-style
+    path: .agents/skills/character-scene-style
+    role: library
+    scope: sop
+    status: active
+    summary: "P1/P2 参考：人物四维设计、场景规范、防同脸干净度与正式集九项交付结构"
+    triggers: []
+
+  - id: voice-dubbing-studio
+    path: .agents/skills/voice-dubbing-studio
+    role: extension
+    scope: sop
+    status: active
+    summary: "独立影视级零拉伸后期配音引擎（合并原 Colab 声音模仿与 V2.0 锁音色/Flow-190ms 口型对齐/盲听 HTML/DRT 交付，支持独立返修、复刻解耦与译制精配）"
+    triggers:
+    - 精配音
+    - 零拉伸配音
+    - 配音流水线
+    - 声音模仿
+    - 视频配音
+    - Colab配音
+    - H200配音
+    - 第一集配音返修
+    - 译制精配音
+    - 口型对齐配音
+    - voice-dubbing-studio
+    - 启动IndexTTS
+    - 启动Fish Speech
+    - 跑开源TTS
+    insert:
+      after: P3_DELIVERY_VERIFY
+      before: P4B_MASTER_VERIFY
+      optional: true
+      parallel_with: P4A
+    done_when:
+    - 分集/{ep}/dubbing_studio_delivery/04_核验/dubbing_delivery_manifest.json
+    consumes:
+    - 中间文件/原片分析/{ep}/cuts.csv
+    - 中间文件/在制工作区/{ep}/原始生成视频/segment_*.mp4
+    produces:
+    - 分集/{ep}/dubbing_studio_delivery/02_声音/达芬奇专用/*_MIX_*.wav
+    - 分集/{ep}/dubbing_studio_delivery/04_核验/dubbing_delivery_manifest.json
+    uses_models: []
+
+  - id: colab-ssh-rclone
+    path: .agents/skills/colab-ssh-rclone
+    role: library
+    scope: external
+    status: active
+    summary: "外部参考：Colab 云端算力双通道（零 SSH colab-av 优先 + rclone G 盘直连 + SSH 回退）与强释卡回收规范"
+    triggers: ["用Colab", "SSH连Colab", "跑云端算力", "Colab直连G盘", "colab-ssh-rclone"]
+
+  - id: h3-chupian
+    path: .agents/skills/h3-chupian
+    role: library
+    scope: external
+    status: active
+    summary: "外部参考：故事板+人物图转 MiniMax-H3 Colab 出片（默认零 SSH）与抽帧质检"
+    triggers: ["h3出片", "H3出片", "用H3生视频", "故事板H3出片", "MiniMax-H3出片"]
+
+  - id: image-style-reference
+    path: .agents/skills/image-style-reference
+    role: library
+    scope: external
+    status: active
+    allow_global_duplicate: true
+    summary: "外部参考：画风参考库查询与复用（S001–S144）"
+    triggers: []
+
+  - id: character-face-hair-reference
+    path: .agents/skills/character-face-hair-reference
+    role: library
+    scope: external
+    status: active
+    summary: "外部参考：人物骨相/发型参考库与 7 维公式（A001–A007 / B001–B024 / H001–H042）"
+    triggers: []
+
+  - id: flow-music-bgm
+    path: .agents/skills/flow-music-bgm
+    role: extension
+    scope: sop
+    status: active
+    summary: 生视频后自动 BGM 配乐工作流（48kHz 无损 WAV 与 4 轨 Stems 分轨，可选与 P4A 并行）
+    triggers:
+    - 生成BGM
+    - 生视频后配乐
+    - 做配乐
+    - Flow Music配乐
+    - 自动配乐
+    - 给这一集配乐
+    - 批量生成BGM
+    - 出分轨BGM
+    - flow-music-bgm
+    - 用fmusic生成
+    allow_global_duplicate: true
+    insert:
+      after: P3_DELIVERY_VERIFY
+      before: P4B_MASTER_VERIFY
+      optional: true
+      parallel_with: P4A
+    done_when:
+    - 分集/{ep}/bgm/bgm_manifest.md
+    consumes:
+    - 中间文件/在制工作区/{ep}/原始生成视频/segment_*.mp4
+    - 分集/{ep}/{ep}_视频提示词.md
+    produces:
+    - 分集/{ep}/bgm/*.wav
+    - 分集/{ep}/bgm/bgm_manifest.md
+    uses_models:
+    - music.bgm
+
+  - id: colab-video-translate
+    path: .agents/skills/colab-video-translate
+    role: extension
+    scope: sop
+    status: active
+    summary: 零 SSH Colab 视频翻译与音视频处理（人声伴奏分离、转写、字幕翻译校对、译制配音与本地零 GPU 混音，可选与 P4A 并行）
+    triggers:
+    - 翻译Skill
+    - 视频翻译
+    - 视频译制
+    - 外语视频翻译
+    - 译制配音
+    - 人声分离
+    - 伴奏分离
+    - Demucs分离
+    - Colab转写
+    - 提取字幕
+    - 批量朗读
+    - 音视频混音封装
+    - colab-video-translate
+    - colab-av
+    insert:
+      after: P3_DELIVERY_VERIFY
+      before: P4B_MASTER_VERIFY
+      optional: true
+      parallel_with: P4A
+    done_when:
+    - 分集/{ep}/translate/translate_manifest.json
+    consumes:
+    - 中间文件/在制工作区/{ep}/原始生成视频/segment_*.mp4
+    produces:
+    - 分集/{ep}/translate/*.wav
+    - 分集/{ep}/translate/*.mp4
+    - 分集/{ep}/translate/translate_manifest.json
+    uses_models: []
+
+  - id: video-recreation-ext-collab
+    path: .agents/skills/video-recreation-ext-collab
+    role: auxiliary
+    scope: sop
+    status: active
+    summary: 视频复刻 0agy 外协补充总纲（挂入现有 P1–P4/fix 主链路由，不另立平行路由；含通用 0agy 工具链 + 16:9→9:16 流派 --profile historical_9x16 + 16:9→16:9 流派预留空位）
+    triggers:
+    - 外协复刻
+    - 零AGY复刻
+    - 近零额度复刻
+    - ext_bridge
+    - AI Studio写提示词
+    - GPT审图
+    - api审图
+    - Gemini桌面端审图
+    - 历史片复刻
+    - 16:9转9:16
+    - historical_9x16
+    - 16:9复刻16:9
+    - video_eye
+    - ab_split_qc
+    - video-recreation-ext-collab
+    uses_models: []
+
+  - id: anime-pipeline
+    path: .agents/skills/anime-pipeline
+    role: library
+    scope: external
+    status: active
+    summary: "外部业务线：AI 动漫六步总控路由（S1–S6 与 B2，经 sop_route 索引）"
+    triggers: []
+
+  - id: anime-s1-script
+    path: .agents/skills/anime-s1-script
+    role: library
+    scope: external
+    status: active
+    summary: "外部业务线：动漫 S1 原视频生剧本与少儿科普分段编剧"
+    triggers: []
+
+  - id: anime-s2-character
+    path: .agents/skills/anime-s2-character
+    role: library
+    scope: external
+    status: active
+    summary: "外部业务线：动漫 S2 角色生成与单集增量资产建库"
+    triggers: []
+
+  - id: anime-s3-storyboard-jimeng
+    path: .agents/skills/anime-s3-storyboard-jimeng
+    role: library
+    scope: external
+    status: active
+    summary: "外部业务线：动漫 S3 剧本生黑白宫格故事板与即梦提示词"
+    triggers: []
+
+  - id: anime-b2-jimeng-video
+    path: .agents/skills/anime-b2-jimeng-video
+    role: library
+    scope: external
+    status: active
+    summary: "外部业务线：动漫 B2 即梦画布生视频与回流验片拼接"
+    triggers: []
+
+  - id: anime-b3-flow-video
+    path: .agents/skills/anime-b3-flow-video
+    role: library
+    scope: external
+    status: active
+    summary: "外部业务线：动漫 B3 Google Flow Omni 分段出片与物理硬切封板"
+    triggers: []
+
+  - id: anime-s4-jimeng-to-h3
+    path: .agents/skills/anime-s4-jimeng-to-h3
+    role: library
+    scope: external
+    status: active
+    summary: "外部业务线：动漫 S4 即梦转 H3 作业打包"
+    triggers: []
+
+  - id: anime-s5-drive-upload
+    path: .agents/skills/anime-s5-drive-upload
+    role: library
+    scope: external
+    status: active
+    summary: "外部业务线：动漫 S5 素材上传 Google Drive"
+    triggers: []
+
+  - id: anime-s6-colab-video
+    path: .agents/skills/anime-s6-colab-video
+    role: library
+    scope: external
+    status: active
+    summary: "外部业务线：动漫 S6 Colab H3 云端出片与验收"
+    triggers: []
+
+  - id: ai-anime-series
+    path: .agents/skills/ai-anime-series
+    role: library
+    scope: external
+    status: active
+    summary: "外部业务线：AI 动画单元剧旧版全流程工作流"
+    triggers: []
+
+  - id: kids-science-script
+    path: .agents/skills/kids-science-script
+    role: library
+    scope: external
+    status: active
+    summary: "外部业务线：7-10 岁少儿 3 分钟互动科普动画编剧与一致性审计"
+    triggers: []
+
+  - id: sop-add-skill
+    path: .agents/skills/sop-add-skill
+    role: library
+    scope: external
+    status: active
+    summary: "外部维护工具：视频复刻 SOP 新增 Skill 登记与冲突检查"
+    triggers: []

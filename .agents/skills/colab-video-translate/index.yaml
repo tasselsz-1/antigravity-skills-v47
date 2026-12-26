@@ -1,0 +1,7 @@
+schema: 1
+pipeline: video-translate
+# 视频翻译 / 译制 / 人声分离（独立业务线）
+members:
+  - colab-video-translate
+always_allow: []
+tasks: []

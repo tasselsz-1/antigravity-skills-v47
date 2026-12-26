@@ -1,0 +1,33 @@
+# AI 动漫六步流水线交接契约（S1 -> S2 -> S3 -> S4/B2/B3 -> S5 -> S6）
+schema: 1
+domain: anime
+owner_router: anime-pipeline
+handoffs:
+  s1_to_s2:
+    from: anime-s1-script
+    to: anime-s2-character
+    required_artifacts: ["00_项目策划与设定总纲.md", "分卷剧本与完整合集_N集剧本总稿.md"]
+  s2_to_s3:
+    from: anime-s2-character
+    to: anime-s3-storyboard-jimeng
+    required_artifacts: ["series.json", "refs/"]
+  s3_to_s4:
+    from: anime-s3-storyboard-jimeng
+    to: anime-s4-jimeng-to-h3
+    required_artifacts: ["epNN/episode.json", "storyboards/故事板_SXX.png", "prompts/2_视频_SXX.txt"]
+  s3_to_b2:
+    from: anime-s3-storyboard-jimeng
+    to: anime-b2-jimeng-video
+    required_artifacts: ["prompts/2_视频_SXX.txt"]
+  s3_to_b3:
+    from: anime-s3-storyboard-jimeng
+    to: anime-b3-flow-video
+    required_artifacts: ["epNN/episode.json", "prompts/2_视频_SXX.txt"]
+  s4_to_s5:
+    from: anime-s4-jimeng-to-h3
+    to: anime-s5-drive-upload
+    required_artifacts: ["epNN/h3_jobs/manifest.json"]
+  s5_to_s6:
+    from: anime-s5-drive-upload
+    to: anime-s6-colab-video
+    required_artifacts: ["epNN/h3_jobs/manifest.json", "epNN/h3_jobs/upload_receipt.json"]

@@ -1,0 +1,1410 @@
+# 「漫剧流程（Manju Workflow）」全域代码树薄结构视图（单一结构索引）
+# 原则：
+#   1. 仅声明树骨架、节点生命周期（active | legacy_mapped | placeholder）、域别名、真实入口种子与非 AST 显式动态边；
+#   2. 符号、CLI 子命令、文档锚点、ADR 锁与交接契约由 tools/skillgov/code_tree.py 编译期从 registry.yaml + index.yaml + AST 自动派生；
+#   3. 严禁指向尚未创建的未来路径；未重构节点使用 legacy_mapped 指向当前真实脚本/文档，预留扩展使用 placeholder。
+schema: 1
+tree_id: manju
+title: "漫剧流程（Manju Workflow）全域代码树"
+version: "1.2"
+updated_at: "2026-12-23"
+
+# 排除扫描的历史与外部项目目录（不破坏 sop_release.py 对 release/ 的发行继承依赖）
+ignore_dirs:
+  - release
+  - _skill_backups
+  - _archive_legacy
+  - qq_bot
+  - work_babai_ep01_remaster
+  - pilot_test
+  - 素材视频
+  - projects
+  - download
+  - .venv
+  - __pycache__
+  - .skill_index
+
+# 六大顶层板块
+pillars:
+  - id: 00_core
+    title: "00_core 共享最小核心"
+    summary: "跨业务线稳定复用的最小确定性契约（按需抽实，禁止过度抽象）"
+  - id: 01_remake_0agy
+    title: "01_remake_0agy 0agy 外协工具链（跨 P1/P2/P4）"
+    summary: "一代手工打包、16:9→9:16 与 16:9→16:9 历史老电影 1:1 双流派 V2、原生动态视频拆片、P2 Autopilot 与本地可视化看板/交付台（二代旧流与 gemini-relay 已归档）"
+  - id: 02_remake_main
+    title: "02_remake_main 漫剧复刻主链 (P1-P4 / Fix)"
+    summary: "视频复刻四棒标准流水线与定点返修"
+  - id: 03_kids_anime
+    title: "03_kids_anime 少儿漫剧与动漫六步"
+    summary: "少儿互动科普编剧、动漫六步 (S1-S6 / B2 即梦 / B3 Flow Omni) 与 Colab H3 出片"
+  - id: 04_media_executors
+    title: "04_media_executors 共用媒体执行器"
+    summary: "LibTV / Google Flow / Colab 云端配音翻译等跨流程媒体后端"
+  - id: 05_governance
+    title: "05_governance 治理与代码树闭包引擎"
+    summary: "Skill-as-Code 图谱、分页闭包、ADR 决策锁、双仓 Hook 与 SOP 门禁"
+
+# 域锁定词表（skillctl context 先锁域再排动作，防止跨业务串台）
+domains:
+  - id: core
+    pillar: 00_core
+    title: "共享最小核心 (AspectContract + SubtitleContract)"
+    keywords: ["core", "aspect_contract", "画幅契约", "比例契约", "横竖屏契约", "subtitle_contract", "字幕契约", "零标点", "去标点"]
+  - id: remake_0agy
+    pillar: 01_remake_0agy
+    title: "0agy 外协工具链（跨 P1/P2/P4）"
+    keywords:
+      - "0agy"
+      - "漫剧前期"
+      - "外协"
+      - "手工打包"
+      - "runtime_core"
+      - "ext_collab"
+      - "ext_bridge"
+      - "historical_9x16"
+      - "historical_16x9"
+      - "historical_9x16_v2"
+      - "historical_profiles"
+      - "历史片"
+      - "16:9转9:16"
+      - "16:9转16:9"
+      - "16:9复刻16:9"
+      - "横屏复刻"
+      - "video_eye"
+      - "视频拆片"
+      - "ab_split_qc"
+      - "动态视频"
+      - "p2_desk"
+      - "p2_autopilot"
+      - "交付台"
+      - "看板"
+  - id: remake_main
+    pillar: 02_remake_main
+    title: "漫剧复刻主链 (P1-P4/Fix)"
+    keywords:
+      - "remake_main"
+      - "复刻主链"
+      - "主链"
+      - "batch_ops"
+      - "cloud_pipeline"
+      - "fcpxml"
+      - "定点返修"
+      - "video-recreation"
+      - "video-recreation-p1"
+      - "video-recreation-p2"
+      - "video-recreation-p3"
+      - "video-recreation-p4"
+      - "video-recreation-fix"
+  - id: kids_anime
+    pillar: 03_kids_anime
+    title: "少儿漫剧与动漫六步"
+    keywords:
+      - "kids_anime"
+      - "少儿漫剧"
+      - "少儿科普"
+      - "儿童科学"
+      - "kids-science"
+      - "动漫"
+      - "anime"
+      - "动漫六步"
+      - "h3出片"
+      - "h3-chupian"
+      - "剧本审计"
+      - "audit_and_sync"
+      - "网盘上传"
+      - "anime-s5"
+      - "anime-s6"
+      - "anime-b3"
+      - "分叉点3"
+      - "动漫Flow出片"
+      - "即梦转Omni"
+      - "flow_video_adapter"
+  - id: libtv
+    pillar: 04_media_executors
+    title: "LibTV 媒体执行器"
+    keywords: ["libtv", "libtv_mcp", "libtv_runner", "libtv_client", "画布暂存", "槽位装配", "v47_adapter"]
+  - id: flow
+    pillar: 04_media_executors
+    title: "Google Flow 执行器"
+    keywords: ["flow", "gflow", "flow_runner", "flow_image", "flow_video", "veo", "omni", "fmusic", "bgm", "flow-music-bgm", "nano3", "quota-cockpit", "右侧flow", "生图日池"]
+  - id: dubbing
+    pillar: 04_media_executors
+    title: "独立影视级后期配音引擎 (voice-dubbing-studio)"
+    keywords: ["dubbing", "dubbing_studio", "voice-dubbing-studio", "精配音", "零拉伸配音", "配音流水线", "口型对齐", "valley_aligner", "timbre_lock", "单角色锁音色", "盲听html", "stem_mixer", "第一集配音返修", "译制精配音", "voxcpm", "indextts"]
+  - id: colab
+    pillar: 04_media_executors
+    title: "Colab 视频翻译与云端算力执行器"
+    keywords: ["colab", "视频翻译", "demucs", "rclone", "colab-av", "colab-ssh-rclone", "强释卡"]
+  - id: governance
+    pillar: 05_governance
+    title: "治理与代码树闭包引擎"
+    keywords: ["governance", "治理", "skillctl", "skillgov", "代码树", "manju_tree", "adr", "hook", "sop_lint", "sop_route", "chief_steward", "chief-steward", "大管家", "steward_cli", "memory_store", "tree-health"]
+
+# 作用域参数影响分析种子（供 skillctl impact <scoped_param> 追踪静态 AST 与动态边）
+scoped_params:
+  libtv.settings.ratio:
+    title: "LibTV 单次生成画幅比例参数 (--set ratio= / MCP settings.ratio / --aspect)"
+    domain: libtv
+    owner_nodes:
+      - manju.executors.libtv.generate
+      - manju.executors.libtv.upload
+      - manju.core.aspect_contract
+    tracked_symbols:
+      - tools/core/aspect_contract.py:normalize_aspect_ratio
+      - tools/core/aspect_contract.py:resolve_libtv_aspect
+      - tools/libtv_mcp/request_resolver.py:resolve_generation_request
+      - tools/libtv_mcp/request_resolver.py:compute_request_fingerprint
+      - tools/libtv_mcp/v47_adapter.py:parse_v47_delivery_manifest
+      - tools/libtv_mcp/schema_engine.py:validate_and_normalize_params
+      - tools/libtv_mcp/libtv_client.py:LibTVClient
+      - tools/libtv_mcp/server.py:_call_tool
+      - .agents/skills/libtv-video-runner/scripts/libtv_runner.py:main
+    doc_anchors:
+      - libtv-video-runner#redlines
+      - libtv-video-runner#params
+      - libtv-video-runner#generate
+    tests:
+      - tools/core/tests/test_aspect_contract.py
+      - tools/libtv_mcp/tests/test_libtv_request_and_billing.py
+    notes:
+      - "优先级锁定：--set ratio= / MCP settings > --aspect > V4.7 显式比例 > ProjectPreference > 默认 16:9"
+      - "模型 Schema 不支持目标比例时快速失败（Fail Fast），禁止静默跳过"
+      - "变更比例必导致 request_fingerprint 变更，触发 (segment_id, request_fingerprint) 复合键隔离"
+
+  project.aspect_ratio:
+    title: "跨流程项目画幅契约（四套现行入口语义分层：ProjectPreference / EffectiveRequest / LockedMasterSpec）"
+    domain: core
+    owner_nodes:
+      - manju.core.aspect_contract
+      - manju.executors.libtv.generate
+      - manju.0agy.p1_prep
+      - manju.0agy.vision_qc
+      - manju.0agy.profile_16x9_to_16x9
+      - manju.remake.p2
+      - manju.remake.p4
+    tracked_symbols:
+      - tools/core/aspect_contract.py:normalize_aspect_ratio
+      - tools/core/aspect_contract.py:ProjectPreference
+      - tools/core/aspect_contract.py:EffectiveRequest
+      - tools/core/aspect_contract.py:LockedMasterSpec
+      - tools/libtv_mcp/request_resolver.py:resolve_generation_request
+      - tools/ext_collab/common.py:resolve_project_aspect_ratio
+      - tools/ext_collab/common.py:resolve_project_aspect_preference
+      - tools/ext_collab/common.py:resolve_effective_aspect_request
+      - tools/ext_collab/historical_profiles.py:resolve_historical_profile
+      - tools/ext_collab/ab_split_qc.py:run_l4_0_local_preflight
+      - .agents/skills/video-recreation/scripts/batch_ops.py:resolve_project_aspect_ratio
+      - .agents/skills/video-recreation/scripts/batch_ops.py:resolve_project_aspect_preference
+      - .agents/skills/video-recreation/scripts/v42_fcpxml_and_master_qc.py:resolve_aspect_ratio_v46
+      - .agents/skills/video-recreation/scripts/v42_fcpxml_and_master_qc.py:resolve_locked_master_spec_v46
+      - .agents/skills/video-recreation/scripts/v42_fcpxml_and_master_qc.py:resolve_p4_profile_v46
+    doc_anchors:
+      - libtv-video-runner#params
+      - video-recreation-ext-collab#p1_prep
+      - video-recreation-ext-collab#vision_qc
+      - video-recreation-ext-collab#profile_16x9_p1
+      - video-recreation-ext-collab#profile_16x9_p4
+      - video-recreation-p1#w1_cut_asr
+      - video-recreation-p2#plan_batches
+      - video-recreation-p4#p4b_verify_seal
+    tests:
+      - tools/core/tests/test_aspect_contract.py
+      - tools/libtv_mcp/tests/test_libtv_request_and_billing.py
+      - tools/ext_collab/tests/test_aspect_ratio_and_gates.py
+      - tools/ext_collab/tests/test_ab_split_qc.py
+      - tools/ext_collab/tests/test_historical_16x9_profile.py
+      - .agents/skills/video-recreation/tests/test_phase4_aspect_and_guards.py
+    notes:
+      - "区分新任务项目偏好（ProjectPreference）、单次生成有效请求（EffectiveRequest）与 P4 已封板母版规格（LockedMasterSpec）"
+      - "Phase 1 已接入 LibTV；Phase 2 已接入 0agy（ext_collab/common.py 与 ab_split_qc.py）；Phase 4 已接入主链 batch_ops.py（ProjectPreference）与 v42_fcpxml_and_master_qc.py（LockedMasterSpec 物理隔离）；Phase 5c 已接入 0agy 双流派（historical_9x16 / historical_16x9）与 P2 Autopilot 透传"
+
+  flow.image.quota_pools:
+    title: "Google Flow 0积分生图模型目录、日池配额与右侧监控台 (quota-cockpit) 同步契约"
+    domain: flow
+    owner_nodes:
+      - manju.executors.flow.image
+      - manju.executors.flow.cockpit
+    tracked_symbols:
+      - .agents/skills/video-recreation/scripts/flow_traffic_guard.py:normalize_image_model
+      - .agents/skills/video-recreation/scripts/flow_traffic_guard.py:image_quota_pool
+      - .agents/skills/video-recreation/scripts/flow_traffic_guard.py:TrafficPolicy
+      - .agents/skills/video-recreation/scripts/flow_image_runner.py:_make_policy
+      - global:plugins/quota-cockpit/sidecars/cockpit/flow_quota/constants.py:infer_image_quota_pool
+      - global:plugins/quota-cockpit/sidecars/cockpit/flow_quota/constants.py:canonical_model_id
+      - global:plugins/quota-cockpit/sidecars/cockpit/flow_quota/report.py:_build_image_pools
+    doc_anchors:
+      - flow-image-runner#redlines
+      - flow-image-runner#cli_params
+    tests:
+      - .agents/skills/video-recreation/scripts/test_flow_image_automation.py
+      - tools/skillgov/tests/test_phase5_media_executors.py
+      - global:plugins/quota-cockpit/tests/test_flow_report.py
+    notes:
+      - "凡新增/退役 Flow 生图或视频模型（如 Nano Banana 3 / Nano Banana Pro 退役）、调整官方或本地日池上限，必须同步更新 global:plugins/quota-cockpit/sidecars/cockpit/flow_quota/constants.py 与 web/js/render-flow.js"
+      - "skillctl check 治理单测自动校验 flow_traffic_guard.py 与 quota-cockpit/flow_quota/constants.py 的模型别名、quota_pool 映射与 Ultra 本地日池上限零漂移"
+
+  dubbing.compute_backend:
+    title: "配音算力后端与白名单红线 (--compute colab|local-gpu + --approve-local-gpu，受 ADR-0011 锁定)"
+    domain: dubbing
+    owner_nodes:
+      - manju.executors.dubbing.synth
+      - manju.executors.dubbing.cast
+      - manju.executors.colab.audio
+    tracked_symbols:
+      - tools/dubbing_studio/synth/compute_guard.py:resolve_compute_backend
+      - tools/dubbing_studio/synth/compute_guard.py:build_colab_release_wrapper
+      - tools/dubbing_studio/core/project_profile.py:ProjectProfile
+      - tools/dubbing_studio/cli.py:cmd_init
+    doc_anchors:
+      - voice-dubbing-studio#redlines
+      - voice-dubbing-studio#quick_start
+    tests:
+      - tools/dubbing_studio/tests/test_core_and_compute_guard.py
+      - tools/skillgov/tests/test_phase5_media_executors.py
+    notes:
+      - "默认 colab 强释卡且严禁云端失败静默降级本地 GPU"
+      - "仅显式授权 --compute local-gpu --approve-local-gpu 允许白名单 48kHz 模型 VoxCPM 2"
+
+  remake.voice_mode:
+    title: "视频复刻主链视音解耦契约开关 (decoupled 默认 / legacy 向后兼容)"
+    domain: dubbing
+    owner_nodes:
+      - manju.executors.dubbing.deliver
+      - manju.remake.p2
+      - manju.remake.p3
+      - manju.remake.p4
+    tracked_symbols:
+      - tools/dubbing_studio/adapters/remake_v4_adapter.py:load_remake_v4_profile
+      - tools/dubbing_studio/adapters/standalone_adapter.py:load_standalone_profile
+      - tools/dubbing_studio/adapters/translate_adapter.py:load_translate_profile
+    doc_anchors:
+      - voice-dubbing-studio#adapters
+      - video-recreation-p2#stage_dispatch
+      - video-recreation-p3#dispatch_card
+    tests:
+      - tools/dubbing_studio/tests/test_qc_delivery_and_adapters.py
+    notes:
+      - "新项目默认视音解耦，由 voice-dubbing-studio 经 governance/contracts/voice-dubbing.yaml 独立交付"
+
+# 全域漫剧代码树节点
+nodes:
+  # -------------------- 00_core --------------------
+  - id: manju.core.aspect_contract
+    pillar: 00_core
+    domain: core
+    title: "共享画幅契约 (AspectContract)"
+    status: active
+    planned_phase: "Phase 1"
+    aliases: ["画幅契约", "aspect_contract", "画幅", "比例", "16:9", "9:16"]
+    action_tags: ["aspect", "contract", "params", "ratio"]
+    skills: []
+    doc_anchors: []
+    entries:
+      - tools/core/__init__.py
+      - tools/core/aspect_contract.py
+    tests:
+      - tools/core/tests/test_aspect_contract.py
+    consumed_handoffs: []
+    dynamic_edges: []
+
+  - id: manju.core.subtitle_contract
+    pillar: 00_core
+    domain: core
+    title: "共享字幕零标点契约 (SubtitleContract · 极致零标点版)"
+    status: active
+    planned_phase: "Phase 1"
+    aliases: ["字幕契约", "subtitle_contract", "字幕零标点", "去标点", "SRT", "ASS"]
+    action_tags: ["subtitle", "contract", "srt", "ass", "qc"]
+    skills: []
+    doc_anchors: []
+    entries:
+      - tools/core/__init__.py
+      - tools/core/subtitle_contract.py
+    tests:
+      - tools/core/tests/test_subtitle_contract.py
+    consumed_handoffs: []
+    dynamic_edges: []
+
+  # -------------------- 01_remake_0agy --------------------
+  - id: manju.0agy.p1_prep
+    pillar: 01_remake_0agy
+    domain: remake_0agy
+    title: "0agy P1 一代手工打包 (pack/build-w4) 与历史双流派预处理"
+    status: active
+    planned_phase: "Phase 2"
+    aliases: ["0agy p1", "一代打包", "历史片预处理", "historical_9x16", "historical_9x16_v2", "p1_pack", "ext_bridge", "runtime_core", "hist-ingest-frame-prompts", "AGY静态图词"]
+    action_tags: ["p1", "prep", "pack", "historical_9x16"]
+    skills: [video-recreation-ext-collab]
+    doc_anchors:
+      - video-recreation-ext-collab#redlines
+      - video-recreation-ext-collab#p1_prep
+    entries:
+      - tools/ext_collab/ext_bridge.py
+      - tools/ext_collab/runtime_core.py
+      - tools/ext_collab/common.py
+      - tools/ext_collab/historical_profiles.py
+      - tools/ext_collab/historical_9x16.py
+      - tools/ext_collab/historical_9x16_v2.py
+      - tools/ext_collab/templates/historical_9x16_prompts.md
+      - tools/ext_collab/p1_ops.py
+      - tools/ext_collab/p1_pack.py
+      - tools/ext_collab/p1_w4.py
+      - tools/ext_collab/p1_lint.py
+      - tools/ext_collab/p1_sources.py
+    tests:
+      - tools/ext_collab/tests/test_ext_bridge.py
+      - tools/ext_collab/tests/test_historical_9x16.py
+      - tools/ext_collab/tests/test_aspect_ratio_and_gates.py
+      - tools/ext_collab/tests/test_audit_fixes.py
+      - tools/ext_collab/tests/test_legacy_archive_and_runtime_core.py
+    consumed_handoffs:
+      - governance/contracts/video-recreation.yaml#p1_to_p2
+    dynamic_edges:
+      - src: tools/ext_collab/ext_bridge.py
+        dst: tools/ext_collab/p1_*.py
+        kind: dynamic_import
+        note: "ext_bridge.py 按模块名动态导入 tools/ext_collab 下各子命令模块"
+      - src: tools/ext_collab/p1_w4.py
+        dst: .agents/skills/video-recreation/scripts/batch_ops.py
+        kind: subprocess_cli
+        note: "p1_w4.py 通过子进程调用 batch_ops.py 执行主链合稿验收"
+
+  - id: manju.0agy.p2_prep
+    pillar: 01_remake_0agy
+    domain: remake_0agy
+    title: "0agy 第二棒批次派发、P2 Autopilot 与交付台 (p2_desk / p2_autopilot)"
+    status: active
+    planned_phase: "Phase 2"
+    aliases: ["0agy p2", "交付台", "p2_desk", "p2_autopilot", "p2_pack_ingest", "codex_sol_adapter", "worker_dispatch", "p2_ops"]
+    action_tags: ["p2", "dispatch", "desk", "autopilot"]
+    skills: [video-recreation-ext-collab]
+    doc_anchors:
+      - video-recreation-ext-collab#redlines
+      - video-recreation-ext-collab#p2_desk
+      - video-recreation-ext-collab#p2_qc
+    entries:
+      - tools/ext_collab/p2_ops.py
+      - tools/ext_collab/p2_pack.py
+      - tools/ext_collab/p2_validate.py
+      - tools/ext_collab/p2_desk.py
+      - tools/ext_collab/worker_dispatch.py
+      - tools/ext_collab/p2_autopilot.py
+      - tools/ext_collab/p2_autopilot_planner.py
+      - tools/ext_collab/p2_asset_ledger.py
+      - tools/ext_collab/p2_flow_daemon_mgr.py
+      - tools/ext_collab/p2_notifier.py
+      - tools/ext_collab/p2_pack_ingest.py
+      - tools/ext_collab/adapters/codex_sol_adapter.py
+      - tools/ext_collab/adapters/codex_sol_qc_bridge.mjs
+    tests:
+      - tools/ext_collab/tests/test_p2_desk.py
+      - tools/ext_collab/tests/test_p2_native_qc.py
+      - tools/ext_collab/tests/test_p2_asset_ledger.py
+      - tools/ext_collab/tests/test_p2_autopilot.py
+      - tools/ext_collab/tests/test_p2_autopilot_http.py
+      - tools/ext_collab/tests/test_p2_autopilot_planner.py
+      - tools/ext_collab/tests/test_p2_candidate_handoff_http.py
+      - tools/ext_collab/tests/test_p2_codex_sol_adapter.py
+      - tools/ext_collab/tests/test_p2_flow_dispatch.py
+      - tools/ext_collab/tests/test_p2_flow_observations.py
+      - tools/ext_collab/tests/test_p2_notifier.py
+      - tools/ext_collab/tests/test_p2_pack_ingest.py
+      - tools/ext_collab/tests/test_p2_redraw_rounds.py
+    consumed_handoffs:
+      - governance/contracts/video-recreation.yaml#p1_to_p2
+      - governance/contracts/video-recreation.yaml#p2_to_p3
+    dynamic_edges:
+      - src: tools/ext_collab/启动交付台.bat
+        dst: tools/ext_collab/p2_desk.py
+        kind: launcher_bat
+        note: "Windows 双击批处理入口直接拉起 p2_desk.py 本地服务"
+      - src: tools/ext_collab/ext_bridge.py
+        dst: tools/ext_collab/p2_ops.py
+        kind: dynamic_import
+        note: "ext_bridge.py 动态加载 p2_ops 子命令"
+      - src: tools/ext_collab/p2_autopilot.py
+        dst: .agents/skills/video-recreation/scripts/flow_image_runner.py
+        kind: subprocess_cli
+        note: "p2_autopilot.py 按账号隔离目录调用 flow_image_runner.py 执行 4x 生图"
+      - src: tools/ext_collab/p2_pack_ingest.py
+        dst: .agents/skills/video-recreation/scripts/batch_ops.py
+        kind: subprocess_cli
+        note: "p2_pack_ingest.py 接入 p1_full_pack 时调用 batch_ops.py plan-batches"
+      - src: tools/ext_collab/adapters/codex_sol_adapter.py
+        dst: tools/ext_collab/adapters/codex_sol_qc_bridge.mjs
+        kind: subprocess_node_bridge
+        note: "CodexSolQcAdapter 通过 Node 桥接脚本调用只读 Codex 静态四选一审图"
+
+  - id: manju.0agy.vision_qc
+    pillar: 01_remake_0agy
+    domain: remake_0agy
+    title: "0agy 原生动态视频拆片 (video_eye) 与分屏精检 (ab_split_qc)"
+    status: active
+    planned_phase: "Phase 2"
+    aliases: ["视频拆片", "video_eye", "拆片", "动态视频", "ab_split_qc", "分屏精检", "星形缓存", "official_gemini_ledger"]
+    action_tags: ["video_eye", "split", "vision_qc", "qc"]
+    skills: [video-recreation-ext-collab]
+    doc_anchors:
+      - video-recreation-ext-collab#redlines
+      - video-recreation-ext-collab#video_eye
+      - video-recreation-ext-collab#vision_qc
+    entries:
+      - tools/ext_collab/video_eye.py
+      - tools/ext_collab/ab_split_qc.py
+      - tools/ext_collab/official_gemini_ledger.py
+      - tools/ext_collab/supervisor_bridge.py
+      - tools/ext_collab/adapters/gemini_api_adapter.py
+      - tools/ext_collab/adapters/openai_api_adapter.py
+      - tools/ext_collab/adapters/secondary_api_adapter.py
+      - tools/gemini_video_mcp/server.py
+      # External to gpt: tools/openai_api_guard/guard.py
+      # External to gpt: tools/openai_api_guard/proxy.py
+      # External to gpt: tools/secondary_api_guard/guard.py
+      # External to gpt: tools/secondary_api_guard/policy.py
+      # External to gpt: tools/supervisor_mcp/server.py
+      - .agents/rules/gemini-api-boundaries.md
+      - .agents/rules/historical-remake-9x16.md
+    tests:
+      - tools/ext_collab/tests/test_video_cache_and_fps.py
+      - tools/ext_collab/tests/test_ab_split_qc.py
+      - tools/ext_collab/tests/test_api_distinction.py
+      - tools/ext_collab/tests/test_official_gemini_ledger.py
+      - tools/ext_collab/tests/test_openai_continuity_qc.py
+    consumed_handoffs: []
+    dynamic_edges:
+      - src: tools/ext_collab/ext_bridge.py
+        dst: tools/ext_collab/video_eye.py
+        kind: dynamic_import
+        note: "ext_bridge.py 按注册表动态导入 video_eye 原生视频拆片子命令"
+      - src: tools/ext_collab/ext_bridge.py
+        dst: tools/ext_collab/ab_split_qc.py
+        kind: dynamic_import
+        note: "ext_bridge.py 动态导入 ab_split_qc 分屏精检子命令"
+
+  - id: manju.0agy.board_ui
+    pillar: 01_remake_0agy
+    domain: remake_0agy
+    title: "0agy 本地看板与交付台宿主 (board / desk)"
+    status: active
+    planned_phase: "Phase 2"
+    aliases: ["看板", "board", "desk", "multi_episode", "ext_desk", "runtime_core"]
+    action_tags: ["board", "ui", "desk"]
+    skills: [video-recreation-ext-collab]
+    doc_anchors:
+      - video-recreation-ext-collab#redlines
+      - video-recreation-ext-collab#board_ui
+    entries:
+      - tools/ext_collab/agent_board.py
+      - tools/ext_collab/board_render.py
+      - tools/ext_collab/launch_board.py
+      - tools/ext_collab/ext_desk.py
+      - tools/ext_collab/runtime_core.py
+      - tools/ext_collab/autopilot_state.py
+      - tools/ext_collab/multi_episode.py
+    tests:
+      - tools/ext_collab/tests/test_agent_board.py
+      - tools/ext_collab/tests/test_multi_episode_board.py
+      - tools/ext_collab/tests/test_legacy_archive_and_runtime_core.py
+    consumed_handoffs: []
+    dynamic_edges:
+      - src: tools/ext_collab/启动本地看板.bat
+        dst: tools/ext_collab/launch_board.py
+        kind: launcher_bat
+        note: "Windows 批处理入口启动本地进度看板"
+
+  - id: manju.0agy.profile_16x9_to_16x9
+    pillar: 01_remake_0agy
+    domain: remake_0agy
+    title: "0agy 横屏 16:9→16:9 同画幅 1:1 复刻流派"
+    status: active
+    planned_phase: "Phase 5c"
+    aliases: ["16:9转16:9", "16:9复刻16:9", "横屏复刻", "historical_16x9", "profile_16x9_to_16x9"]
+    action_tags: ["profile_16x9", "historical_16x9", "widescreen", "p1", "p2", "p4"]
+    skills: [video-recreation-ext-collab]
+    doc_anchors:
+      - video-recreation-ext-collab#redlines
+      - video-recreation-ext-collab#profile_16x9_p1
+      - video-recreation-ext-collab#profile_16x9_p2
+      - video-recreation-ext-collab#profile_16x9_p4
+    entries:
+      - .agents/skills/video-recreation-ext-collab/references/profile-16x9-to-16x9.md
+      - tools/ext_collab/historical_profiles.py
+      - tools/ext_collab/templates/historical_16x9_prompts.md
+      - tools/ext_collab/historical_9x16.py
+      - tools/ext_collab/historical_9x16_v2.py
+      - tools/ext_collab/ab_split_qc.py
+      - tools/ext_collab/p2_pack_ingest.py
+      - tools/ext_collab/p2_autopilot.py
+    tests:
+      - tools/ext_collab/tests/test_historical_16x9_profile.py
+    consumed_handoffs:
+      - governance/contracts/video-recreation.yaml#p1_to_p2
+      - governance/contracts/video-recreation.yaml#p2_to_p3
+    dynamic_edges:
+      - src: tools/ext_collab/ext_bridge.py
+        dst: tools/ext_collab/historical_9x16.py
+        kind: dynamic_import
+        note: "ext_bridge.py 通过 --profile historical_16x9 动态调度 hist-cut / hist-run / hist-ingest-frame-prompts / hist-patch"
+      - src: tools/ext_collab/ext_bridge.py
+        dst: tools/ext_collab/ab_split_qc.py
+        kind: dynamic_import
+        note: "ext_bridge.py 通过 --profile historical_16x9 动态调度 hist-ab-split / hist-ab-preview / hist-qc-*"
+
+  # -------------------- 02_remake_main --------------------
+  - id: manju.remake.router
+    pillar: 02_remake_main
+    domain: remake_main
+    title: "视频复刻总控路由与状态机入口"
+    status: active
+    planned_phase: "Phase 4"
+    aliases: ["复刻主控", "phase-status", "总控路由"]
+    action_tags: ["router", "status"]
+    skills: [video-recreation, video-recreation-entry]
+    doc_anchors:
+      - video-recreation#redlines
+      - video-recreation#stage_routing
+      - video-recreation#dispatch_boundary
+      - video-recreation#audit_hash_contract
+      - video-recreation-entry#root_resolution
+      - video-recreation-entry#routing_steps
+    entries:
+      - .agents/skills/video-recreation/scripts/batch_ops.py
+      - .agents/skills/video-recreation/scripts/sop_registry.py
+      - .agents/skills/video-recreation/scripts/sop_lint.py
+    tests:
+      - .agents/skills/video-recreation/scripts/run_v42_regression_suite.py
+      - .agents/skills/video-recreation/tests/test_sop_lint.py
+      - .agents/skills/video-recreation/tests/test_phase4_aspect_and_guards.py
+    consumed_handoffs: []
+    dynamic_edges: []
+
+  - id: manju.remake.p1
+    pillar: 02_remake_main
+    domain: remake_main
+    title: "主链第一棒 (P1 切分 / 圣经 / 双轨出词 / 合稿)"
+    status: active
+    planned_phase: "Phase 4"
+    aliases: ["第一棒", "p1", "切分", "出脚本", "分镜头脚本"]
+    action_tags: ["p1", "cuts", "script", "prompts"]
+    skills: [video-recreation-p1, video-prompt-writer, character-scene-style]
+    doc_anchors:
+      - video-recreation-p1#redlines
+      - video-recreation-p1#window_dispatch
+      - video-recreation-p1#w1_cut_asr
+      - video-recreation-p1#w2_cuts_slice
+      - video-recreation-p1#w3_prompts_audit
+      - video-recreation-p1#w4_merge_gate
+      - video-prompt-writer#dual_track_prompts
+      - video-prompt-writer#writing_rules
+      - character-scene-style#character_design
+      - character-scene-style#stage_a_b_specs
+      - character-scene-style#cleanliness_refs
+    entries:
+      - .agents/skills/video-recreation/scripts/batch_ops.py
+      - .agents/skills/video-recreation/scripts/cloud_pipeline.py
+      - .agents/skills/video-prompt-writer/scripts/extract_storyboards.py
+    tests:
+      - .agents/skills/video-recreation/tests/test_phase4_aspect_and_guards.py
+    consumed_handoffs:
+      - governance/contracts/video-recreation.yaml#p1_to_p2
+    dynamic_edges:
+      - src: .agents/skills/video-recreation/scripts/cloud_pipeline.py
+        dst: .agents/skills/video-recreation/scripts/batch_ops.py
+        kind: dynamic_import
+        note: "cloud_pipeline.py 通过 spec_from_file_location 动态加载 batch_ops.py 并强校验 verify_cuts_csv"
+
+  - id: manju.remake.p2
+    pillar: 02_remake_main
+    domain: remake_main
+    title: "主链第二棒 (P2 声线母本 / 分波物化 / 三路生图)"
+    status: active
+    planned_phase: "Phase 4"
+    aliases: ["第二棒", "p2", "批次生图", "分波物化", "声线母本"]
+    action_tags: ["p2", "image", "batches"]
+    skills: [video-recreation-p2, character-scene-style]
+    doc_anchors:
+      - video-recreation-p2#redlines
+      - video-recreation-p2#stage_dispatch
+      - video-recreation-p2#plan_batches
+      - video-recreation-p2#finalize_qc
+      - character-scene-style#character_design
+      - character-scene-style#stage_a_b_specs
+      - character-scene-style#cleanliness_refs
+    entries:
+      - .agents/skills/video-recreation/scripts/batch_ops.py
+      - .agents/skills/video-recreation/scripts/v41_batch_guards.py
+    tests:
+      - .agents/skills/video-recreation/tests/test_phase4_aspect_and_guards.py
+    consumed_handoffs:
+      - governance/contracts/video-recreation.yaml#p1_to_p2
+      - governance/contracts/video-recreation.yaml#p2_to_p3
+    dynamic_edges: []
+
+  - id: manju.remake.p3
+    pillar: 02_remake_main
+    domain: remake_main
+    title: "主链第三棒 (P3 心声旁白 / 投喂手册 / 九项终检)"
+    status: active
+    planned_phase: "Phase 4"
+    aliases: ["第三棒", "p3", "投喂手册", "九项终检", "克隆台词"]
+    action_tags: ["p3", "tts", "delivery"]
+    skills: [video-recreation-p3]
+    doc_anchors:
+      - video-recreation-p3#dispatch_card
+      - video-recreation-p3#pack_delivery
+      - video-recreation-p3#check_delivery
+    entries:
+      - .agents/skills/video-recreation/scripts/batch_ops.py
+      - .agents/skills/video-recreation/scripts/cloud_pipeline.py
+      - .agents/skills/video-recreation/scripts/v41_cloud_engines.py
+    tests:
+      - .agents/skills/video-recreation/tests/test_legacy_verify_23.py
+      - .agents/skills/video-recreation/tests/test_p3_voice_decoupling.py
+    consumed_handoffs:
+      - governance/contracts/video-recreation.yaml#p2_to_p3
+      - governance/contracts/video-recreation.yaml#p3_to_p4
+    dynamic_edges: []
+
+  - id: manju.remake.p4
+    pillar: 02_remake_main
+    domain: remake_main
+    title: "主链第四棒 (P4 生视频入库 / 超分换音 / FCPXML 封板)"
+    status: active
+    planned_phase: "Phase 4"
+    aliases: ["第四棒", "p4", "fcpxml", "封板", "超分换音色"]
+    action_tags: ["p4", "fcpxml", "master_qc"]
+    skills: [video-recreation-p4]
+    doc_anchors:
+      - video-recreation-p4#redlines
+      - video-recreation-p4#stage_dispatch
+      - video-recreation-p4#p4a_proxy_vsr
+      - video-recreation-p4#p4b_verify_seal
+    entries:
+      - .agents/skills/video-recreation/scripts/v42_fcpxml_and_master_qc.py
+      - .agents/skills/video-recreation/scripts/v47_proxy_fcpxml.py
+      - .agents/skills/video-recreation/scripts/vsr_pipeline/batch_processor.py
+    tests:
+      - .agents/skills/video-recreation/scripts/run_v42_regression_suite.py
+      - .agents/skills/video-recreation/tests/test_phase4_aspect_and_guards.py
+    consumed_handoffs:
+      - governance/contracts/video-recreation.yaml#p3_to_p4
+    dynamic_edges: []
+
+  - id: manju.remake.fix
+    pillar: 02_remake_main
+    domain: remake_main
+    title: "主链定点返修 (Fix 单帧改图 / 转场重对齐)"
+    status: active
+    planned_phase: "Phase 4"
+    aliases: ["定点返修", "改图", "单帧返修", "fix"]
+    action_tags: ["fix", "repair"]
+    skills: [video-recreation-fix]
+    doc_anchors:
+      - video-recreation-fix#dispatch_card
+      - video-recreation-fix#surgery_5step
+    entries:
+      - .agents/skills/video-recreation/scripts/batch_ops.py
+    tests:
+      - .agents/skills/video-recreation/tests/test_phase4_aspect_and_guards.py
+    consumed_handoffs: []
+    dynamic_edges: []
+
+  - id: manju.remake.references
+    pillar: 02_remake_main
+    domain: remake_main
+    title: "创意审美只读参考库 (画风库 / 骨相发型库)"
+    status: active
+    planned_phase: "Phase 4"
+    aliases: ["画风库", "骨相库", "发型参考", "image-style-reference", "character-face-hair-reference"]
+    action_tags: ["reference", "style", "face"]
+    skills: [image-style-reference, character-face-hair-reference]
+    doc_anchors:
+      - image-style-reference#style_tiers
+      - character-face-hair-reference#face_hair_formula
+      - character-face-hair-reference#compliance
+    entries:
+      - .agents/skills/character-face-hair-reference/scripts/build_library.py
+    tests: []
+    consumed_handoffs: []
+    dynamic_edges: []
+
+  # -------------------- 03_kids_anime --------------------
+  - id: manju.kids_anime.router
+    pillar: 03_kids_anime
+    domain: kids_anime
+    title: "动漫六步总控路由 (anime-pipeline)"
+    status: active
+    planned_phase: "Phase 3"
+    aliases: ["动漫总控", "动漫六步", "anime-pipeline", "pipeline_status"]
+    action_tags: ["router", "status"]
+    skills: [anime-pipeline]
+    doc_anchors:
+      - anime-pipeline#overview
+      - anime-pipeline#workspace_contract
+      - anime-pipeline#redlines
+    entries:
+      - .agents/skills/anime-pipeline/scripts/pipeline_status.py
+    tests:
+      - tools/_manju_anime_core/test_s5_s6_handoff.py
+    consumed_handoffs: []
+    dynamic_edges: []
+
+  - id: manju.kids_anime.s1_script
+    pillar: 03_kids_anime
+    domain: kids_anime
+    title: "少儿科普编剧与 S1 剧本一致性审计 (audit_and_sync)"
+    status: active
+    planned_phase: "Phase 3"
+    aliases: ["剧本审计", "少儿剧本", "少儿科普", "audit_and_sync", "kids-science-script", "s1剧本", "同步重建剧本总稿"]
+    action_tags: ["script", "audit", "sync", "s1"]
+    skills: [kids-science-script, anime-s1-script]
+    doc_anchors:
+      - kids-science-script#redlines
+      - kids-science-script#audit_sync
+      - anime-s1-script#redlines
+      - anime-s1-script#video_adapt
+      - anime-s1-script#script_audit
+    entries:
+      - .agents/skills/kids-science-script/SKILL.md
+      - tools/_manju_anime_core/audit_and_sync.py
+      - .agents/skills/kids-science-script/scripts/audit_and_sync.py
+      - .agents/skills/anime-s1-script/scripts/audit_and_sync.py
+      - .agents/skills/anime-s1-script/scripts/extract_video_beats.py
+      - .agents/skills/anime-s1-script/scripts/colab_asr_worker.py
+    tests:
+      - tools/_manju_anime_core/test_audit_and_sync.py
+    consumed_handoffs:
+      - governance/contracts/kids-science.yaml#script_delivery
+      - governance/contracts/anime-pipeline.yaml#s1_to_s2
+    dynamic_edges:
+      - src: .agents/skills/kids-science-script/scripts/audit_and_sync.py
+        dst: tools/_manju_anime_core/audit_and_sync.py
+        kind: thin_wrapper_forward
+        note: "薄入口转发至单源核心模块 _manju_anime_core.audit_and_sync（已消除双份代码漂移）"
+      - src: .agents/skills/anime-s1-script/scripts/audit_and_sync.py
+        dst: tools/_manju_anime_core/audit_and_sync.py
+        kind: thin_wrapper_forward
+        note: "薄入口转发至单源核心模块 _manju_anime_core.audit_and_sync（已消除双份代码漂移）"
+
+  - id: manju.kids_anime.s2_s3
+    pillar: 03_kids_anime
+    domain: kids_anime
+    title: "动漫 S2 角色表与 S3 故事板/即梦出词"
+    status: active
+    planned_phase: "Phase 3"
+    aliases: ["s2", "s3", "角色生成", "故事板", "storyboard_ops"]
+    action_tags: ["character", "storyboard", "s2", "s3"]
+    skills: [anime-s2-character, anime-s3-storyboard-jimeng]
+    doc_anchors:
+      - anime-s2-character#redlines
+      - anime-s2-character#image_backend
+      - anime-s3-storyboard-jimeng#redlines
+      - anime-s3-storyboard-jimeng#static_seal
+    entries:
+      - .agents/skills/anime-s2-character/scripts/asset_registry.py
+      - .agents/skills/anime-s2-character/scripts/grid.py
+      - .agents/skills/anime-s2-character/scripts/make_sheet_prompts.py
+      - .agents/skills/anime-s2-character/scripts/setup_check.py
+      - .agents/skills/anime-s3-storyboard-jimeng/scripts/make_prompts.py
+      - .agents/skills/anime-s3-storyboard-jimeng/scripts/storyboard_ops.py
+    tests: []
+    consumed_handoffs:
+      - governance/contracts/anime-pipeline.yaml#s1_to_s2
+      - governance/contracts/anime-pipeline.yaml#s2_to_s3
+      - governance/contracts/anime-pipeline.yaml#s3_to_s4
+      - governance/contracts/anime-pipeline.yaml#s3_to_b2
+      - governance/contracts/anime-pipeline.yaml#s3_to_b3
+    dynamic_edges: []
+
+  - id: manju.kids_anime.s4_to_h3
+    pillar: 03_kids_anime
+    domain: kids_anime
+    title: "动漫 S4 即梦转 H3 任务打包与 B2 即梦验片"
+    status: active
+    planned_phase: "Phase 3"
+    aliases: ["s4", "b2", "即梦转h3", "make_h3_jobs", "pack_direct_job"]
+    action_tags: ["h3_jobs", "pack", "s4", "b2"]
+    skills: [anime-s4-jimeng-to-h3, anime-b2-jimeng-video]
+    doc_anchors:
+      - anime-s4-jimeng-to-h3#redlines
+      - anime-s4-jimeng-to-h3#pack_h3_jobs
+      - anime-b2-jimeng-video#redlines
+      - anime-b2-jimeng-video#clip_qc
+    entries:
+      - .agents/skills/anime-s4-jimeng-to-h3/scripts/jimeng_to_h3.py
+      - .agents/skills/anime-s4-jimeng-to-h3/scripts/make_h3_jobs.py
+      - .agents/skills/anime-s4-jimeng-to-h3/scripts/pack_direct_job.py
+      - .agents/skills/anime-b2-jimeng-video/scripts/compile.py
+      - .agents/skills/anime-b2-jimeng-video/scripts/review_clip.py
+    tests: []
+    consumed_handoffs:
+      - governance/contracts/anime-pipeline.yaml#s3_to_s4
+      - governance/contracts/anime-pipeline.yaml#s4_to_s5
+    dynamic_edges: []
+
+  - id: manju.kids_anime.s5_upload
+    pillar: 03_kids_anime
+    domain: kids_anime
+    title: "动漫 S5 网盘上传与上传收据签发 (upload_to_gdrive)"
+    status: active
+    planned_phase: "Phase 3"
+    aliases: ["s5", "网盘上传", "上传", "upload_to_gdrive", "gdrive"]
+    action_tags: ["upload", "gdrive", "s5"]
+    skills: [anime-s5-drive-upload]
+    doc_anchors:
+      - anime-s5-drive-upload#redlines
+      - anime-s5-drive-upload#upload_handoff
+      - anime-s5-drive-upload#upload_receipt
+    entries:
+      - .agents/skills/anime-s5-drive-upload/scripts/upload_to_gdrive.py
+    tests:
+      - tools/_manju_anime_core/test_s5_s6_handoff.py
+    consumed_handoffs:
+      - governance/contracts/anime-pipeline.yaml#s4_to_s5
+      - governance/contracts/anime-pipeline.yaml#s5_to_s6
+    dynamic_edges: []
+
+  - id: manju.kids_anime.s6_colab_h3
+    pillar: 03_kids_anime
+    domain: kids_anime
+    title: "动漫 S6 Colab H3 出片与工作区 h3-chupian"
+    status: active
+    planned_phase: "Phase 3"
+    aliases: ["s6", "colab生视频", "h3出片", "colab_h3_worker", "h3-chupian"]
+    action_tags: ["colab_h3", "render", "s6"]
+    skills: [anime-s6-colab-video, h3-chupian, ai-anime-series]
+    doc_anchors:
+      - anime-s6-colab-video#redlines
+      - anime-s6-colab-video#colab_dispatch
+      - h3-chupian#redlines
+      - h3-chupian#colab_run
+    entries:
+      - .agents/skills/anime-s6-colab-video/scripts/colab_h3_worker.py
+      - .agents/skills/anime-s6-colab-video/scripts/precache_models.py
+      - .agents/skills/anime-s6-colab-video/scripts/compile.py
+      - .agents/skills/anime-s6-colab-video/scripts/review_clip.py
+      - .agents/skills/h3-chupian/scripts/colab_h3_worker.py
+      - .agents/skills/h3-chupian/scripts/make_h3_jobs.py
+      - .agents/skills/h3-chupian/scripts/pack_direct_job.py
+      - .agents/skills/h3-chupian/scripts/build_notebook.py
+    tests:
+      - tools/_manju_anime_core/test_s5_s6_handoff.py
+    consumed_handoffs:
+      - governance/contracts/anime-pipeline.yaml#s5_to_s6
+    dynamic_edges:
+      - src: .agents/skills/anime-s6-colab-video/scripts/run_colab_cli.ps1
+        dst: .agents/skills/anime-s5-drive-upload/scripts/upload_to_gdrive.py
+        kind: subprocess_cli
+        note: "S6 启动时调用 S5 upload_to_gdrive.py 核验/刷新 upload_receipt.json"
+      - src: .agents/skills/anime-s6-colab-video/scripts/run_colab_cli.ps1
+        dst: .agents/skills/anime-s6-colab-video/scripts/colab_h3_worker.py
+        kind: remote_upload_ps1
+        note: "PowerShell 远端单文件上传至 Colab 执行（绝不可改为本机 import 薄转发）"
+      - src: .agents/skills/anime-s6-colab-video/scripts/run_colab_cli.ps1
+        dst: .agents/skills/anime-s6-colab-video/scripts/review_clip.py
+        kind: subprocess_cli
+        note: "S6 成片同步回本地后自动调用内置 review_clip.py 生成抽帧拼图"
+      - src: .agents/skills/anime-s6-colab-video/scripts/precache_colab_cli.ps1
+        dst: .agents/skills/anime-s6-colab-video/scripts/precache_models.py
+        kind: remote_upload_ps1
+        note: "PowerShell 远端单文件上传至 Colab 预缓存模型"
+      - src: .agents/skills/h3-chupian/scripts/run_colab_cli.ps1
+        dst: .agents/skills/h3-chupian/scripts/colab_h3_worker.py
+        kind: remote_upload_ps1
+        note: "工作区 h3-chupian PowerShell 上传单文件 worker 至 Colab"
+      - src: .agents/skills/h3-chupian/scripts/run_colab_cli.ps1
+        dst: .agents/skills/anime-s6-colab-video/scripts/review_clip.py
+        kind: subprocess_cli
+        note: "已解耦旧版 ai-anime-series 强依赖，优先调用现役 anime-s6-colab-video/scripts/review_clip.py"
+      - src: .agents/skills/h3-chupian/scripts/build_notebook.py
+        dst: .agents/skills/h3-chupian/scripts/colab_h3_worker.py
+        kind: notebook_embed
+        note: "build_notebook.py 内嵌单文件 worker 源码进 ipynb"
+      - src: .agents/skills/h3-chupian/scripts/build_notebook.py
+        dst: .agents/skills/h3-chupian/scripts/make_h3_jobs.py
+        kind: notebook_embed
+        note: "build_notebook.py 内嵌单文件 make_h3_jobs 源码进 ipynb"
+
+  - id: manju.kids_anime.b3_flow_video
+    pillar: 03_kids_anime
+    domain: kids_anime
+    title: "动漫 B3 Google Flow Omni 分段出片与物理硬切封板 (flow_video_adapter)"
+    status: active
+    planned_phase: "Phase 6"
+    aliases: ["b3", "分叉点3", "动漫flow出片", "走flow生视频", "即梦转omni", "flow_video_adapter", "anime-b3", "omni格式卡"]
+    action_tags: ["flow_video", "split_plan", "stage_runner", "b3", "omni"]
+    skills: [anime-b3-flow-video]
+    doc_anchors:
+      - anime-b3-flow-video#redlines
+      - anime-b3-flow-video#split_and_stage
+      - anime-b3-flow-video#flow_run_and_qc
+      - anime-b3-flow-video#format_card
+    entries:
+      - tools/flow_video_adapter/__init__.py
+      - tools/flow_video_adapter/constants.py
+      - tools/flow_video_adapter/anime_s3_adapter.py
+      - tools/flow_video_adapter/concat_and_qc.py
+      - tools/flow_video_adapter/cli.py
+    tests:
+      - tools/flow_video_adapter/tests/test_flow_video_adapter.py
+    consumed_handoffs:
+      - governance/contracts/anime-pipeline.yaml#s3_to_b3
+      - governance/contracts/flow-video.yaml
+    dynamic_edges:
+      - src: tools/flow_video_adapter/anime_s3_adapter.py
+        dst: .agents/skills/video-recreation/scripts/flow_runner.py
+        kind: handoff_contract_cli
+        note: "经公开解耦契约 governance/contracts/flow-video.yaml 在隔离工作区物化 flow_video_job.json / cuts.csv / 投喂总表供 flow_runner.py 零改动消费"
+
+  # -------------------- 04_media_executors --------------------
+  - id: manju.executors.libtv.upload
+    pillar: 04_media_executors
+    domain: libtv
+    title: "LibTV 素材上传、0积分画布暂存与节点挂载"
+    status: active
+    planned_phase: "Phase 1"
+    aliases: ["libtv 上传", "上传", "暂存", "画布暂存", "stage_only", "upload", "建节点", "挂载素材"]
+    action_tags: ["upload", "stage", "canvas"]
+    skills: [libtv-video-runner]
+    doc_anchors:
+      - libtv-video-runner#redlines
+      - libtv-video-runner#upload
+    entries:
+      - tools/libtv_mcp/libtv_client.py
+      - tools/libtv_mcp/cli_transport.py
+      - tools/libtv_mcp/request_resolver.py
+      - tools/libtv_mcp/server.py
+      - .agents/skills/libtv-video-runner/scripts/libtv_runner.py
+    tests:
+      - tools/libtv_mcp/tests/test_libtv_request_and_billing.py
+    consumed_handoffs:
+      - governance/contracts/video-recreation.yaml#p3_to_p4
+    dynamic_edges: []
+
+  - id: manju.executors.libtv.generate
+    pillar: 04_media_executors
+    domain: libtv
+    title: "LibTV 参数解析、动态画幅、Schema 校验与计费安全生成"
+    status: active
+    planned_phase: "Phase 1"
+    aliases: ["libtv 生成", "libtv 参数", "参数", "画幅", "ratio", "generate", "批量生视频", "剧集出片", "续跑", "扣费"]
+    action_tags: ["generate", "params", "ratio", "resume", "billing"]
+    skills: [libtv-video-runner]
+    doc_anchors:
+      - libtv-video-runner#redlines
+      - libtv-video-runner#params
+      - libtv-video-runner#generate
+    entries:
+      - tools/core/aspect_contract.py
+      - tools/libtv_mcp/request_resolver.py
+      - tools/libtv_mcp/v47_adapter.py
+      - tools/libtv_mcp/schema_engine.py
+      - tools/libtv_mcp/libtv_client.py
+      - tools/libtv_mcp/server.py
+      - tools/libtv_mcp/episode_parser.py
+      - .agents/skills/libtv-video-runner/scripts/libtv_runner.py
+    tests:
+      - tools/core/tests/test_aspect_contract.py
+      - tools/libtv_mcp/tests/test_libtv_request_and_billing.py
+    consumed_handoffs:
+      - governance/contracts/video-recreation.yaml#p3_to_p4
+    dynamic_edges: []
+
+  - id: manju.executors.libtv.download
+    pillar: 04_media_executors
+    domain: libtv
+    title: "LibTV 节点状态轮询与成片下载回库"
+    status: active
+    planned_phase: "Phase 1"
+    aliases: ["libtv 下载", "下载", "download", "轮询", "节点状态", "node_status"]
+    action_tags: ["download", "poll", "status"]
+    skills: [libtv-video-runner]
+    doc_anchors:
+      - libtv-video-runner#redlines
+      - libtv-video-runner#download
+    entries:
+      - tools/libtv_mcp/libtv_client.py
+      - tools/libtv_mcp/server.py
+      - .agents/skills/libtv-video-runner/scripts/libtv_runner.py
+    tests:
+      - tools/libtv_mcp/tests/test_libtv_request_and_billing.py
+    consumed_handoffs: []
+    dynamic_edges: []
+
+  - id: manju.executors.flow.image
+    pillar: 04_media_executors
+    domain: flow
+    title: "Google Flow 0积分 4x 生图与放大"
+    status: active
+    planned_phase: "Phase 5b"
+    aliases: ["flow生图", "gflow生图", "nano banana", "nano3", "4x生图", "flow-image-runner", "4k放大", "接触表"]
+    action_tags: ["image", "upscale"]
+    skills: [flow-image-runner]
+    doc_anchors:
+      - flow-image-runner#redlines
+      - flow-image-runner#script_architecture
+      - flow-image-runner#doctor
+      - flow-image-runner#plan_and_dry_run
+      - flow-image-runner#run_4x
+      - flow-image-runner#qc_prep
+      - flow-image-runner#cli_params
+      - flow-image-runner#schedule_wave
+      - flow-image-runner#exit_codes
+    entries:
+      - .agents/rules/flow-automation.md
+      - .agents/rules/flow-image-generation.md
+      - .agents/skills/video-recreation/sop/models.yaml
+      - .agents/skills/video-recreation/scripts/flow_image_runner.py
+      - .agents/skills/video-recreation/scripts/flow_image_adapters.py
+      - .agents/skills/video-recreation/scripts/flow_image_qc.py
+      - .agents/skills/video-recreation/scripts/flow_traffic_guard.py
+      - .agents/skills/video-recreation/scripts/flow_account_isolation.py
+      - .agents/skills/video-recreation/scripts/flow_video_worker.py
+      - .agents/skills/video-recreation/scripts/flow_session_worker.py
+    tests:
+      - .agents/skills/video-recreation/scripts/test_flow_image_automation.py
+      - .agents/skills/video-recreation/scripts/test_flow_account_isolation.py
+      - tools/skillgov/tests/test_phase5_media_executors.py
+    consumed_handoffs: []
+    dynamic_edges:
+      - src: .agents/skills/video-recreation/scripts/flow_image_runner.py
+        dst: .agents/skills/video-recreation/scripts/flow_video_worker.py
+        kind: subprocess_daemon_worker
+        note: "flow_image_runner.py 附着/复用与 flow_runner.py 共享的跨模态常驻热会话 TCP daemon（非静态 import）"
+      - src: .agents/skills/video-recreation/scripts/flow_image_runner.py
+        dst: .agents/skills/video-recreation/scripts/flow_session_worker.py
+        kind: subprocess_ipc_worker
+        note: "flow_image_runner.py 在单波 warm 模式下经 JSONL IPC 调用 flow_session_worker.py（非静态 import）"
+      - src: .agents/skills/video-recreation/scripts/flow_traffic_guard.py
+        dst: global:plugins/quota-cockpit/sidecars/cockpit/flow_quota/constants.py
+        kind: readonly_telemetry_consumer
+        note: "右侧 quota-cockpit 插件同步消费 Flow 生图模型目录、别名、5 大日池上限与 V2.1 防风控阈值（改动必联动）"
+      - src: .agents/rules/flow-image-generation.md
+        dst: global:plugins/quota-cockpit/sidecars/cockpit/flow_quota/constants.py
+        kind: readonly_telemetry_consumer
+        note: "Flow 0积分生图规范变更（新模型/退役/官池与本地上限）必须同步更新右侧 quota-cockpit 日池配置与前端展示"
+      - src: .agents/rules/flow-automation.md
+        dst: global:plugins/quota-cockpit/sidecars/cockpit/flow_quota/constants.py
+        kind: readonly_telemetry_consumer
+        note: "Flow V2.1 全自动化总规变更（WAF/恢复期/冷启/Daemon/日池）必须同步更新右侧 quota-cockpit"
+      - src: .agents/skills/video-recreation/sop/models.yaml
+        dst: global:plugins/quota-cockpit/sidecars/cockpit/flow_quota/constants.py
+        kind: readonly_telemetry_consumer
+        note: "SOP 模型表新增/退役 Flow 图像或视频模型时必须同步更新 quota-cockpit 模型目录与别名表"
+
+  - id: manju.executors.flow.video
+    pillar: 04_media_executors
+    domain: flow
+    title: "Google Flow 单飞锁分波生视频 (Veo/Omni · 跨业务线解耦执行器)"
+    status: active
+    planned_phase: "Phase 5"
+    aliases: ["flow生视频", "veo", "omni", "p4-0", "flow-video-contract"]
+    action_tags: ["video", "generate"]
+    skills: [flow-video-runner]
+    doc_anchors:
+      - flow-video-runner#redlines
+      - flow-video-runner#project_setup
+      - flow-video-runner#plan_and_dry_run
+      - flow-video-runner#wave_run
+      - flow-video-runner#upscale_1080p
+      - flow-video-runner#exit_codes
+      - flow-video-runner#handoff_p4a
+      - flow-video-runner#cli_params
+      - flow-video-runner#troubleshooting
+    entries:
+      - .agents/skills/video-recreation/scripts/flow_runner.py
+      - .agents/skills/video-recreation/scripts/flow_plan_builder.py
+      - .agents/skills/video-recreation/scripts/flow_video_worker.py
+      - .agents/skills/video-recreation/scripts/flow_session_worker.py
+      - .agents/skills/video-recreation/scripts/flow_project_index.py
+      - .agents/skills/video-recreation/scripts/flow_traffic_guard.py
+    tests:
+      - .agents/skills/video-recreation/scripts/test_flow_plan_and_runner.py
+      - .agents/skills/video-recreation/scripts/test_flow_sdk_contract.py
+      - tools/flow_video_adapter/tests/test_flow_video_adapter.py
+      - tools/skillgov/tests/test_phase5_media_executors.py
+    consumed_handoffs:
+      - governance/contracts/flow-video.yaml
+      - governance/contracts/video-recreation.yaml#p3_to_p4
+    dynamic_edges:
+      - src: .agents/skills/video-recreation/scripts/flow_runner.py
+        dst: .agents/skills/video-recreation/scripts/flow_video_worker.py
+        kind: subprocess_daemon_worker
+        note: "flow_runner.py 通过 subprocess.Popen 启动/附着跨模态热会话 TCP daemon 或单波 warm JSONL worker（非静态 import）"
+      - src: .agents/skills/video-recreation/scripts/flow_traffic_guard.py
+        dst: global:plugins/quota-cockpit/sidecars/cockpit/flow_quota/report.py
+        kind: readonly_telemetry_consumer
+        note: "右侧 quota-cockpit 只读消费多账号账本、WAF/熔断/恢复期、热 Daemon 与 gflow.db 视频/生图遥测"
+      - src: tools/flow_video_adapter/cli.py
+        dst: .agents/skills/video-recreation/scripts/flow_runner.py
+        kind: decoupled_upstream_adapter
+        note: "跨业务线解耦适配入口（anime_s3 / standalone）经 flow-video.yaml 契约投喂至 flow_runner.py"
+
+  - id: manju.executors.flow.cockpit
+    pillar: 04_media_executors
+    domain: flow
+    title: "Google Flow 右侧配额与风控监控台 (quota-cockpit)"
+    status: active
+    planned_phase: "Phase 5d"
+    aliases: ["quota-cockpit", "右侧flow", "flow监控", "flow面板", "配额面板", "生图日池", "nano3"]
+    action_tags: ["monitor", "quota", "telemetry"]
+    skills: []
+    doc_anchors: []
+    entries:
+      - global:plugins/quota-cockpit/sidecars/cockpit/flow_quota/constants.py
+      - global:plugins/quota-cockpit/sidecars/cockpit/flow_quota/accounts.py
+      - global:plugins/quota-cockpit/sidecars/cockpit/flow_quota/readers.py
+      - global:plugins/quota-cockpit/sidecars/cockpit/flow_quota/report.py
+      - global:plugins/quota-cockpit/sidecars/cockpit/flow_quota/sync.py
+      - global:plugins/quota-cockpit/sidecars/cockpit/web/js/render-flow.js
+    tests:
+      - global:plugins/quota-cockpit/tests/test_flow_report.py
+      - tools/skillgov/tests/test_phase5_media_executors.py
+    consumed_handoffs: []
+    dynamic_edges:
+      - src: global:plugins/quota-cockpit/sidecars/cockpit/flow_quota/constants.py
+        dst: .agents/skills/video-recreation/scripts/flow_traffic_guard.py
+        kind: upstream_rule_source
+        note: "上游单一事实源：Flow 模型别名、5 大生图日池配额与 V2.1 护栏阈值"
+      - src: global:plugins/quota-cockpit/sidecars/cockpit/flow_quota/report.py
+        dst: global:plugins/quota-cockpit/sidecars/cockpit/web/js/render-flow.js
+        kind: sidecar_ui_renderer
+        note: "Sidecar 前端按 flow_quota 报告 JSON 渲染多账号风控与 0 积分生图五日池"
+
+  - id: manju.executors.flow.bgm
+    pillar: 04_media_executors
+    domain: flow
+    title: "Flow Music / fmusic 自动配乐与 4 轨 Stems"
+    status: active
+    planned_phase: "Phase 5"
+    aliases: ["配乐", "bgm", "fmusic", "flow-music-bgm"]
+    action_tags: ["bgm", "music"]
+    skills: [flow-music-bgm]
+    doc_anchors:
+      - flow-music-bgm#redlines
+      - flow-music-bgm#fmusic_cli
+      - flow-music-bgm#serial_generate
+      - flow-music-bgm#bgm_manifest
+      - flow-music-bgm#davinci_mix_ref
+    entries:
+      - .agents/skills/flow-music-bgm/SKILL.md
+      - .agents/skills/flow-music-bgm/references/prompt_templates.md
+      - .agents/skills/flow-music-bgm/index.yaml
+    tests:
+      - tools/skillgov/tests/test_phase5_media_executors.py
+    consumed_handoffs: []
+    dynamic_edges: []
+
+  - id: manju.executors.dubbing.cast
+    pillar: 04_media_executors
+    domain: dubbing
+    title: "配音引擎 · 声线母本锻造、两跳蒸馏与单角色零切换锁"
+    status: active
+    planned_phase: "Phase 6"
+    aliases: ["声线母本", "音色蒸馏", "单角色锁音色", "timbre_lock", "cast_forge"]
+    action_tags: ["dubbing", "cast", "timbre"]
+    skills: [voice-dubbing-studio]
+    doc_anchors:
+      - voice-dubbing-studio#redlines
+      - voice-dubbing-studio#stage_cast_synth
+    entries:
+      - tools/dubbing_studio/core/constants.py
+      - tools/dubbing_studio/core/project_profile.py
+      - tools/dubbing_studio/core/dsp_clean.py
+      - tools/dubbing_studio/cast/cast_forge.py
+      - tools/dubbing_studio/cast/timbre_distill.py
+      - tools/dubbing_studio/cast/timbre_lock.py
+    tests:
+      - tools/dubbing_studio/tests/test_cast_and_lipsync.py
+    consumed_handoffs: []
+    dynamic_edges: []
+
+  - id: manju.executors.dubbing.synth
+    pillar: 04_media_executors
+    domain: dubbing
+    title: "配音引擎 · 零拉伸多引擎合成与 ADR-0011 算力守卫"
+    status: active
+    planned_phase: "Phase 6"
+    aliases: ["零拉伸合成", "voxcpm2", "indextts25", "fish_s2_pro", "h200配音", "声音模仿"]
+    action_tags: ["dubbing", "synth", "tts"]
+    skills: [voice-dubbing-studio]
+    doc_anchors:
+      - voice-dubbing-studio#quick_start
+      - voice-dubbing-studio#notebook_cells
+      - voice-dubbing-studio#troubleshooting
+    entries:
+      - tools/dubbing_studio/core/zero_stretch_fitter.py
+      - tools/dubbing_studio/synth/compute_guard.py
+      - tools/dubbing_studio/synth/engine_router.py
+      - .agents/skills/voice-dubbing-studio/SKILL.md
+      - .agents/skills/voice-dubbing-studio/references/colab-engines-and-notebooks.md
+      - .agents/skills/voice-dubbing-studio/resources/colab_h200_voice_dubbing.ipynb
+    tests:
+      - tools/dubbing_studio/tests/test_core_and_compute_guard.py
+    consumed_handoffs: []
+    dynamic_edges:
+      - src: .agents/skills/voice-dubbing-studio/references/colab-engines-and-notebooks.md
+        dst: .agents/skills/voice-dubbing-studio/resources/colab_h200_voice_dubbing.ipynb
+        kind: notebook_template_ref
+        note: "Colab H200 配音参考卡索引唯一 Notebook 代码源（合并自原 colab-voice-dubbing，严格遵循 ADR-0011）"
+
+  - id: manju.executors.dubbing.lipsync
+    pillar: 04_media_executors
+    domain: dubbing
+    title: "配音引擎 · 原生音轨视觉口型标定 (Flow -190ms) 与 1.0x 谷底重锚"
+    status: active
+    planned_phase: "Phase 6"
+    aliases: ["口型对齐", "lipsync", "valley_aligner", "flow_190ms", "原生语音岛"]
+    action_tags: ["dubbing", "lipsync"]
+    skills: [voice-dubbing-studio]
+    doc_anchors:
+      - voice-dubbing-studio#stage_lipsync_qc
+      - voice-dubbing-studio#lipsync_flow_190ms
+    entries:
+      - tools/dubbing_studio/lipsync/native_truth.py
+      - tools/dubbing_studio/lipsync/visual_calibrator.py
+      - tools/dubbing_studio/lipsync/valley_aligner.py
+      - .agents/skills/voice-dubbing-studio/references/lipsync-and-delivery.md
+    tests:
+      - tools/dubbing_studio/tests/test_cast_and_lipsync.py
+    consumed_handoffs: []
+    dynamic_edges: []
+
+  - id: manju.executors.dubbing.deliver
+    pillar: 04_media_executors
+    domain: dubbing
+    title: "配音引擎 · 三层质检/单文件盲听 HTML、线性混音 DRT 交付与三上游适配器"
+    status: active
+    planned_phase: "Phase 6"
+    aliases: ["盲听html", "线性混音", "stem_mixer", "配音交付", "第一集配音返修", "译制精配音"]
+    action_tags: ["dubbing", "qc", "delivery", "adapters"]
+    skills: [voice-dubbing-studio]
+    doc_anchors:
+      - voice-dubbing-studio#stage_delivery
+      - voice-dubbing-studio#delivery_contract
+      - voice-dubbing-studio#adapters
+    entries:
+      - tools/dubbing_studio/cli.py
+      - tools/dubbing_studio/qc/natural_auditor.py
+      - tools/dubbing_studio/qc/gpt_audio_qc.py
+      - tools/dubbing_studio/qc/blind_review_html.py
+      - tools/dubbing_studio/delivery/stem_mixer.py
+      - tools/dubbing_studio/delivery/srt_and_drt.py
+      - tools/dubbing_studio/delivery/review_video.py
+      - tools/dubbing_studio/delivery/gdrive_sync.py
+      - tools/dubbing_studio/adapters/standalone_adapter.py
+      - tools/dubbing_studio/adapters/remake_v4_adapter.py
+      - tools/dubbing_studio/adapters/translate_adapter.py
+    tests:
+      - tools/dubbing_studio/tests/test_qc_delivery_and_adapters.py
+    consumed_handoffs:
+      - governance/contracts/voice-dubbing.yaml
+    dynamic_edges: []
+
+  - id: manju.executors.colab.audio
+    pillar: 04_media_executors
+    domain: colab
+    title: "Colab 视频翻译与 SSH/rclone 强释卡底座"
+    status: active
+    planned_phase: "Phase 5"
+    aliases: ["视频翻译", "rclone", "colab-av", "colab-video-translate", "colab-ssh-rclone"]
+    action_tags: ["translate", "colab"]
+    skills: [colab-video-translate, colab-ssh-rclone]
+    doc_anchors:
+      - colab-video-translate#redlines
+      - colab-video-translate#translate_pipeline
+      - colab-video-translate#zero_ssh_infra
+    entries:
+      - .agents/skills/colab-video-translate/SKILL.md
+      - .agents/skills/colab-ssh-rclone/SKILL.md
+    tests:
+      - tools/skillgov/tests/test_phase5_media_executors.py
+    consumed_handoffs: []
+    dynamic_edges: []
+
+  # -------------------- 05_governance --------------------
+  - id: manju.governance.code_tree
+    pillar: 05_governance
+    domain: governance
+    title: "Skill-as-Code 治理图谱与漫剧分页闭包引擎"
+    status: active
+    planned_phase: "Phase 1"
+    aliases: ["skillctl", "代码树", "闭包", "manju_tree", "skillgov", "adr"]
+    action_tags: ["tree", "context", "impact", "compile", "lint"]
+    skills: [sop-add-skill]
+    doc_anchors: []
+    entries:
+      - tools/skillctl.py
+      - tools/skill_index.py
+      - tools/skillgov/code_tree.py
+      - tools/skillgov/compiler.py
+      - tools/skillgov/graph.py
+      - tools/skillgov/linter.py
+      - tools/skillgov/loader.py
+      - tools/skillgov/scaffold.py
+      - governance/manju_tree.yaml
+      - governance/registry.yaml
+    tests:
+      - tools/skillgov/tests/test_skillgov.py
+    consumed_handoffs: []
+    dynamic_edges: []
+
+  - id: manju.governance.hooks_and_sop
+    pillar: 05_governance
+    domain: governance
+    title: "双仓运行时 Hook 门禁、SOP 路由与发行检查"
+    status: active
+    planned_phase: "Phase 1"
+    aliases: ["hook", "sop_lint", "sop_route", "sop_release", "gate e"]
+    action_tags: ["hooks", "route", "release", "lint"]
+    skills: [long-task-continuity, handoff, resume, codex-sol-commander, swarm-dispatch]
+    doc_anchors: []
+    entries:
+      - global:tools/sop_route.py
+      - global:hooks/step_and_role_gate.py
+      - .agents/skills/video-recreation/scripts/sop_lint.py
+      - .agents/skills/video-recreation/scripts/sop_release.py
+    tests:
+      - global:hooks/test_hooks.py
+      - global:tools/test_sop_route.py
+    consumed_handoffs:
+      - governance/contracts/infra-hooks.yaml#handoff_to_resume
+    dynamic_edges: []
+
+  - id: manju.governance.chief_steward
+    pillar: 05_governance
+    domain: governance
+    title: "AGY×GPT 双管家总控台、三层控 Token 长期记忆与代码树联动体检"
+    status: active
+    planned_phase: "Phase 6"
+    aliases: ["大管家", "chief-steward", "steward_cli", "长期记忆", "跨窗口派单", "tree-health", "常驻看板", "QQ邮箱巡检"]
+    action_tags: ["status", "dispatch", "collect", "tree-health", "memory", "web-board", "mail-check"]
+    skills: [chief-steward]
+    doc_anchors: []
+    entries:
+      - tools/chief_steward/__init__.py
+      - tools/chief_steward/paths.py
+      - tools/chief_steward/memory_store.py
+      - tools/chief_steward/code_tree_bridge.py
+      - tools/chief_steward/qq_mail_watcher.py
+      - tools/chief_steward/portfolio_scanner.py
+      - tools/chief_steward/web_board.py
+      - tools/chief_steward/web_board_ui.html
+      - tools/chief_steward/launch_web_board.py
+      - tools/chief_steward/setup_qq_mail_env.ps1
+      - tools/chief_steward/steward_cli.py
+      - global:skills/chief-steward/SKILL.md
+    tests:
+      - tools/chief_steward/tests/test_chief_steward.py
+      - tools/chief_steward/tests/test_web_board_and_mail.py
+    consumed_handoffs: []
+    dynamic_edges:
+      - src: tools/chief_steward/code_tree_bridge.py
+        dst: tools/skillgov/code_tree.py
+        kind: runtime_import
+        note: "大管家代码树健康体检实时复用 skillgov.code_tree.load_code_tree 与 check_runtime_health"
+      - src: tools/chief_steward/code_tree_bridge.py
+        dst: tools/skillgov/linter.py
+        kind: runtime_import
+        note: "大管家按需调用 skillgov.linter.run_governance_lint 检测 C14-C22 治理错误"

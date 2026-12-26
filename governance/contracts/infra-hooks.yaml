@@ -1,0 +1,12 @@
+# 跨业务线工程调度、断点续跑与治理 Hook 契约
+schema: 1
+domain: infra
+handoffs:
+  handoff_to_resume:
+    from: handoff
+    to: resume
+    required_artifacts: [".agent-tasks/<slug>/handoff.md"]
+hooks_invariants:
+  - "所有 PreToolUse 钩子 stdout 必须为单行纯 ASCII JSON（ensure_ascii=True）"
+  - "钩子内部异常一律 fail-open 返回 allow，严禁阻塞宿主"
+  - "Gate E 仅拦截被 accepted ADR 显式锁定的文件路径"

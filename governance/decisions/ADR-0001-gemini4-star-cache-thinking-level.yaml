@@ -1,0 +1,49 @@
+id: ADR-0001
+title: "官方 Gemini 4 动态视频拆片锁定 medium 思考档位以保 95% 星形隐式缓存"
+status: superseded
+superseded_by: ADR-0005
+date: "2026-12-06"
+domain:
+  - video-recreation
+  - ext-collab
+  - llm-economics
+rule_summary: >-
+  L1/L2/L3 官方 Gemini 4 动态视频拆片固定使用 gemini-4-neon + thinking_level="medium"，
+  配合短场合并与长场星形 previous_interaction_id 拓扑吃满 95% 隐式缓存；
+  L4-2 分屏精检固定 gemini-4-hydrogen + resolution="high" + thinking_level="medium"。
+  禁止为了追求“低档位单价便宜”将其降为 low 档或在星形链中途切换模型/思考档位。
+why: >-
+  单次调用的实付成本取决于未命中缓存输入、命中缓存输入与输出三项之和。
+  直觉上 low 思考档位最省钱，但在星形缓存（previous_interaction_id）场景下，
+  降为 low 档或变更模型/前缀配置会导致无法吃到星形隐式缓存（或因理解质量下降引发高成本补看/重跑），
+  使数万 token 的视频上下文按全价重复计费，总实付费用反而高于 medium 命中 95% 缓存的稳态方案。
+invariants:
+  - "real_cost = uncached_in * P_in + cached_in * P_cache + out * P_out"
+  - "L1/L2/L3 thinking_level 必须为 medium，严禁设为 low"
+  - "同一长场星形 previous_interaction_id 链内禁止切换 model / thinking_level / system_prefix"
+  - "官方 Gemini API 专责原生动态视频，严禁用于静态图片审图"
+locks:
+  policy_keys:
+    - llm_economics.gemini_official_video.model_l1_l2_l3
+    - llm_economics.gemini_official_video.thinking_level_l1_l2_l3
+    - llm_economics.gemini_official_video.forbidden_thinking_levels_l1_l2_l3
+    - llm_economics.gemini_official_video.star_cache_enabled
+    - llm_economics.gemini_official_video.model_l4_2
+    - llm_economics.gemini_official_video.thinking_level_l4_2
+  files:
+    - governance/policies.yaml
+    - .agents/skills/video-recreation/sop/channels.yaml
+    - .agents/rules/historical-remake-9x16.md
+    - .agents/rules/gemini-api-boundaries.md
+    - tools/ext_collab/video_eye.py
+evidence:
+  ledger_tool: tools/ext_collab/official_gemini_ledger.py
+  code_references:
+    - "tools/ext_collab/video_eye.py:L11-L17 (纯 Gemini 4 定型 + 95% 星形缓存锁定说明)"
+    - ".agents/skills/video-recreation/sop/channels.yaml:L39-L42 (gemini_official_video 通道契约)"
+  benchmark_snapshot: null  # 待挂接下一次真实单集 official_gemini_ledger 对比 JSONL 快照
+do_not_change_unless:
+  - "使用 tools/skillctl.py cost-eval 提供新旧方案在至少 1 集同等素材下的 official_gemini_ledger 实付对比（含 uncached_in / cached_in / cache_hit_ratio / 总实付 USD）"
+  - "同时验证 L1/L2/L3 拆片质量与 L4-2 漏检率未劣化"
+  - "用户显式审阅数据并批准新建 ADR（supersedes: ADR-0001）"
+supersedes: null

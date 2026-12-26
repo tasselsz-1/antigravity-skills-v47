@@ -1,0 +1,39 @@
+id: ADR-0002
+title: "主窗热缓存留驻与按需外包子代理禁 inherit 的成本边界"
+status: superseded
+superseded_by: ADR-0006
+date: "2026-12-06"
+domain:
+  - infra
+  - llm-economics
+rule_summary: >-
+  1-15 步本地读查与小改动必须留在主窗热缓存完成，严禁滥开短命子代理；
+  仅在批量多模态审图、重度独立大目录检索或并行批处理时外包子代理，
+  且外包时严禁传 Model="inherit"（简单检索用 flash_lite，审图/复杂任务用 flash）。
+  内置 image-generator 严禁内部 read_file 且单次最多调用 1 次 generate_image。
+why: >-
+  新开短命子代理会丢失主窗已预热的前缀缓存并付出冷启动开销；
+  而真正需要隔离大上下文（批量看图/重度检索）时若传 inherit，会用昂贵的主窗旗舰模型做低密度吞吐。
+  两条规则分工互补，并非矛盾——前者按任务规模控开关，后者按外包类型控档位。
+invariants:
+  - "1-15 步本地查改不新开子代理，保护主窗前缀缓存"
+  - "invoke_subagent / run_workflow 禁传 Model=inherit（由 step_and_role_gate.py 运行时强制）"
+  - "image-generator 禁读图且单次最多 1 次生图、并发 <= 2"
+locks:
+  policy_keys:
+    - llm_economics.subagent_routing.small_task_stay_in_main_window_max_steps
+    - llm_economics.subagent_routing.forbid_inherit_model
+    - llm_economics.subagent_routing.default_research_model
+    - llm_economics.subagent_routing.default_review_model
+  files:
+    - governance/policies.yaml
+    - .agents/rules/image-generation-quality.md
+evidence:
+  code_references:
+    - "~/.gemini/config/GEMINI.md:L11-L15"
+    - "~/.gemini/config/hooks/step_and_role_gate.py (子代理模型运行时门禁)"
+    - "~/.gemini/config/hooks/context_budget_guard.py (5分钟空闲冷续与预算监测)"
+do_not_change_unless:
+  - "有跨多任务的实付 token/费用统计证明放宽规则后总成本下降且未引入质量/上下文膨胀退化"
+  - "同步更新 step_and_role_gate.py 单测并新建 ADR（supersedes: ADR-0002）"
+supersedes: null

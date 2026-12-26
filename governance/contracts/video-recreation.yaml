@@ -1,0 +1,41 @@
+# 视频复刻主链交接契约（P1 -> P2 -> P3 -> P4，视音解耦可选挂接 voice-dubbing.yaml）
+# 边界铁律：改单棒内部文案不触及本契约可局部验收；触及本契约必须跑 skillctl impact --change-type contract 并过 C21。
+schema: 1
+domain: video-recreation
+owner_router: video-recreation
+optional_audio_contract: governance/contracts/voice-dubbing.yaml
+voice_decoupling:
+  default_voice_mode: decoupled
+  legacy_compat_flag: "--voice-mode legacy"
+  audio_owner_skill: voice-dubbing-studio
+handoffs:
+  p1_to_p2:
+    from: video-recreation-p1
+    to: video-recreation-p2
+    state_transition: "W4_MERGE_TABLES_AND_ALIGNMENT -> P2_PLAN_BATCHES"
+    required_artifacts:
+      - path: "中间文件/原片分析/{ep}/cuts.csv"
+        required_fields: [segment_id, start_s, end_s, engine]
+      - path: "中间文件/在制工作区/{ep}/待生图帧清单.json"
+        required_fields: [units]
+      - path: "中间文件/在制工作区/{ep}/style_and_cast.json"
+        required_fields: [style, cast]
+    gate_command: "python .agents/skills/video-recreation/scripts/batch_ops.py phase-status"
+  p2_to_p3:
+    from: video-recreation-p2
+    to: video-recreation-p3
+    state_transition: "P2_WAVE_GENERATION -> P3_DELIVERY_VERIFY"
+    required_artifacts:
+      - path: "中间文件/原片分析/{ep}/cuts.csv"
+      - path: "中间文件/在制工作区/{ep}/当前制作审核分类.json"
+        required_fields: [approved]
+    gate_command: "python .agents/skills/video-recreation/scripts/batch_ops.py verify-p2"
+  p3_to_p4:
+    from: video-recreation-p3
+    to: video-recreation-p4
+    state_transition: "P3_DELIVERY_VERIFY -> WAIT_HUMAN_VIDEO_DROP"
+    required_artifacts:
+      - path: "中间文件/原片分析/{ep}/cuts.csv"
+      - path: "中间文件/索引与制作记录/交付自查状态/{ep}_第三棒静态九项核验.json"
+        required_fields: [passed]
+    gate_command: "python .agents/skills/video-recreation/scripts/batch_ops.py check-delivery"

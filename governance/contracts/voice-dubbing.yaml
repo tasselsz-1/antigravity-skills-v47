@@ -1,0 +1,62 @@
+# 跨项目影视级后期配音公开契约（voice-dubbing-studio）
+# 所有上游（独立返修 standalone / 视频复刻主链 remake-v4 / 外语视频译制 translate）统一经本契约解耦对接。
+schema: 1
+domain: dubbing
+owner_skill: voice-dubbing-studio
+policy_lock: ADR-0011
+
+input_contract:
+  project_profile:
+    file: "dubbing_project.json"
+    required_fields:
+      - project_id
+      - episode_id
+      - source_mode          # standalone | remake_v4 | translate
+      - fps                  # 例如 24
+      - sample_rate_hz       # 固定 48000
+      - compute_backend      # colab (默认) | local-gpu (仅显式授权白名单 VoxCPM 2)
+      - av_lag_sec           # 默认 0.19 (Google Flow 实测常数)，支持按视频源覆盖
+      - roles                # 角色列表与单 MASTER/单引擎锁
+      - lines                # 台词时码清单（line_id, role, text, start_sec, end_sec, clip_path）
+  optional_inputs:
+    - "source_video_clips: 干净无字幕分镜视频目录（用于原生音轨口型真值提取与审片 MP4 合成）"
+    - "base_stems: 既有 FX / MX / 原片伴奏 WAV（线性混音基底，严禁原地覆写只读资产）"
+    - "voice_cast_dir: 跨集复用且物理隔离的原创锁定声线库（严禁混入 acting_guides）"
+    - "translate_segments: colab-video-translate 产出的 *.dub_segments.json 与 *.accompaniment.wav"
+
+output_contract:
+  deliverables:
+    - path: "02_声音/达芬奇专用/*_DX_*.wav"
+      spec: "48000Hz / 24-bit PCM，绝对 1.0x 零拉伸，单角色 0 切换"
+    - path: "02_声音/达芬奇专用/*_FX_*.wav"
+      spec: "48000Hz / 24-bit PCM，无对白串音"
+    - path: "02_声音/达芬奇专用/*_MX_*.wav"
+      spec: "48000Hz / 24-bit PCM，无对白串音"
+    - path: "02_声音/达芬奇专用/*_MIX_*.wav"
+      spec: "48000Hz / 24-bit PCM，目标 -16.9 +/- 1.0 LUFS，True Peak <= -1.0 dBTP"
+    - path: "01_达芬奇/*.srt"
+      spec: "与视觉口型对齐后的零重叠同步字幕（极致零标点，经 tools/core/subtitle_contract.py 清洗与硬断言）"
+    - path: "01_达芬奇/*.drt"
+      spec: "DaVinci Resolve 工程时间线（通过二进制结构校验）"
+    - path: "*_审片.mp4"
+      spec: "干净原片 + 对齐零标点 ASS 字幕 + 新 MIX（AAC 256k 48kHz）"
+    - path: "*_终审对照页_单文件直开版.html"
+      spec: "跨浏览器/移动端+PC 适配、单文件内嵌音频、零外链、通过多视口 E2E"
+    - path: "04_核验/dubbing_delivery_manifest.json"
+      required_fields:
+        - total_voice_switches          # 必须 == 0
+        - locked_time_stretch_ratio     # 必须 == 1.0
+        - outside_dx_max_residual       # 必须 == 0.0
+        - outside_mix_max_residual      # 必须 == 0.0
+        - integrated_lufs
+        - true_peak_dbtp
+        - lipsync_report_path
+        - sha256_manifest
+
+invariants:
+  - "strict_zero_stretch: ratio == 1.0（严禁 WSOLA / TD-PSOLA / Rubberband / atempo）"
+  - "single_voice_per_role: total_voice_switches == 0（每角色仅允许 1 MASTER + 1 引擎）"
+  - "linear_mix_conservation: outside_dx_max_residual == 0.0 且 outside_mix_max_residual == 0.0"
+  - "compute_safety: 默认 colab + try/finally 强释卡，严禁未授权或失败时静默降级本地 GPU"
+  - "read_only_source_protection: 严禁原地修改任何只读参考素材、旧版交付或跨集封印声线库"
+  - "zero_subtitle_punctuation: 字幕显示层（SRT/ASS/审片烧录）严禁出现任何标点或符号（极致零标点），配音台词保留标点"
