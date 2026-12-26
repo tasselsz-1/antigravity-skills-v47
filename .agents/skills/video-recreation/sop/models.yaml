@@ -1,0 +1,153 @@
+# 模型登记（单一事实源）。Skill / 脚本只认 roles 里的「角色」。
+# 所有条目均从代码/文档如实抽取，source 字段注明出处（路径相对 .agents/skills/video-recreation/scripts/ 除非另注）。
+# sunset: 当日起 classify/validate 硬拦截（与 v41_batch_guards.FLOW_SUNSET_DATE 一致），lint 提前 sunset_warn_days 天报警。
+schema: 1
+sunset_warn_days: 7
+flow_sunset_date: "2026-12-05"        # v41_batch_guards.py:24 FLOW_SUNSET_DATE
+
+roles:
+  video.main:          {use: omni-1.2-flash, fallback: [veo-lite]}   # 人物细节与开口主力（flow-video-runner SKILL.md）
+  video.native_speech: {use: omni-1.2-flash}                          # 开口镜原生普通话直出
+  video.ambient:       {use: veo-lite, fallback: [veo-lite-lp]}       # 空镜与极简人物位移
+  video.seedance:      {use: seedance-2.0}                            # 即梦 / LibTV 路线
+  image.character:     {use: nano3, fallback: [nano2]}                # hero 主力切 Nano Banana 3（Pro 2026-12-22 退役，flow-image-runner SKILL.md）
+  image.normal:        {use: nano3, fallback: [nano2]}                # 默认生图主力切 Nano Banana 3（flow_image_runner.py default="nano3"）
+  music.bgm:           {use: lyria-3.5}                               # global flow-music-bgm SKILL.md:47 --model "Lyria 3.5"
+
+models:
+  # —— Flow 视频（flow_plan_builder.py:27-83；v41_batch_guards.py:795-949）——
+  omni-1.2-flash:
+    family: omni_12
+    label: Omni Flash 1.2
+    aliases: ["omni flash 1.2", "omni flash v1.2", "omni-1.2-flash", "omni-v1.2-flash", "omni 1.2 flash", "omni v1.2 flash", "omni-1.2", "omni 1.2", "omni v1.2"]
+    match_patterns:
+      - "(?:omni(?:[\\s_\\-]*flash)?[\\s_\\-]*v?1[._\\-]2(?![0-9])|v?1[._\\-]2[\\s_\\-]*flash(?![0-9])|omni(?:[\\s_\\-]*flash)?[\\s_\\-]*v12(?![0-9a-z]|\\s*(?:(?:s|sec)(?![a-z0-9])|秒))|(?<![a-z0-9])omni12(?![0-9a-z]|\\s*(?:(?:s|sec)(?![a-z0-9])|秒)))"
+    durations_s: {min: 3.0, max_paid: 15.0, max_free: 10.0}
+    extend_increment_s: {min: 3.0, max_paid: 10.0, max: 10.0, tier: paid}
+    native_speech: true
+    r2v_max_refs: 7
+    est_credits: 20.0
+    default_max_credits: 40
+    source: "flow_plan_builder.py:27-83; v41_batch_guards.py:816-826,932-949"
+  omni-flash:
+    family: omni_11
+    label: Omni Flash 1.1
+    aliases: ["omni flash 1.1", "omni flash v1.1", "omni-1.1-flash", "omni-v1.1-flash", "omni 1.1 flash", "omni v1.1 flash", "omni-1.1", "omni 1.1", "omni v1.1", "omni flash", "omni-flash"]
+    match_patterns:
+      - "(?:omni(?:[\\s_\\-]*flash)?[\\s_\\-]*v?1[._\\-]1(?![0-9])|v?1[._\\-]1[\\s_\\-]*flash(?![0-9])|omni(?:[\\s_\\-]*flash)?[\\s_\\-]*v11(?![0-9a-z]|\\s*(?:(?:s|sec)(?![a-z0-9])|秒))|(?<![a-z0-9])omni11(?![0-9a-z]|\\s*(?:(?:s|sec)(?![a-z0-9])|秒)))"
+      - "(?<![a-z0-9])omni[\\s_\\-]*flash(?![a-z0-9])"
+    durations_s: [4, 6, 8, 10]
+    r2v_max_refs: 7
+    est_credits: 20.0
+    default_max_credits: 40
+    sunset: "2026-12-05"
+    source: "flow_plan_builder.py:38-83; v41_batch_guards.py:827-844,929-931"
+  veo-lite:
+    family: veo_lite
+    label: Veo 3.1 Lite
+    aliases: ["veo 3.1 lite", "veo-lite"]
+    durations_s: [4, 6, 8]
+    ingredients_max_refs_8s: 3
+    ingredients_forbidden_durations: [4, 6]
+    r2v_max_refs: 3
+    est_credits: 10.0
+    default_max_credits: 20
+    source: "flow_plan_builder.py:49-83; v41_batch_guards.py:849,921-928"
+  veo-lite-lp:
+    family: veo_lite
+    label: Veo 3.1 Lite LP
+    aliases: ["veo 3.1 lite lp", "veo-lite-lp"]
+    durations_s: [4, 6, 8]
+    ingredients_max_refs_8s: 3
+    ingredients_forbidden_durations: [4, 6]
+    r2v_max_refs: 3
+    est_credits: 10.0
+    default_max_credits: 20
+    source: "flow_plan_builder.py:51-83"
+  veo-fast:
+    family: veo_fast
+    label: Veo 3.1 Fast
+    aliases: ["veo 3.1 fast", "veo-fast"]
+    durations_s: [4, 6, 8]
+    ingredients_max_refs_8s: 3
+    ingredients_forbidden_durations: [4, 6]
+    r2v_max_refs: 3
+    est_credits: 20.0
+    default_max_credits: 35
+    sunset: "2026-12-05"
+    source: "flow_plan_builder.py:53-83; v41_batch_guards.py:848,921-928"
+  veo-quality:
+    family: veo_qual
+    label: Veo 3.1 Quality
+    aliases: ["veo 3.1 quality", "veo-quality"]
+    durations_s: [4, 6, 8]
+    forbid_ingredients: true
+    forbid_char_card: true
+    forbid_multi_shot: true
+    r2v_max_refs: 0
+    est_credits: 100.0
+    default_max_credits: 120
+    sunset: "2026-12-05"
+    source: "flow_plan_builder.py:55-83; v41_batch_guards.py:847,916-920"
+  # —— 即梦（v41_batch_guards.py:803 关键词判定，无规范 ID，此处登记为 seedance-2.0）——
+  seedance-2.0:
+    family: seedance
+    label: 即梦 Seedance 2.0
+    keywords: ["seedance", "即梦", "jimeng", "seedance_native"]
+    native_speech: true
+    source: "v41_batch_guards.py:803"
+  # —— Flow 生图（flow_traffic_guard.py）——
+  nano3:
+    family: image
+    label: Nano Banana 3
+    aliases: ["nano3", "nano-3", "nano-banana-3", "nano_banana_3", "nanobanana3", "beluga_thinking_med", "beluga-thinking-med", "paper_volcano", "paper-volcano"]
+    ref_cap: 14
+    quota_pool: nano3_1k
+    source: "flow_traffic_guard.py; flow_image_runner.py"
+  nano2:
+    family: image
+    label: Nano Banana 2.1
+    aliases: ["nano2", "nano2.1", "nano21", "nano-2.1", "nano-banana-2", "nano-banana-2.1", "narwhal", "beluga"]
+    ref_cap: 10
+    quota_pool: nano2_shared
+    source: "flow_traffic_guard.py; flow_image_runner.py"
+  nano2-lite:
+    family: image
+    label: Nano Banana 2 Lite
+    aliases: ["nano2-lite", "nano-2-lite", "nano-banana-2-lite", "harbor_seal"]
+    ref_cap: 3
+    quota_pool: nano2_shared
+    source: "flow_traffic_guard.py"
+  nano-pro:
+    family: image
+    label: Nano Banana Pro
+    aliases: ["nano-pro", "nanopro", "nano-banana-pro", "gem_pix_2"]
+    ref_cap: 10
+    quota_pool: nano_pro
+    sunset: "2026-12-22"
+    source: "flow_traffic_guard.py; Google Help 16352836/16729550"
+  # —— 音乐（global:flow-music-bgm SKILL.md:47/100，代码中无常量）——
+  lyria-3.5:
+    family: music
+    label: Lyria 3.5
+    aliases: ["Lyria 3.5"]
+    source: "global:flow-music-bgm/SKILL.md:47,100"
+
+# 已下架（flow_traffic_guard.py:87 _DEPRECATED_IMAGE_MODELS）——命中即报错
+retired_models: ["image4", "imagen4", "imagen-4", "imagen_3_5"]
+
+# 硬编码模型名白名单（lint 第 7 项）：这些文件允许直接出现具体模型名
+hardcode_whitelist:
+  - .agents/skills/video-recreation/sop/**
+  - .agents/skills/video-recreation/tests/**
+  - .agents/skills/video-recreation/scripts/flow_plan_builder.py
+  - .agents/skills/video-recreation/scripts/v41_batch_guards.py
+  - .agents/skills/video-recreation/scripts/flow_traffic_guard.py
+  - .agents/skills/video-recreation/scripts/sop_registry.py
+  - .agents/skills/video-recreation/scripts/sop_lint.py
+  - .agents/skills/video-recreation/scripts/sop_autofix.py
+  - .agents/skills/video-recreation/scripts/sop_add_skill.py
+  - .agents/skills/video-recreation/scripts/sop_release.py
+  - .agents/skills/video-recreation/scripts/_sop_fallback.py
+  - .agents/skills/video-recreation/scripts/run_v42_regression_suite.py
+  - .agents/skills/video-recreation/scripts/test_*.py

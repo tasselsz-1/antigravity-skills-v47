@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>视频复刻交付台</title>
+<style nonce="__DESK_NONCE__">
+:root{font-family:"Microsoft YaHei UI","Segoe UI",system-ui,sans-serif;color:#162b35;background:#f1f4f3;line-height:1.5;--ink:#162b35;--muted:#50636c;--line:#dbe3e3;--primary:#184c52;--card:#fff;--green:#146044;--blue:#24579b;--amber:#844817;--red:#982e36;--purple:#5e3d8c}
+*{box-sizing:border-box}body{margin:0}button,a,input,textarea{font:inherit}button,a{touch-action:manipulation}button{cursor:pointer}button:disabled{cursor:wait;opacity:.62}a{color:#174852}a:focus-visible,button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #365ad7;outline-offset:3px}
+.frame{max-width:960px;margin:auto;padding:26px 24px 45px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:21px}.title-row{display:flex;align-items:center;gap:12px}.mark{width:36px;height:36px;border-radius:9px;background:#184c52;color:white;display:grid;place-items:center;flex:none}.mark svg{width:22px;height:22px}.app-title{margin:0;font-size:15px;font-weight:750;color:var(--muted)}h1{font-size:27px;line-height:1.25;margin:1px 0 0;font-weight:760;overflow-wrap:anywhere}.top-right{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}.chip{font:700 12px/1.3 system-ui;padding:5px 9px;background:#e2ebea;border-radius:7px;color:#25575a}.heartbeat{display:inline-flex;align-items:center;gap:5px;color:var(--green);font-size:12px;white-space:nowrap}.heartbeat:before{content:"";width:7px;height:7px;background:currentColor;border-radius:50%}.heartbeat.offline{color:var(--red)}.ep-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-8px 0 18px;padding:6px 8px;background:#eef3f2;border:1px solid #d5e1df;border-radius:10px}.ep-bar[hidden]{display:none}.ep-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid #cbd9d7;border-radius:999px;background:#fff;color:#234346;font:600 12px/1.2 system-ui;cursor:pointer;transition:background .15s,border-color .15s,color .15s}.ep-pill:hover{border-color:#184c52;background:#f5faf9}.ep-pill.active{background:#184c52;border-color:#184c52;color:#fff}.ep-pill .ep-pct{opacity:.78;font-variant-numeric:tabular-nums}.ep-dot{width:7px;height:7px;border-radius:50%;flex:none;background:#9aa8a7}.ep-dot.running{background:#2563eb}.ep-dot.blocked{background:var(--red,#dc2626)}.ep-dot.done{background:var(--green,#16a34a)}.ep-dot.awaiting{background:#d97706}.ep-dot.idle{background:#9aa8a7}.ep-pill.active .ep-dot.idle{background:#cbd5e1}
+.pipeline{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin:0 0 19px;padding:0;list-style:none}.pipeline li{min-width:0;border:1px solid var(--line);border-top:3px solid #bdc9cd;border-radius:8px;background:#fff;padding:8px 6px;min-height:52px}.pipeline li b,.pipeline small{display:block;overflow-wrap:anywhere}.pipeline b{font-size:12px}.pipeline small{font-size:11px;color:var(--muted)}.pipeline li.done{border-top-color:#3a825f;background:#ecf6ef}.pipeline li.active{border-top-color:#377fc3;background:#eaf3fd}.pipeline li.awaiting{border-top-color:#178081;background:#e5f4f2}.pipeline li.repair{border-top-color:#aa641e;background:#fcf0e4}.pipeline li.rejected,.pipeline li.blocked{border-top-color:#ba3a46;background:#fbebed}.pipeline li:last-child.done{border-top-color:#7554a7;background:#f2ecfb}
+.stack{display:grid;gap:14px}.card{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 2px 5px #16363306}.card h2{margin:0 0 7px;font-size:18px}.card p{margin:4px 0 12px}.card .muted,.muted{color:var(--muted);font-size:13px}.state-line{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.card .mono,.mono{font:12px/1.5 Consolas,monospace;overflow-wrap:anywhere}.card.repair{border-color:#eac398}.card.external{border-color:#cfc2e7}.card.stop{border-color:#e8b4b7}.card.stop h2{color:var(--red)}
+.callout{padding:10px 12px;border-radius:8px;background:#e7f1ef;color:#164d48;font-size:13px;font-weight:700}.callout small{display:block;margin-top:3px;font-size:12px;font-weight:500;opacity:.88}.callout.repair,.callout.warn{background:#fff0e0;color:var(--amber)}.callout.done{background:#e3f5ea;color:var(--green);border:1px solid #b6dec5}.fault-meta{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.fault-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.fault-chat{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #f0d7d9}.fault-chat input{width:100%;border:1px solid #c7d6d8;border-radius:8px;padding:7px 9px;background:#fcfdfd;font-size:13px;color:var(--ink)}.progress-strip{padding:8px 11px;border-radius:8px;background:#eaf3fd;border:1px solid #c4dbf5;color:#1b467a;font-size:13px;font-weight:700}.task-head{display:grid;gap:7px;margin-bottom:14px}.task-head h2{margin:0}.steps{display:grid;grid-template-columns:1fr 1fr;gap:11px;align-items:start}.step{min-width:0;padding:12px;border:1px solid #e0e7e7;border-radius:10px}.step:first-child{grid-column:1/-1}.step h3{margin:0 0 9px;font-size:14px}.actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;border:1px solid #cdd9da;background:#fff;color:#20414a;padding:8px 11px;border-radius:8px;text-decoration:none;line-height:1.35;font-weight:650;font-size:13px;min-height:37px;text-align:center}.btn:hover{background:#edf5f4}.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}.btn.primary:hover{background:#22636a}.btn.large{width:100%;min-height:42px}.btn.copied{background:#1a6846;border-color:#1a6846;color:#fff}.btn.subtle{background:transparent}
+.attachments,.list,.errors{padding:0;margin:10px 0 0;list-style:none;display:grid;gap:6px}.attachments{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.attachment{display:flex;align-items:center;gap:7px;padding:6px;border-radius:7px;background:#f2f6f6;min-width:0}.attachment img,.file-icon{height:40px;width:51px;object-fit:cover;background:#dde8e8;border-radius:5px;flex:none}.file-icon{display:grid;place-items:center;color:#335661;font-size:10px;font-weight:700}.attachment span,.list li,.errors li{overflow-wrap:anywhere}.attachment small{display:block;color:var(--muted);font-size:11px}.errors li{background:#fbeaec;color:#842939;border-radius:6px;padding:6px 8px;font-size:12px}.list li{font-size:13px;border-bottom:1px solid #edf0f0;padding:5px 0}.thumbs{display:flex;gap:5px;flex-wrap:wrap;margin:5px 0}.thumbs img{width:76px;height:55px;object-fit:cover;border-radius:5px}
+details{margin-top:10px}summary{cursor:pointer;font-size:13px;color:#3e5961}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f5f5;border-radius:8px;padding:8px;margin:6px 0;max-height:280px;overflow:auto;font:12px/1.55 Consolas,monospace}textarea{width:100%;min-height:87px;resize:vertical;margin-top:6px;border:1px solid #c7d6d8;border-radius:8px;padding:8px;background:#fcfdfd}
+.opts-grid{display:grid;gap:9px;margin-top:8px}.opts-grid label{display:grid;gap:4px;font-size:12px;font-weight:650;color:var(--muted)}.opts-grid select,.opts-grid input[type="url"],.opts-grid input[type="text"]{width:100%;border:1px solid #c7d6d8;border-radius:8px;padding:7px 9px;background:#fcfdfd;font-size:13px;color:var(--ink)}.opts-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-items:end}.opts-row>label{min-width:0}.opts-row select,.opts-row input[type="text"]{min-height:36px}.opts-check{display:flex!important;align-items:center;gap:7px;font-weight:600!important;color:var(--ink)!important}
+.status-msg{min-height:20px;margin-top:6px;font-size:13px;color:var(--green)}.status-msg.failed{color:var(--red);background:#fbeaec;border:1px solid #ecc4c8;border-radius:7px;padding:7px 9px;font-weight:650}.bar{position:relative;overflow:hidden;background:#dbe9f7;height:3px;border-radius:4px;margin-top:9px}.bar:before{content:"";position:absolute;left:0;width:28%;height:100%;background:#2a71ba;animation:sweep 1.65s ease-in-out infinite alternate}@keyframes sweep{to{left:72%}}[hidden]{display:none!important}
+@media(max-width:600px){.frame{padding:14px 10px 25px}.top{margin-bottom:12px;gap:8px}.top-right{gap:4px}.mark{width:29px;height:29px}.mark svg{width:18px;height:18px}.title-row{gap:7px}h1{font-size:21px}.app-title{font-size:12px}.top-right .btn{font-size:11px;padding:5px 7px;min-height:30px}.pipeline{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:12px}.pipeline li{min-height:43px;padding:5px}.pipeline b{font-size:11px}.card{padding:12px;border-radius:11px}.stack{gap:9px}.steps{grid-template-columns:1fr;gap:8px}.step{padding:10px}.attachments{grid-template-columns:1fr}.opts-row{grid-template-columns:1fr}.card h2{font-size:16px}.callout{padding:8px;font-size:12px}.status-msg{min-height:15px}}
+@media(prefers-reduced-motion:reduce){.bar:before{animation:none;width:55%}}
+</style>
+</head>
+<body>
+<main class="frame">
+<header class="top">
+<div class="title-row"><div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16m8-16v16M3 9h5m-5 6h5m8-6h5m-5 6h5m-8-5 3 2-3 2z"/></svg></div><div><p class="app-title">视频复刻交付台</p><h1 id="episode">读取剧集…</h1></div></div>
+<div class="top-right"><span class="chip" id="account"></span><span class="heartbeat" id="heartbeat">连接中</span><a class="btn subtle" id="navP2" href="/p2">P2 工作台</a><a class="btn subtle" id="navBoard" href="/board">工兵指挥看板</a><button class="btn subtle" type="button" id="toggleOpts" aria-expanded="false">审图设置</button><button class="btn subtle" type="button" id="copyConfig">复制侧栏配置</button></div>
+</header>
+<nav class="ep-bar" id="episodeSwitcher" aria-label="剧集切换" hidden></nav>
+<ol class="pipeline" aria-label="流水线进度" id="pipeline"></ol>
+<div class="stack">
+<section class="card" id="optsPanel" hidden>
+  <div class="state-line"><h2>API 分流与审校设置</h2><span class="muted">跨集自动记忆 · 官方 API 仅限视频拆分</span></div>
+  <div class="opts-grid">
+    <label>视频拆分 / 看片写词通道
+      <select id="optWriterBackend">
+        <option value="aistudio_assist">AI Studio 网页辅助（aistudio_assist · 手工传视频）</option>
+        <option value="gemini_api">官方 Gemini API 自动看片写词（gemini_api · 代替 AI Studio，原生 FPS+分辨率）</option>
+      </select>
+    </label>
+    <div class="opts-row">
+      <label>官方视频模型（仅 gemini_api 生效，留空默认 gemini-4-hydrogen）
+        <input id="optApiModel" type="text" placeholder="gemini-4-hydrogen / gemini-4-neon / gemini-3.8-flash" autocomplete="off">
+      </label>
+      <label>官方 Thinking 档位（仅 gemini_api 生效）
+        <select id="optApiThinkingLevel">
+          <option value="auto">自动分级（推荐：1–2FPS常规 medium · 3–4FPS/多人 high · 刀刃 high）</option>
+          <option value="medium">锁定 medium（全局省流）</option>
+          <option value="high">锁定 high（官方默认深度）</option>
+          <option value="low">锁定 low（低思考快速）</option>
+          <option value="xhigh">锁定 xhigh（极深推理，注意输出上限）</option>
+        </select>
+      </label>
+    </div>
+    <div class="opts-row">
+      <label>官方刀刃场次模型（仅 gemini_api · 黄金15s/高潮生效，留空沿用主模型）
+        <input id="optApiEdgeModel" type="text" placeholder="推荐 gemini-4-neon" autocomplete="off">
+      </label>
+      <label>官方视频采样 FPS（1–4，留空自动按场次选）
+        <select id="optApiVideoFps">
+          <option value="">自动按场次推荐（1–4 FPS · 默认）</option>
+          <option value="1">1 FPS（纯文戏/静态长镜最省 Token）</option>
+          <option value="2">2 FPS（常规叙事均衡）</option>
+          <option value="3">3 FPS（动作/武戏/画面剧变）</option>
+          <option value="4">4 FPS（枪战/爆破/极密快切）</option>
+        </select>
+      </label>
+    </div>
+    <div class="opts-row">
+      <label>官方视频理解模式（仅 gemini_api 生效）
+        <select id="optApiVideoProcessing">
+          <option value="static">Static 静态采样（W2/W3 均按 1–4 FPS）</option>
+          <option value="w2_agentic">W2 Agentic 省流 + W3 静态 1–4 FPS（推荐省 Token）</option>
+          <option value="agentic">全程 Agentic 动态抽帧（Gemini 4 自动调帧）</option>
+        </select>
+      </label>
+      <label>官方媒体分辨率（仅 gemini_api 生效）
+        <select id="optApiMediaResolution">
+          <option value="high">high（高清 · 默认）</option>
+          <option value="medium">medium（中等省流）</option>
+          <option value="low">low（低分极省）</option>
+          <option value="ultra_high">ultra_high（超高精）</option>
+        </select>
+      </label>
+    </div>
+    <label>视觉审校来源（均不消耗官方视频 API）
+      <select id="optQcBackend">
+        <option value="openai_api">GPT 中转 API 自动连贯审图（openai_api · openai-compatible-gateway）</option>
+        <option value="gemini_relay">Gemini 中转 API 自动连贯审图（gemini_relay · openai-compatible-gateway，不含视频 FPS）</option>
+        <option value="desktop_assist">Gemini 网页 / 笔记本 / Gem 辅助</option>
+        <option value="chrome_gemini">托管 Chrome 自动审图（chrome_gemini）</option>
+      </select>
+    </label>
+    <label>审图模型（留空：GPT 默认 gpt-6.3-astra）
+      <input id="optQcModel" type="text" placeholder="gpt-6.3-astra / gpt-6.3-astra-max / gpt-6.2-sol" autocomplete="off">
+    </label>
+    <label>审图粒度
+      <select id="optAuditGranularity"><option value="segment_then_scene">先单段再同场景连续审</option><option value="scene">整场单次</option><option value="bundle">整集合批</option></select>
+    </label>
+    <label>审图笔记本 / Gem 链接（留空则打开 Gemini 主页）
+      <input id="optGemUrl" type="url" placeholder="https://gemini.google.com/notebook/... 或 /gem/..." autocomplete="off">
+    </label>
+    <label class="opts-check"><input id="optAuditBundle" type="checkbox" checked> 整集自动合批盲审（单批 ≤ 9 张拼板 / ≤ 24 个单元）</label>
+    <label class="opts-check"><input id="optAutoW4" type="checkbox" checked> 盲审合流后自动本地生成 W4 三表并盖章（0 额度）</label>
+    <div class="actions"><button class="btn primary" type="button" id="saveOpts">保存设置</button><button class="btn subtle" type="button" id="closeOpts">收起</button></div>
+  </div>
+</section>
+<section class="card" id="starting"><div class="state-line"><div><h2 id="startingTitle">等待推进</h2><p class="muted" id="startingHint">准备下一张交付卡。</p></div><button class="btn primary" type="button" id="advance">开始 / 推进流水线</button></div><div id="progress" class="bar" hidden></div></section>
+<section class="card" id="task" hidden></section>
+<section class="card stop" id="rejections" hidden></section>
+<section class="card external" id="w4" hidden></section>
+<section class="card external" id="p2" hidden></section>
+<section class="card stop" id="fault" hidden></section>
+<section class="card"><details><summary>运行日志</summary><pre id="logs">暂无日志</pre></details><div id="feedback" class="status-msg" role="status" aria-live="polite"></div></section>
+</div>
+</main>
+<script nonce="__DESK_NONCE__">
+"use strict";
+const {token} = __DESK_BOOTSTRAP__;
+const currentUrl = new URL(location.href);
+if (currentUrl.searchParams.has("token")) {
+  currentUrl.searchParams.delete("token");
+  history.replaceState(null, "", currentUrl.pathname + currentUrl.search);
+}
+const byId = id => document.getElementById(id);
+const make = (tag, text, className) => {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined && text !== null) element.textContent = text;
+  return element;
+};
+const ui = {state:null, timer:null, refreshing:false, waiting:false, wasBusy:false, revision:null, signature:null, lastTaskId:null, switchedFrom:null, sections:{}, selectedEpisode: currentUrl.searchParams.get("episode") || currentUrl.searchParams.get("ep") || null};
+
+function withEp(path) {
+  if (!ui.selectedEpisode) return path;
+  const u = new URL(path, location.origin);
+  if (u.pathname === "/api/episodes/select" || u.pathname === "/api/clipboard/read" || u.pathname === "/api/clipboard/write") return path;
+  if (!u.searchParams.has("episode")) u.searchParams.set("episode", ui.selectedEpisode);
+  return u.pathname + u.search;
+}
+
+function syncNavLinks(ep) {
+  const q = ep ? "?episode=" + encodeURIComponent(ep) : "";
+  const p2 = byId("navP2");
+  const board = byId("navBoard");
+  if (p2) p2.href = "/p2" + q;
+  if (board) board.href = "/board" + q;
+}
+
+async function switchEpisode(name) {
+  if (!name || (name === (ui.state && ui.state.episode) && name === ui.selectedEpisode)) return;
+  ui.selectedEpisode = name;
+  syncNavLinks(name);
+  const nextUrl = new URL(location.href);
+  nextUrl.searchParams.set("episode", name);
+  nextUrl.searchParams.delete("ep");
+  history.replaceState(null, "", nextUrl.pathname + nextUrl.search + nextUrl.hash);
+  ui.lastTaskId = null;
+  ui.signature = null;
+  ui.wasBusy = false;
+  try {
+    await api("/api/episodes/select", {episode: name});
+  } catch (_) {}
+  refresh();
+}
+
+function renderEpisodeSwitcher(state) {
+  const bar = byId("episodeSwitcher");
+  if (!bar) return;
+  const episodes = Array.isArray(state.episodes) ? state.episodes : [];
+  const activeEp = state.episode || ui.selectedEpisode || "";
+  syncNavLinks(activeEp);
+  if (episodes.length < 2) {
+    bar.hidden = true;
+    bar.replaceChildren();
+    return;
+  }
+  const validStatuses = new Set(["running", "blocked", "done", "awaiting", "idle"]);
+  const frag = document.createDocumentFragment();
+  for (const ep of episodes) {
+    if (!ep || !ep.name) continue;
+    const isActive = ep.name === activeEp;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = isActive ? "ep-pill active" : "ep-pill";
+    btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+    if (ep.status_label) btn.title = ep.name + " · " + ep.status_label;
+    const dot = document.createElement("span");
+    dot.className = "ep-dot " + (validStatuses.has(ep.status) ? ep.status : "idle");
+    dot.setAttribute("aria-hidden", "true");
+    const label = document.createElement("span");
+    label.textContent = ep.name;
+    btn.append(dot, label);
+    if (typeof ep.overall_pct === "number") {
+      const pct = document.createElement("span");
+      pct.className = "ep-pct";
+      pct.textContent = Math.round(ep.overall_pct) + "%";
+      btn.append(pct);
+    }
+    btn.addEventListener("click", () => switchEpisode(ep.name));
+    frag.append(btn);
+  }
+  bar.replaceChildren(frag);
+  bar.hidden = false;
+}
+
+async function api(path, payload) {
+  const headers = {"X-Desk-Token":token};
+  const options = {headers, cache:"no-store"};
+  if (payload !== undefined) {
+    options.method = "POST"; headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(payload);
+  }
+  const response = await fetch(withEp(path), options);
+  const data = await response.json();
+  if (!response.ok) {
+    const error = new Error(data.error?.message || "本地请求失败");
+    error.detail = data.error?.details;
+    throw error;
+  }
+  return data;
+}
+function feedback(text, failed=false) {
+  for (const target of [byId("step3Feedback"), byId("feedback")]) {
+    if (!target) continue;
+    target.textContent = text;
+    target.classList.toggle("failed", failed);
+  }
+  const anchor = byId("step3Feedback") || byId("feedback");
+  if (failed && text && anchor) anchor.scrollIntoView({block:"nearest", behavior:"smooth"});
+}
+function button(label, action, className="", mutation=true) {
+  const element = make("button", label, "btn " + className);
+  element.type = "button";
+  if (mutation) element.dataset.mutation = "true";
+  element.addEventListener("click", () => action(element));
+  return element;
+}
+function external(label, url) {
+  const link = make("a", label, "btn");
+  link.href = url; link.target = "_blank"; link.rel = "noopener noreferrer";
+  return link;
+}
+function preview(url, alt) {
+  const image = document.createElement("img");
+  const source = new URL(url, location.origin);
+  if (source.origin !== location.origin || source.pathname !== "/api/asset") return image;
+  source.searchParams.set("token", token);
+  if (ui.selectedEpisode) source.searchParams.set("episode", ui.selectedEpisode);
+  image.src = source.pathname + source.search;
+  image.alt = alt || "预览图";
+  image.loading = "lazy";
+  return image;
+}
+async function copy(text, target, original) {
+  try {
+    try { await api("/api/clipboard/write", {text}); }
+    catch (error) { await navigator.clipboard.writeText(text); }
+    if (target) {
+      target.classList.add("copied"); target.textContent = "已复制 " + text.length + " 字";
+      setTimeout(() => { target.classList.remove("copied"); target.textContent = original; }, 1700);
+    }
+    feedback("已复制到本机剪贴板");
+  } catch (error) { feedback(error.message, true); }
+}
+async function copyAttachments(target, original) {
+  if (ui.waiting || ui.state?.busy || ui.state?.read_only_pilot) return;
+  try {
+    const res = await api("/api/clipboard/copy-attachments", {});
+    const count = res.count || 0;
+    if (target) {
+      target.classList.add("copied");
+      target.textContent = `已复制 ${count} 个文件 · 去左侧 Ctrl+V`;
+      setTimeout(() => { target.classList.remove("copied"); target.textContent = original; }, 2400);
+    }
+    feedback(`已将 ${count} 个附件写入剪贴板，切到左侧输入框按 Ctrl+V 直接粘贴上传（若网页受限可点「打开附件箱」拖入）`);
+  } catch (error) {
+    feedback([error.message, typeof error.detail === "string" ? error.detail : ""].filter(Boolean).join(" · "), true);
+  }
+}
+function setButtons() {
+  document.querySelectorAll("[data-mutation]").forEach(target => {
+    target.disabled = ui.waiting || ui.state?.busy || ui.state?.read_only_pilot || target.dataset.unavailable === "true";
+  });
+}
+async function action(path, data, message) {
+  if (ui.waiting || ui.state?.busy || ui.state?.read_only_pilot) return;
+  ui.waiting = true; setButtons();
+  try {
+    await api(path, data);
+    feedback(message);
+    await refresh();
+  } catch (error) { feedback([error.message, typeof error.detail === "string" ? error.detail : ""].filter(Boolean).join(" · "), true); }
+  finally { ui.waiting = false; setButtons(); }
+}
+async function submit(task, text) {
+  await action("/api/submit-reply", {
+    task_id:task.task_id, task_revision:task.task_revision, mode:task.mode, scope:task.scope, reply_text:text,
+  }, "回包已接收，正在校验");
+}
+async function submitFromClipboard(task) {
+  if (ui.waiting || ui.state?.busy || ui.state?.read_only_pilot) return;
+  ui.waiting = true; setButtons();
+  feedback("正在读取本机剪贴板并提交校验…");
+  try {
+    let raw;
+    try { raw = (await api("/api/clipboard/read", {})).text; }
+    catch (error) { raw = await navigator.clipboard.readText(); }
+    await api("/api/submit-reply", {
+      task_id:task.task_id, task_revision:task.task_revision, mode:task.mode, scope:task.scope, reply_text:raw,
+    });
+    feedback("回包已接收，正在校验");
+    await refresh();
+  } catch (error) {
+    feedback([error.message, typeof error.detail === "string" ? error.detail : ""].filter(Boolean).join(" · "), true);
+  } finally { ui.waiting = false; setButtons(); }
+}
+function parseTask(taskId) {
+  const id = String(taskId || "");
+  let m;
+  if (id === "w2") return {title:"看片与定调 · 整集", short:"1/1 段", progress:"整集一次完成看片与定调（共 1 段）"};
+  if ((m = id.match(/^w2\.p(\d+)of(\d+)$/))) {
+    const cur = Number(m[1]), tot = Number(m[2]), done = Math.max(0, cur - 1);
+    return {
+      title:`看片与定调 · 第 ${cur} / ${tot} 段`, short:`第 ${cur}/${tot} 段`,
+      progress:`已完成 ${done} 段 · 当前第 ${cur} / ${tot} 段${cur === tot ? "（最后一段）" : `（还剩 ${tot - cur} 段）`}`,
+    };
+  }
+  if ((m = id.match(/^w3\.(ms_\d+)\.c(\d+)of(\d+)$/))) {
+    const ms = m[1], cur = Number(m[2]), tot = Number(m[3]), done = Math.max(0, cur - 1);
+    return {
+      title:`镜头写词 · ${ms} · 第 ${cur} / ${tot} 块`, short:`第 ${cur}/${tot} 块`,
+      progress:`场次 ${ms}：已完成 ${done} 块 · 当前第 ${cur} / ${tot} 块${cur === tot ? "（本场最后一块）" : `（本场还剩 ${tot - cur} 块）`}`,
+    };
+  }
+  if ((m = id.match(/^w3\.(ms_\d+)$/))) {
+    return {title:`镜头写词 · ${m[1]} · 第 1 / 1 块`, short:"第 1/1 块", progress:`场次 ${m[1]}（整场共 1 块）`};
+  }
+  if ((m = id.match(/^repair\.(stage_a|ms_\d+)\.p(\d+)(?:of(\d+))?$/))) {
+    const cur = Number(m[2]), tot = m[3] ? Number(m[3]) : null;
+    return {
+      title: tot ? `盲审定向返工 · ${m[1]} · 第 ${cur} / ${tot} 批` : `盲审定向返工 · ${m[1]} · 第 ${cur} 批`,
+      short: tot ? `返工 ${cur}/${tot}` : `返工 ${m[1]}`,
+      progress: tot
+        ? `范围 ${m[1]} 定向返工 · 第 ${cur} / ${tot} 批（提交后自动校验并仅重审 ${m[1]}）`
+        : `范围 ${m[1]} 定向返工 · 第 ${cur} 批（提交后自动校验并仅重审 ${m[1]}）`,
+    };
+  }
+  if ((m = id.match(/^p1_audit\.bundle\.b(\d+)of(\d+)/))) {
+    const cur = Number(m[1]), tot = Number(m[2]);
+    return {title:`整集盲审 · 第 ${cur} / ${tot} 批`, short:`合批 ${cur}/${tot}`, progress:`整集合批盲审 · 第 ${cur} / ${tot} 批`};
+  }
+  if ((m = id.match(/^p1_audit\.(stage_a|ms_\d+)$/))) {
+    return {title:`独立盲审 · ${m[1]}`, short:m[1], progress:`独立盲审范围：${m[1]}`};
+  }
+  return {title:"AI Studio 交付卡", short:id, progress:""};
+}
+function section(heading) {
+  const wrapper = make("section", null, "step");
+  wrapper.append(make("h3", heading));
+  return wrapper;
+}
+function renderTask(task) {
+  const card = byId("task");
+  card.hidden = !task;
+  if (!task) { ui.signature = null; ui.revision = null; ui.switchedFrom = null; return; }
+  const signature = JSON.stringify([task.task_revision, task.validation_errors, task.reply_present, task.new_chat_url, task.video_fps_advice]);
+  if (signature === ui.signature) return;
+  const previousTaskId = ui.lastTaskId;
+  const switched = !!(previousTaskId && previousTaskId !== task.task_id);
+  if (switched) ui.switchedFrom = previousTaskId;
+  ui.lastTaskId = task.task_id;
+  const draft = ui.revision === task.task_revision ? card.querySelector("textarea")?.value : "";
+  ui.signature = signature; ui.revision = task.task_revision;
+  card.classList.toggle("repair", task.mode !== "normal");
+  const isDesktop = task.backend === "desktop_assist";
+  const sameWindow = task.mode === "in_window_repair";
+  const sameWindowSceneAudit = task.same_window_scene_audit === true;
+  const reuseWindow = sameWindow || sameWindowSceneAudit;
+  const visual = task.mode === "visual_repair";
+  const info = parseTask(task.task_id);
+  const videos = (task.attachments || []).filter(item => item.kind === "video").map(item => item.name);
+  const head = make("div", null, "task-head");
+  const heading = isDesktop ? (task.bundle_scopes?.length ? `Gemini ${info.title}` : `Gemini 盲审 · ${info.short}`) :
+    visual ? info.title : sameWindow ? `同窗返修 · ${info.title}` : info.title;
+  head.append(make("h2", heading));
+  if (info.progress || task.bundle_scopes?.length) {
+    const scopeNote = task.bundle_scopes?.length ? `含范围：${task.bundle_scopes.join("、")}` : "";
+    const line = [info.progress, scopeNote, videos.length ? `视频：${videos.join("、")}` : ""].filter(Boolean).join(" · ");
+    head.append(make("div", line, "progress-strip"));
+  }
+  head.append(make("div", [task.task_id, task.model, isDesktop && task.prompt_mode === "gem" ? "笔记本/Gem 精简词" : ""].filter(Boolean).join(" · "), "mono muted"));
+  if (ui.switchedFrom && task.mode === "normal") {
+    const prevInfo = parseTask(ui.switchedFrom);
+    head.append(make("div", `✓ 上一块（${prevInfo.short || ui.switchedFrom}）已验收通过，已自动切换至 ${info.short || task.task_id}`, "callout done"));
+  }
+  const directive = isDesktop && sameWindowSceneAudit
+    ? "留在刚才同一个 Gemini 审图窗口继续发送，不要新开窗口：① 一键复制全部新拼板去左侧 Ctrl+V → ② 复制词稿发送，复制 JSON 后点下方提交。"
+    : isDesktop
+      ? (task.prompt_mode === "gem"
+          ? "审图笔记本/Gem 精简模式：① 打开审图窗口 → ② 一键复制全部拼板去左侧 Ctrl+V → ③ 复制词稿发送，复制 JSON 后点下方提交。"
+          : "Gemini 网页/桌面盲审：① 打开 Gemini 新窗 → ② 一键复制全部拼板去左侧 Ctrl+V → ③ 复制词稿发送，复制 JSON 后点下方提交。")
+    : visual
+      ? `盲审定向返工（仅 1 次机会）：① 点下方「直达新窗」新开空白 AI Studio（系统指令留空），粘贴或拖入原片附件 → ② 复制定向返工词发送 → ③ 复制模型返回的补丁 JSON 点下方提交（通过后自动校验并仅重审 ${task.scope || "该范围"}，其余已过范围锁定不动）。`
+    : sameWindow ? "回刚才同一窗口发送返修词。仅有这一次同窗返修。"
+    : "必须新开空白 AI Studio 窗口，系统指令留空。";
+  head.append(make("div", directive, "callout" + (sameWindowSceneAudit ? " warn" : task.mode === "normal" ? "" : " repair")));
+  if (sameWindowSceneAudit && !isDesktop) head.append(make("div", "留在刚才同一个审图窗口继续发送，不要新开窗口。", "callout warn"));
+  if (task.validation_errors?.length) {
+    const errors = make("ul", null, "errors");
+    for (const item of task.validation_errors) {
+      errors.append(make("li", typeof item === "string" ? item : [item.code, item.unit_id, item.detail].filter(Boolean).join(" · ")));
+    }
+    head.append(errors);
+  }
+  const steps = make("div", null, "steps");
+  const attachments = section(sameWindow ? "1　回到原窗口" : sameWindowSceneAudit ? "1　留在原审图窗口并传新拼板" : "1　打开窗口与附件");
+  const links = make("div", null, "actions");
+  if (!reuseWindow && isDesktop) {
+    if (task.new_chat_url) {
+      const linkLabel = task.new_chat_url.includes("/notebook/") ? "打开审图笔记本"
+        : task.new_chat_url.includes("/gem/") ? "打开审图 Gem 新窗" : "打开 Gemini 新窗";
+      links.append(external(linkLabel, task.new_chat_url));
+    }
+    if (task.homepage_url && task.homepage_url !== task.new_chat_url) {
+      links.append(external("Gemini 主页", task.homepage_url));
+    }
+  } else if (!reuseWindow) {
+    if (task.homepage_url) links.append(external("AI Studio 主页", task.homepage_url));
+    if (task.new_chat_url) links.append(external("直达新窗", task.new_chat_url));
+  }
+  if ((!sameWindow || sameWindowSceneAudit) && task.attachments_dir && task.attachments.length) {
+    const allImages = task.attachments.every(item => item.kind === "image");
+    const copyLabel = allImages
+      ? (isDesktop ? `一键复制全部拼板 (${task.attachments.length}张)` : `一键复制全部图片 (${task.attachments.length}张)`)
+      : `一键复制全部附件 (${task.attachments.length}个)`;
+    links.append(button(copyLabel, target => copyAttachments(target, copyLabel), "primary"));
+  }
+  if (task.attachments_dir) {
+    links.append(button("打开附件箱", () => action("/api/open-attachments", {kind:"attachments"}, "附件箱已打开")));
+  }
+  links.append(button("打开任务目录", () => action("/api/open-attachments", {kind:"task_dir"}, "任务目录已打开")));
+  attachments.append(links, make("p", sameWindow ? "原窗口的附件可以继续使用。" :
+     task.attachments.length ? "点「一键复制全部…」后切到左侧输入框按 Ctrl+V 直接粘贴上传；若遇网页限制，点「打开附件箱」全选拖入。" : "本块没有附件。", "muted"));
+  if (!sameWindow && !isDesktop && videos.length) {
+    const advice = task.video_fps_advice;
+    const label = advice?.label || "常规叙事，FPS 建议 2 帧";
+    const detail = advice?.detail || "视频设置填 2（纯文戏可设 1，武戏/枪战可设 3–4，勿设 24）；关闭 Agentic video understanding";
+    const fpsBox = make("div", null, "callout");
+    fpsBox.append(make("div", label), make("small", detail));
+    attachments.append(fpsBox);
+  }
+  if (task.attachments.length) {
+    const list = make("ul", null, "attachments");
+    for (const item of task.attachments) {
+      const row = make("li", null, "attachment");
+      row.append(item.preview_url ? preview(item.preview_url, item.name) :
+        make("div", item.kind === "video" ? "视频" : "文件", "file-icon"));
+      const meta = make("span", item.name);
+      meta.append(make("small", item.size_bytes >= 1048576 ? (item.size_bytes / 1048576).toFixed(1) + " MB" :
+                      Math.max(1, Math.round(item.size_bytes / 1024)) + " KB"));
+      row.append(meta); list.append(row);
+    }
+    attachments.append(list);
+  }
+  const words = section(sameWindow ? "2　复制返修词" : visual ? "2　复制定向返工词" : "2　复制词稿");
+  const label = sameWindow ? "一键复制返修词" : visual ? "一键复制定向返工词" : "一键复制本块词稿";
+  words.append(button(label, target => copy(task.copy_prompt_text, target, label), "primary large", false));
+  if (task.intro_preview) {
+    const intro = make("details"); intro.append(make("summary", "当前部分介绍"), make("pre", task.intro_preview)); words.append(intro);
+  }
+  const full = make("details"); full.append(make("summary", "完整词稿预览"), make("pre", task.prompt_text)); words.append(full);
+  const reply = section("3　提交模型回包");
+  const text = make("textarea"); text.placeholder = "或在此手动粘贴 JSON"; text.setAttribute("aria-label", "手动粘贴 JSON");
+  text.spellcheck = false; text.value = draft || "";
+  reply.append(button("从剪贴板读取并提交校验", () => submitFromClipboard(task), "primary large"));
+  const inlineStatus = make("div", "", "status-msg");
+  inlineStatus.id = "step3Feedback";
+  inlineStatus.setAttribute("role", "status");
+  inlineStatus.setAttribute("aria-live", "polite");
+  reply.append(inlineStatus);
+  const manual = make("details"); manual.append(make("summary", "手动粘贴回包"), text,
+    button("提交框内内容", () => submit(task, text.value)));
+  reply.append(manual);
+  if (task.reply_present) reply.append(button("继续核验已保存的回包", () =>
+    action("/api/advance", {}, "正在核验已保存的回包")));
+  if (draft) manual.open = true;
+  steps.append(attachments, words, reply); card.replaceChildren(head, steps);
+  if (switched || (visual && !previousTaskId)) card.scrollIntoView({block:"start", behavior:"smooth"});
+}
+function renderAuxiliary(state) {
+  const set = (id, key, open, render) => {
+    const target = byId(id); target.hidden = !open;
+    if (open && ui.sections[id] !== key) { ui.sections[id] = key; target.replaceChildren(...render()); }
+  };
+  const rows = state.visual_rejections || [];
+  const activeRepairScope = state.current_task?.mode === "visual_repair" ? state.current_task.scope : null;
+  set("rejections", JSON.stringify([rows, activeRepairScope]), rows.length > 0, () => {
+    const area = [make("h2", "盲审退回")];
+    for (const item of rows) {
+      const block = make("div");
+      const heading = make("div", null, "state-line"); heading.append(make("strong", item.scope));
+      if (!item.repair_used && activeRepairScope !== item.scope) heading.append(button("准备定向返工", () =>
+        action("/api/start-repair", {scope:item.scope}, "正在准备返工卡")));
+      else if (activeRepairScope === item.scope) heading.append(make("span", "已生成返工卡 · 请按上方卡片操作", "chip"));
+      else if (item.repair_used) heading.append(make("span", "返工次数已用完", "muted"));
+      const units = make("ul", null, "list");
+      for (const unit of item.failed_units) {
+        const row = make("li");
+        row.append(make("b", unit.unit_id), make("div", unit.fix_instructions));
+        if (unit.ref_image_urls?.length) {
+          const images = make("div", null, "thumbs");
+          unit.ref_image_urls.forEach(url => images.append(preview(url, "盲审图板")));
+          row.append(images);
+        }
+        units.append(row);
+      }
+      block.append(heading, units); area.push(block);
+    }
+    return area;
+  });
+  const w4 = state.w4_status;
+  set("w4", JSON.stringify(w4), w4.needed, () => {
+    const actions = make("div", null, "actions");
+    if (w4.manifest_size) {
+      actions.append(
+        button("检测并盖章", () => action("/api/advance", {}, "正在核对清单并推进盖章"), "primary"),
+        button("重建本地 W4 并盖章", () => action("/api/build-w4", {force:true}, "正在本地重建 W4 清单与三表并自动盖章"), "subtle"),
+      );
+    } else {
+      const stamp = button("检测外部清单并盖章", () => action("/api/advance", {}, "正在核对清单并推进盖章"));
+      stamp.dataset.unavailable = "true";
+      actions.append(
+        button("一键本地生成 W4 并自动盖章", () => action("/api/build-w4", {force:false}, "正在本地生成 W4 清单与三表并自动盖章"), "primary"),
+        stamp,
+      );
+    }
+    return [make("h2", "W4 清单与正式盖章"), make("p", w4.handoff_text),
+      make("div", w4.manifest_size ? "● 已检测到清单" : "○ 等待清单（可一键本地 0 额度生成）", "muted"),
+      make("p", w4.manifest_path, "mono"), actions];
+  });
+  const p2 = state.p2_delivery;
+  set("p2", JSON.stringify(p2), !!p2, () => {
+    const files = make("ul", null, "list");
+    p2.files.forEach(item => files.append(make("li", item.path, "mono")));
+    const label = "复制 P2 交接摘要";
+    return [make("h2", "P2 外部交接"), make("p", "P1 正式盖章完成。确认 W4 终检后，可按下列产物交接。"),
+      button(label, target => copy(p2.summary, target, label), "primary", false), files];
+  });
+  const stop = state.last_stop;
+  const hideHandledRejectionStop = !!(
+    stop && stop.code === "P1_VISUAL_REJECTED" && state.current_task?.mode === "visual_repair"
+  );
+  const faultSig = JSON.stringify([stop, state.busy, state.read_only_pilot, state.external_lock]);
+  set("fault", faultSig, !!stop && stop.code !== "P1_W4_MANIFEST_REQUIRED" && !hideHandledRejectionStop, () => {
+    const extLocked = !!(state.external_lock && state.external_lock.locked);
+    const canRetry = !state.read_only_pilot && !state.busy && !extLocked && stop.can_retry !== false;
+    const body = [make("h2", "推进已暂停")];
+    const metaRow = make("div", null, "fault-meta");
+    if (stop.code) metaRow.append(make("span", stop.code, "chip"));
+    if (stop.stage) metaRow.append(make("span", "阶段: " + stop.stage, "chip"));
+    if (stop.task_id && stop.task_id !== stop.stage) metaRow.append(make("span", "任务: " + stop.task_id, "chip"));
+    if (stop.at) metaRow.append(make("span", "时间: " + stop.at, "muted mono"));
+    body.push(metaRow);
+    body.push(make("p", stop.reason || "请检查后台状态。"));
+    if (stop.actionable_hint) {
+      body.push(make("div", "排查建议：" + stop.actionable_hint, "callout warn"));
+    }
+    const lockInfo = stop.lock_owner || state.external_lock;
+    if (lockInfo && (stop.code === "RESOURCE_BUSY" || lockInfo.locked)) {
+      const lockText = [
+        "单集锁状态：" + (lockInfo.locked ? "仍有进程占用中" : "已释放，可直接重试"),
+        lockInfo.owner_pid ? ("PID " + lockInfo.owner_pid) : "",
+        lockInfo.owner_started_at ? ("启动于 " + lockInfo.owner_started_at) : "",
+        lockInfo.owner_command ? ("命令 " + lockInfo.owner_command) : "",
+      ].filter(Boolean).join(" · ");
+      body.push(make("div", lockText, "mono muted"));
+    }
+    if (Array.isArray(stop.details) && stop.details.length) {
+      const list = make("ul", null, "list");
+      stop.details.slice(0, 6).forEach(item => {
+        const line = typeof item === "string"
+          ? item
+          : [item.code, item.unit_id, item.field, item.detail].filter(Boolean).join(" · ");
+        if (line) list.append(make("li", line));
+      });
+      if (list.childElementCount) body.push(list);
+    } else if (stop.details && typeof stop.details === "object") {
+      if (stop.details.refusal_text) {
+        body.push(make("div", "模型实际回复：" + stop.details.refusal_text, "callout warn"));
+      } else if (stop.details.raw_reply_preview) {
+        body.push(make("div", "回复节选：" + stop.details.raw_reply_preview, "callout warn"));
+      }
+      if (stop.details.session_url) {
+        body.push(make("div", "会话地址：" + stop.details.session_url, "mono"));
+      }
+      const detBox = make("details");
+      detBox.append(make("summary", "查看完整报错详情 (JSON)"), make("pre", JSON.stringify(stop.details, null, 2)));
+      body.push(detBox);
+    }
+    if (stop.stop_record) {
+      body.push(make("div", "停机记录：" + stop.stop_record, "mono muted"));
+    }
+    if (stop.code === "CONTENT_REFUSED") {
+      body.push(make("p", "排查建议：消费级 Gemini 网页端易对未成年年龄词（如 17-year-old/teenage）+ 人物图片触发误拒；可调整敏感措辞，或临时在设置中改用桌面端辅助审图。", "muted"));
+    }
+    if (stop.log_tail?.length) {
+      const log = make("details"); log.append(make("summary", "正式门禁日志"), make("pre", stop.log_tail.join("\n"))); body.push(log);
+    }
+    if (stop.suggested_command) {
+      const label = "复制排障命令";
+      body.push(make("pre", stop.suggested_command),
+                button(label, target => copy(stop.suggested_command, target, label), "", false));
+    }
+    const diagText = [
+      `【${state.episode || "当前剧集"} 交付台报错诊断】`,
+      `- 阶段/任务：${stop.task_id || stop.stage || "未知"}`,
+      `- 错误码：${stop.code || "STOP"}`,
+      `- 原因：${stop.reason || "无"}`,
+      stop.stop_record ? `- 停机记录：${stop.stop_record}` : "",
+      stop.actionable_hint ? `- 建议：${stop.actionable_hint}` : "",
+    ].filter(Boolean).join("\n");
+    const actionsRow = make("div", null, "fault-actions");
+    const retryBtn = button(extLocked ? "外部进程推进中" : "立即重试当前步骤", () => action("/api/advance", {}, "正在从断点重试推进"), "primary");
+    if (!canRetry) retryBtn.dataset.unavailable = "true";
+    actionsRow.append(retryBtn);
+    actionsRow.append(button("复制报错诊断给 AGY", target => copy(diagText, target, "复制报错诊断给 AGY"), "", false));
+    const clearBtn = button("清除此告警", () => action("/api/clear-stop", {}, "已清除停机告警横幅"), "subtle");
+    if (state.read_only_pilot || state.busy) clearBtn.dataset.unavailable = "true";
+    actionsRow.append(clearBtn);
+    const boardLink = make("a", "查看工兵看板", "btn subtle");
+    boardLink.href = "/board";
+    actionsRow.append(boardLink);
+    body.push(actionsRow);
+
+    if (!state.read_only_pilot) {
+      const chatRow = make("div", null, "fault-chat");
+      const chatInput = make("input");
+      chatInput.type = "text";
+      chatInput.placeholder = "向 AGY 沟通或下达处理指令（写入 AGY 收件箱并复制提示词）";
+      chatInput.setAttribute("aria-label", "向 AGY 沟通或下达处理指令");
+      const sendBtn = button("发给 AGY 并复制", async target => {
+        const msg = chatInput.value.trim();
+        if (!msg) { feedback("请先输入要发给 AGY 的说明或指令", true); chatInput.focus(); return; }
+        try {
+          const res = await api("/api/board/escalate", {
+            source: "desk",
+            message: msg,
+            error_code: stop.code || "",
+            stage: stop.task_id || stop.stage || "",
+            reason: stop.reason || "",
+            stop_record: stop.stop_record || "",
+          });
+          chatInput.value = "";
+          if (res?.copy_prompt) await copy(res.copy_prompt, target, "发给 AGY 并复制");
+          feedback("已写入 AGY 收件箱与工兵看板，并已复制诊断指令（可粘贴发给 AGY）");
+        } catch (err) {
+          feedback(err.message || "发送失败", true);
+        }
+      }, "primary", false);
+      chatRow.append(chatInput, sendBtn);
+      body.push(chatRow);
+    }
+    return body;
+  });
+}
+function syncOptionsForm(options) {
+  if (!options || !byId("optsPanel").hidden) return;
+  byId("optWriterBackend").value = options.writer_backend || "aistudio_assist";
+  byId("optApiModel").value = options.api_model || "";
+  byId("optApiThinkingLevel").value = options.api_thinking_level || "auto";
+  byId("optApiEdgeModel").value = options.api_edge_model || "";
+  byId("optApiVideoFps").value = options.api_video_fps != null ? String(options.api_video_fps) : "";
+  byId("optApiVideoProcessing").value = options.api_video_processing || "static";
+  byId("optApiMediaResolution").value = options.api_media_resolution || "high";
+  byId("optQcBackend").value = options.qc_backend || "openai_api";
+  byId("optQcModel").value = options.qc_model || "";
+  byId("optAuditGranularity").value = options.audit_granularity || "segment_then_scene";
+  byId("optGemUrl").value = options.gemini_gem_url || "";
+  byId("optAuditBundle").checked = options.audit_bundle !== false;
+  byId("optAutoW4").checked = options.auto_w4 !== false;
+}
+function render(state) {
+  const finishedWorker = ui.wasBusy && !state.busy;
+  ui.wasBusy = !!state.busy;
+  ui.state = state;
+  byId("episode").textContent = state.episode;
+  byId("account").textContent = state.options.account;
+  renderEpisodeSwitcher(state);
+  syncOptionsForm(state.options);
+  byId("pipeline").replaceChildren(...state.pipeline.map(item => {
+    const li = make("li", null, item.status);
+    const parsedDetail = item.detail ? parseTask(item.detail).short : "";
+    li.append(make("b", item.label), make("small", parsedDetail || item.detail || ({
+      done:"已完成", active:"进行中", awaiting:"等回包", repair:"返修中", rejected:"已退回", blocked:"暂停", pending:"待开始",
+    })[item.status])); return li;
+  }));
+  const extLocked = !!(state.external_lock && state.external_lock.locked);
+  const starting = byId("starting");
+  starting.hidden = !state.busy && !extLocked && !!(state.current_task || state.w4_status.needed || state.p2_delivery || state.visual_rejections?.length);
+  byId("startingTitle").textContent = state.read_only_pilot
+    ? "保护样例 · 只读"
+    : state.busy ? "后台推进中"
+    : extLocked ? "外部进程（AGY / CLI）推进中"
+    : "等待推进";
+  byId("startingHint").textContent = state.active_job
+    ? (state.pipeline.find(item => item.id === state.active_job.stage)?.label || "后台任务") + " · " + Math.floor(state.active_job.elapsed_sec) + " 秒"
+    : extLocked
+      ? [
+          "检测到另一个终端或 AGY 正在推进本集，请等待其完成（可切到「工兵指挥看板」看实时进度）",
+          state.external_lock.owner_pid ? ("PID " + state.external_lock.owner_pid) : "",
+        ].filter(Boolean).join(" · ")
+    : state.read_only_pilot ? "可查看现有进度和产物。" : "点推进继续到下一个停靠点。";
+  byId("progress").hidden = !(state.busy || extLocked);
+  byId("advance").hidden = state.read_only_pilot || state.busy || extLocked;
+  renderTask(state.current_task); renderAuxiliary(state);
+  byId("logs").textContent = state.logs.length ? state.logs.join("\n") : "暂无日志";
+  if (finishedWorker) {
+    if (state.p2_delivery) {
+      feedback("✓ P1 正式盖章与 W4 对齐终检已完成，可交接 P2");
+    } else if (state.w4_status?.needed) {
+      feedback(state.w4_status.manifest_size
+        ? "独立盲审已合流，已检测到 W4 清单，请点「检测并盖章」"
+        : "独立盲审已合流，可点「一键本地生成 W4 并自动盖章」完成收尾");
+    } else if (state.visual_rejections?.length && !state.current_task) {
+      feedback("独立盲审存在退回项，请按上方盲审退回卡处理", true);
+    } else if (state.last_stop && state.last_stop.code !== "P1_W4_MANIFEST_REQUIRED") {
+      feedback("后台已暂停：" + (state.last_stop.code || "STOP"), true);
+    } else if (state.current_task) {
+      feedback("已切换至下一张交付卡：" + state.current_task.task_id);
+    } else {
+      feedback("");
+    }
+  }
+  setButtons();
+}
+async function refresh() {
+  if (ui.refreshing) return;
+  ui.refreshing = true;
+  clearTimeout(ui.timer);
+  try {
+    render(await api("/api/state"));
+    byId("heartbeat").textContent = "本机在线"; byId("heartbeat").classList.remove("offline");
+  } catch (error) {
+    byId("heartbeat").textContent = "连接断开"; byId("heartbeat").classList.add("offline");
+  } finally {
+    ui.refreshing = false;
+    if (!document.hidden) ui.timer = setTimeout(refresh, ui.state?.busy ? 1000 : 3000);
+  }
+}
+byId("advance").dataset.mutation = "true";
+byId("advance").addEventListener("click", () => action("/api/advance", {}, "流水线已开始推进"));
+byId("saveOpts").dataset.mutation = "true";
+byId("toggleOpts").addEventListener("click", () => {
+  const panel = byId("optsPanel");
+  const open = panel.hidden;
+  if (open && ui.state?.options) {
+    byId("optWriterBackend").value = ui.state.options.writer_backend || "aistudio_assist";
+    byId("optApiModel").value = ui.state.options.api_model || "";
+    byId("optApiThinkingLevel").value = ui.state.options.api_thinking_level || "auto";
+    byId("optApiEdgeModel").value = ui.state.options.api_edge_model || "";
+    byId("optApiVideoFps").value = ui.state.options.api_video_fps != null ? String(ui.state.options.api_video_fps) : "";
+    byId("optApiVideoProcessing").value = ui.state.options.api_video_processing || "static";
+    byId("optApiMediaResolution").value = ui.state.options.api_media_resolution || "high";
+    byId("optQcBackend").value = ui.state.options.qc_backend || "openai_api";
+    byId("optQcModel").value = ui.state.options.qc_model || "";
+    byId("optAuditGranularity").value = ui.state.options.audit_granularity || "segment_then_scene";
+    byId("optGemUrl").value = ui.state.options.gemini_gem_url || "";
+    byId("optAuditBundle").checked = ui.state.options.audit_bundle !== false;
+    byId("optAutoW4").checked = ui.state.options.auto_w4 !== false;
+  }
+  panel.hidden = !open;
+  byId("toggleOpts").setAttribute("aria-expanded", String(open));
+});
+byId("closeOpts").addEventListener("click", () => {
+  byId("optsPanel").hidden = true;
+  byId("toggleOpts").setAttribute("aria-expanded", "false");
+});
+byId("saveOpts").addEventListener("click", async () => {
+  const payload = {
+    writer_backend: byId("optWriterBackend").value,
+    api_model: byId("optApiModel").value.trim() || null,
+    api_thinking_level: byId("optApiThinkingLevel").value || "auto",
+    api_edge_model: byId("optApiEdgeModel").value.trim() || null,
+    api_video_fps: byId("optApiVideoFps").value ? Number(byId("optApiVideoFps").value) : null,
+    api_video_processing: byId("optApiVideoProcessing").value || "static",
+    api_media_resolution: byId("optApiMediaResolution").value || "high",
+    qc_backend: byId("optQcBackend").value,
+    qc_model: byId("optQcModel").value.trim() || null,
+    audit_granularity: byId("optAuditGranularity").value,
+    gemini_gem_url: byId("optGemUrl").value.trim() || null,
+    audit_bundle: byId("optAuditBundle").checked,
+    auto_w4: byId("optAutoW4").checked,
+  };
+  await action("/api/options", payload, "设置已保存并跨集记忆");
+  if (!byId("feedback").classList.contains("failed")) {
+    byId("optsPanel").hidden = true;
+    byId("toggleOpts").setAttribute("aria-expanded", "false");
+  }
+});
+byId("copyConfig").addEventListener("click", event => copy(JSON.stringify({port:Number(location.port), token}), event.currentTarget, "复制侧栏配置"));
+document.addEventListener("visibilitychange", () => { if (document.hidden) clearTimeout(ui.timer); else refresh(); });
+refresh();
+</script>
+</body>
+</html>

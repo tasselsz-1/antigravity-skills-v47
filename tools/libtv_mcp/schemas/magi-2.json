@@ -1,0 +1,211 @@
+{
+  "nameOrId": "MAGI-2",
+  "modelName": "magi-2",
+  "modelKey": "magi-2",
+  "toolKey": "magi-2",
+  "modality": "video",
+  "schema": {
+    "config": {
+      "settings": {
+        "text2video": [
+          "ratio",
+          "duration",
+          "resolution"
+        ],
+        "image2video": [
+          "ratio",
+          "duration",
+          "resolution"
+        ],
+        "mixed2video": [
+          "ratio",
+          "duration",
+          "resolution"
+        ]
+      },
+      "generateTypes": {
+        "text": 134,
+        "image": 134,
+        "checkpointId": 23511918
+      }
+    },
+    "baseType": 88,
+    "modelKey": "magi-2",
+    "modelName": "MAGI-2",
+    "modelVendor": "SandAI",
+    "properties": {
+      "count": [
+        1
+      ],
+      "ratio": {
+        "enum": [
+          "16:9",
+          "4:3",
+          "1:1",
+          "3:4",
+          "9:16",
+          "21:9"
+        ],
+        "default": "16:9",
+        "component": "singleButton",
+        "displayName": "比例",
+        "originalField": "ratio"
+      },
+      "prompt": {
+        "maxLength": 15000
+      },
+      "duration": {
+        "displayName": "时长",
+        "originalField": "duration",
+        "component": "slider",
+        "min": 4,
+        "max": 30,
+        "step": 1,
+        "default": 5
+      },
+      "modeType": {
+        "originalField": "modeType",
+        "items": {
+          "text2video": [
+            0,
+            0
+          ],
+          "image2video": [
+            1,
+            10
+          ],
+          "mixed2video": [
+            1,
+            20
+          ]
+        },
+        "mixed2videoConfig": {
+          "imageMax": 10,
+          "videoMax": 5,
+          "audioMax": 5,
+          "allowAudioOnly": true
+        }
+      },
+      "resolution": {
+        "enum": [
+          {
+            "value": "1080p",
+            "displayName": "1080P"
+          }
+        ],
+        "default": "1080p",
+        "component": "singleButton",
+        "displayName": "分辨率",
+        "originalField": "resolution"
+      },
+      "mediaConstraints": {
+        "image": {
+          "formats": {
+            "allowed": [
+              "jpg",
+              "jpeg",
+              "png",
+              "webp",
+              "bmp",
+              "tif",
+              "tiff",
+              "gif",
+              "heic",
+              "heif"
+            ],
+            "action": "block",
+            "message": "图片格式不支持，请使用 jpg / jpeg / png / webp / bmp / tif / tiff / gif / heic / heif"
+          },
+          "size": {
+            "min": 1,
+            "max": 29999999,
+            "action": "block",
+            "message": "图片文件不能为空，单张需小于 30 MB"
+          },
+          "width": {
+            "min": 16,
+            "max": 10000,
+            "action": "block",
+            "message": "图片宽度需在 16～10000 像素之间"
+          },
+          "height": {
+            "min": 16,
+            "max": 10000,
+            "action": "block",
+            "message": "图片高度需在 16～10000 像素之间"
+          },
+          "pixels": {
+            "max": 16000000,
+            "action": "block",
+            "message": "图片不能超过 1600 万像素"
+          },
+          "aspectRatio": {
+            "max": 100,
+            "action": "block",
+            "message": "图片长边不能超过短边的 100 倍"
+          }
+        },
+        "video": {
+          "formats": {
+            "allowed": [
+              "mp4",
+              "mov"
+            ],
+            "action": "block",
+            "message": "视频格式不支持，请使用 mp4 / mov"
+          },
+          "size": {
+            "max": 200000000,
+            "action": "block",
+            "message": "单个视频不能超过 200 MB"
+          },
+          "duration": {
+            "min": 2,
+            "max": 30,
+            "action": "block",
+            "message": "单段参考视频时长需在 2～30 秒之间"
+          },
+          "totalDuration": {
+            "max": 30,
+            "action": "block",
+            "message": "参考视频总时长不能超过 30 秒"
+          }
+        },
+        "audio": {
+          "formats": {
+            "allowed": [
+              "wav",
+              "mp3"
+            ],
+            "action": "block",
+            "message": "音频格式不支持，请使用 wav / mp3"
+          },
+          "size": {
+            "max": 15000000,
+            "action": "block",
+            "message": "单个音频不能超过 15 MB"
+          },
+          "duration": {
+            "min": 2,
+            "max": 30,
+            "action": "block",
+            "message": "单段参考音频时长需在 2～30 秒之间"
+          },
+          "totalDuration": {
+            "max": 30,
+            "action": "block",
+            "message": "参考音频总时长不能超过 30 秒"
+          }
+        }
+      }
+    },
+    "rules": [
+      {
+        "mode": "all",
+        "require": [
+          "prompt"
+        ]
+      }
+    ]
+  }
+}

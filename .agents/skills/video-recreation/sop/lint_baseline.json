@@ -1,0 +1,588 @@
+{
+  "schema": 1,
+  "description": "已知历史 warning 基线（仅屏蔽已登记 warning，永不屏蔽 error）。默认 lint 仅显示新增警告，加 --all 显示全部。",
+  "entries": [
+    {
+      "code": "C07",
+      "file": ".agents/skills/character-scene-style/references/视频提示词编写规则.md",
+      "message": "硬编码具体模型名「即梦 Seedance 2.0」（对应 seedance-2.0）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/character-scene-style/references/视频提示词编写规则.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/character-scene-style/references/视频提示词编写规则.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 2
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/character-scene-style/references/视频提示词编写规则.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 3
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/character-scene-style/references/视频提示词编写规则.md",
+      "message": "硬编码具体模型名「即梦 Seedance 2.0」（对应 seedance-2.0）",
+      "occurrence": 2
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/cinema-hybrid-workflow/SKILL.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/cinema-hybrid-workflow/SKILL.md",
+      "message": "硬编码具体模型名「即梦 Seedance 2.0」（对应 seedance-2.0）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/dual-model-video-workflow/SKILL.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/dual-model-video-workflow/SKILL.md",
+      "message": "硬编码具体模型名「即梦 Seedance 2.0」（对应 seedance-2.0）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/dual-model-video-workflow/SKILL.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 2
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/dual-model-video-workflow/SKILL.md",
+      "message": "硬编码具体模型名「即梦 Seedance 2.0」（对应 seedance-2.0）",
+      "occurrence": 2
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/dual-model-video-workflow/SKILL.md",
+      "message": "硬编码具体模型名「Omni Flash 1.1」（对应 omni-flash）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/flow-image-runner/SKILL.md",
+      "message": "硬编码具体模型名「nano2」（对应 nano2）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/flow-image-runner/SKILL.md",
+      "message": "硬编码具体模型名「nano2」（对应 nano2）",
+      "occurrence": 2
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/flow-image-runner/SKILL.md",
+      "message": "硬编码具体模型名「nano2」（对应 nano2）",
+      "occurrence": 3
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/flow-image-runner/SKILL.md",
+      "message": "硬编码具体模型名「nano-pro」（对应 nano-pro）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/flow-image-runner/SKILL.md",
+      "message": "硬编码具体模型名「nano2」（对应 nano2）",
+      "occurrence": 4
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/flow-image-runner/SKILL.md",
+      "message": "硬编码具体模型名「nano2」（对应 nano2）",
+      "occurrence": 5
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/flow-music-bgm/SKILL.md",
+      "message": "硬编码具体模型名「Lyria 3.5」（对应 lyria-3.5）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/flow-music-bgm/SKILL.md",
+      "message": "硬编码具体模型名「Lyria 3.5」（对应 lyria-3.5）",
+      "occurrence": 2
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/flow-video-runner/SKILL.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/flow-video-runner/SKILL.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 2
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/flow-video-runner/SKILL.md",
+      "message": "硬编码具体模型名「omni-1.2-flash」（对应 omni-1.2-flash）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/flow-video-runner/SKILL.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 3
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/flow-video-runner/SKILL.md",
+      "message": "硬编码具体模型名「omni-1.2-flash」（对应 omni-1.2-flash）",
+      "occurrence": 2
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/flow-video-runner/references/cli-and-troubleshooting.md",
+      "message": "硬编码具体模型名「omni-1.2-flash」（对应 omni-1.2-flash）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/veo-cinema-workflow/SKILL.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/veo-cinema-workflow/SKILL.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 2
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/veo-cinema-workflow/SKILL.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 3
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-prompt-writer/SKILL.md",
+      "message": "硬编码具体模型名「即梦 Seedance 2.0」（对应 seedance-2.0）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-prompt-writer/SKILL.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-prompt-writer/SKILL.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 2
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-prompt-writer/SKILL.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 3
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-prompt-writer/references/storyboard-script.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-prompt-writer/references/version-history.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-prompt-writer/references/version-history.md",
+      "message": "硬编码具体模型名「Omni Flash 1.1」（对应 omni-flash）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation-p1/SKILL.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation-p1/references/flow-routing-rules.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation-p1/references/flow-routing-rules.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 2
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation-p1/references/flow-routing-rules.md",
+      "message": "硬编码具体模型名「Veo 3.1 Lite」（对应 veo-lite）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation-p1/references/flow-routing-rules.md",
+      "message": "硬编码具体模型名「Veo 3.1 Fast」（对应 veo-fast）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation-p1/references/flow-routing-rules.md",
+      "message": "硬编码具体模型名「Veo 3.1 Quality」（对应 veo-quality）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation-p1/references/flow-routing-rules.md",
+      "message": "硬编码具体模型名「Omni Flash 1.1」（对应 omni-flash）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation-p1/references/flow-routing-rules.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 3
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation-p1/references/flow-routing-rules.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 4
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation-p1/references/w2-bible-routing-stage-a.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation-p1/references/w2-bible-routing-stage-a.md",
+      "message": "硬编码具体模型名「Veo 3.1 Lite」（对应 veo-lite）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation-p1/references/w2-bible-routing-stage-a.md",
+      "message": "硬编码具体模型名「Omni Flash 1.1」（对应 omni-flash）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation-p1/references/w2-bible-routing-stage-a.md",
+      "message": "硬编码具体模型名「即梦 Seedance 2.0」（对应 seedance-2.0）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation-p1/references/w3-scene-prompts-audit.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation-p1/references/w3-scene-prompts-audit.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 2
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation-p1/references/w3-scene-prompts-audit.md",
+      "message": "硬编码具体模型名「Veo 3.1 Lite」（对应 veo-lite）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation-p2/SKILL.md",
+      "message": "硬编码具体模型名「nano2」（对应 nano2）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation-p2/references/stage-batch-gen-and-qc.md",
+      "message": "硬编码具体模型名「nano2」（对应 nano2）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation-p2/references/stage-voice-and-stage-a.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation-p3/SKILL.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation-p3/SKILL.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 2
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation-p3/SKILL.md",
+      "message": "硬编码具体模型名「Veo 3.1 Lite」（对应 veo-lite）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation-p3/SKILL.md",
+      "message": "硬编码具体模型名「Omni Flash 1.1」（对应 omni-flash）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation-p3/SKILL.md",
+      "message": "硬编码具体模型名「即梦 Seedance 2.0」（对应 seedance-2.0）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation-p4/SKILL.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation-p4/SKILL.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 2
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation-p4/references/p4a-colab-vsr-fcpxml.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation-p4/references/p4a-colab-vsr-fcpxml.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 2
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation/SKILL.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation/references/flow-video-routing-and-oneshot.md",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation/scripts/batch_ops.py",
+      "message": "硬编码具体模型名「Omni Flash 1.1」（对应 omni-flash）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation/scripts/batch_ops.py",
+      "message": "硬编码具体模型名「即梦 Seedance 2.0」（对应 seedance-2.0）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation/scripts/batch_ops.py",
+      "message": "硬编码具体模型名「即梦 Seedance 2.0」（对应 seedance-2.0）",
+      "occurrence": 2
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation/scripts/batch_ops.py",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation/scripts/batch_ops.py",
+      "message": "硬编码具体模型名「Veo 3.1 Lite」（对应 veo-lite）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation/scripts/batch_ops.py",
+      "message": "硬编码具体模型名「Veo 3.1 Lite」（对应 veo-lite）",
+      "occurrence": 2
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation/scripts/batch_ops.py",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 2
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation/scripts/batch_ops.py",
+      "message": "硬编码具体模型名「Veo 3.1 Lite」（对应 veo-lite）",
+      "occurrence": 3
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation/scripts/batch_ops.py",
+      "message": "硬编码具体模型名「Veo 3.1 Lite」（对应 veo-lite）",
+      "occurrence": 4
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation/scripts/batch_ops.py",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 3
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation/scripts/batch_ops.py",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 4
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation/scripts/batch_ops.py",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 5
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation/scripts/batch_ops.py",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 6
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation/scripts/batch_ops.py",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 7
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation/scripts/batch_ops.py",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 8
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation/scripts/batch_ops.py",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 9
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation/scripts/cloud_pipeline.py",
+      "message": "硬编码具体模型名「即梦 Seedance 2.0」（对应 seedance-2.0）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation/scripts/cloud_pipeline.py",
+      "message": "硬编码具体模型名「veo-lite」（对应 veo-lite）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation/scripts/cloud_pipeline.py",
+      "message": "硬编码具体模型名「即梦 Seedance 2.0」（对应 seedance-2.0）",
+      "occurrence": 2
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation/scripts/cloud_pipeline.py",
+      "message": "硬编码具体模型名「即梦 Seedance 2.0」（对应 seedance-2.0）",
+      "occurrence": 3
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation/scripts/flow_image_adapters.py",
+      "message": "硬编码具体模型名「nano2」（对应 nano2）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation/scripts/flow_image_adapters.py",
+      "message": "硬编码具体模型名「nano-pro」（对应 nano-pro）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation/scripts/flow_image_adapters.py",
+      "message": "硬编码具体模型名「nano2」（对应 nano2）",
+      "occurrence": 2
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation/scripts/flow_image_adapters.py",
+      "message": "硬编码具体模型名「nano2」（对应 nano2）",
+      "occurrence": 3
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation/scripts/flow_image_runner.py",
+      "message": "硬编码具体模型名「nano2」（对应 nano2）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation/scripts/flow_image_runner.py",
+      "message": "硬编码具体模型名「nano-pro」（对应 nano-pro）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation/scripts/flow_image_runner.py",
+      "message": "硬编码具体模型名「nano2」（对应 nano2）",
+      "occurrence": 2
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation/scripts/flow_image_runner.py",
+      "message": "硬编码具体模型名「nano2」（对应 nano2）",
+      "occurrence": 3
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation/scripts/flow_image_runner.py",
+      "message": "硬编码具体模型名「nano2」（对应 nano2）",
+      "occurrence": 4
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation/scripts/flow_session_worker.py",
+      "message": "硬编码具体模型名「nano2」（对应 nano2）",
+      "occurrence": 1
+    },
+    {
+      "code": "C07",
+      "file": ".agents/skills/video-recreation/scripts/v41_cloud_engines.py",
+      "message": "硬编码具体模型名「Omni Flash 1.2」（对应 omni-1.2-flash）",
+      "occurrence": 1
+    }
+  ]
+}

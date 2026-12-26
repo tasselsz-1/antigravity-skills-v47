@@ -1,0 +1,7 @@
+schema: 1
+pipeline: kids-science
+# 少儿互动科普剧本（独立业务线）
+members:
+  - kids-science-script
+always_allow: []
+tasks: []

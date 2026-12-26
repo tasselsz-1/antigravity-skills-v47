@@ -1,0 +1,43 @@
+{
+  "branch": "gemini-web",
+  "label": "Gemini 网页端版本（supervisor_server.py 自动调用）",
+  "invocation_mode": "gemini_web_oauth_mcp_via_supervisor_server",
+  "entrypoint": "supervisor_server.py",
+  "relay_api_owner": false,
+  "relay_api_note": "第三方 API 守卫保留在私有运行环境按需配置；本分支以网页端原生视觉与白名单本地脚本为主",
+  "flow_anti_bot_policy": "stripped_b_class_and_gflow_excluded_from_web_mcp",
+  "flow_browser_engine": "playwright",
+  "sanitized": true,
+  "audit_status": "passed",
+  "public_push_allowed": true,
+  "excluded_entries": [
+    "tools/openai_api_guard/guard.py",
+    "tools/openai_api_guard/proxy.py",
+    "tools/secondary_api_guard/guard.py",
+    "tools/secondary_api_guard/policy.py"
+  ],
+  "generated_at": "2026-12-26T13:12:31.288897+00:00",
+  "node_count": 37,
+  "code_tree_file": "code_tree.gemini-web.json",
+  "audit_summary": {
+    "stage": "pass1_pre_manifest_audit",
+    "text_files_scanned": 803,
+    "binary_files_checked": 72,
+    "total_files_checked": 875,
+    "generic_detectors": [
+      "secrets_and_entropy_quoted_and_unquoted",
+      "url_credentials_and_cn_mobile",
+      "emails",
+      "strict_synthetic_uuids",
+      "unicode_unc_and_all_drive_paths",
+      "targeted_anti_bot",
+      "verified_data_uri_and_embedded_media_scan",
+      "pillow_exif_gps_and_ooxml_content_scan",
+      "approved_binary_path_allowlist",
+      "op_budget_residual_check",
+      "redacted_error_reporting"
+    ],
+    "frozen_manifest_audit_enforced_post_sha256": true
+  },
+  "file_count": 875
+}

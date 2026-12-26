@@ -1,0 +1,1064 @@
+# Skill-as-Code 全域注册表与四类强类型关系图（单一事实源）
+# 覆盖：工作区 .agents/skills (20) + 全局 ~/.gemini/config/skills (17) = 37 活跃 Skill，另含 7 份 Rules 节点
+# 四类强类型关系边（relations）：
+#   - hard_dep:    强关联（共享格式/契约/核心脚本；改/删必同步检查，query 返回关联精确块）
+#   - soft_ref:    弱关联（可选执行器/参考库；改内部实现截断不传播，仅改公开接口传导；query 只返回头文件接口卡片）
+#   - flow_next:   SOP 推进关系（上游 produces 交接给下游 consumes 或状态机推进；仅交接契约变动时传导；query 只返回交接签名）
+#   - policy_lock: 受控于 L1 Policy / ADR 决策锁（变动须走 ADR 审批流）
+schema: 1
+version: "1.0"
+updated_at: "2026-12-23"
+
+domains:
+  - id: video-recreation
+    title: 视频复刻主链与 0agy 外协
+    contract: governance/contracts/video-recreation.yaml
+  - id: anime
+    title: AI 动漫六步流水线（含旧版兼容）
+    contract: governance/contracts/anime-pipeline.yaml
+  - id: kids-science
+    title: 少儿 3 分钟互动科普编剧
+    contract: governance/contracts/kids-science.yaml
+  - id: media-runners
+    title: 共享媒体执行器（Flow / LibTV / Colab / 配音 / 配乐 / 翻译）
+    contract: governance/contracts/media-runners.yaml
+  - id: infra
+    title: 跨业务线工程调度、断点续跑与治理基建
+    contract: governance/contracts/infra-hooks.yaml
+  - id: reference
+    title: 只读资产参考库（画风库 / 骨相发型库）
+    contract: null
+
+# 全域合法触发词重叠豁免（未登记的跨 Skill 重复触发词由 C19 硬拦截）
+trigger_exemptions:
+  - skills: [video-recreation, video-recreation-entry]
+    triggers: ["视频复刻"]
+    resolution: "scope_priority (workspace:video-recreation > global:video-recreation-entry)"
+    reason: "主工作区内由 video-recreation 总控路由，非主工作区由全局 video-recreation-entry 引导"
+  - skills: [video-recreation-p4, flow-video-runner]
+    triggers: ["P4-0", "Veo/Omni生视频", "Flow生视频", "第四棒生视频"]
+    resolution: "priority (video-recreation-p4=10 > flow-video-runner=5)"
+    reason: "第四棒主棒含前置环节 P4-0 路由，实际执行委派给 flow-video-runner"
+  - skills: [video-recreation-p3, libtv-video-runner]
+    triggers: ["第三棒LibTV"]
+    resolution: "priority (video-recreation-p3=10 > libtv-video-runner=5)"
+    reason: "第三棒收口按需衔接 LibTV 出片，主棒优先判定后再调 runner"
+  - skills: [video-recreation-p3, flow-music-bgm]
+    triggers: ["MusicFX 配乐词", "配乐", "做配乐", "自动配乐", "生视频后配乐"]
+    resolution: "semantic_distinct"
+    reason: "p3 仅在投喂手册写 MusicFX 提示词；flow-music-bgm 负责生视频后实际产出 WAV/Stems"
+  - skills: [anime-pipeline, kids-science-script]
+    triggers: ["写少儿科普剧本", "改一集剧本", "同步重建剧本总稿"]
+    resolution: "pipeline_context (anime-pipeline s1.script 仅在动漫六步上下文中路由，独立编剧直走 kids-science-script)"
+    reason: "动漫流水线 S1 可承接少儿科普主题编剧，与独立少儿科普编剧 Skill 共享编剧意图"
+
+# 条件规则节点（.agents/rules/*.md），参与 ADR 锁与影响分析图
+rules:
+  - id: rule:flow-automation
+    path: .agents/rules/flow-automation.md
+    layer: L3
+    domain: media-runners
+    summary: "Google Flow 全自动化统一总规（标准 playwright、跨模态 WAF、403/429 熔断、多账号隔离）"
+    policy_locks: []
+    applies_to: [flow-image-runner, flow-video-runner, flow-music-bgm, anime-b3-flow-video]
+  - id: rule:flow-image-generation
+    path: .agents/rules/flow-image-generation.md
+    layer: L3
+    domain: media-runners
+    summary: "Google Flow 0 积分生图与 2K/4K 放大规范（默认 4x、纯 1K 交付、热会话防 WAF）"
+    policy_locks: []
+    applies_to: [flow-image-runner, video-recreation-p2, video-recreation-fix]
+  - id: rule:gemini-api-boundaries
+    path: .agents/rules/gemini-api-boundaries.md
+    layer: L3
+    domain: infra
+    summary: "官方 Gemini API 专责原生动态视频与 gemini-relay 正式弃用硬边界"
+    policy_locks: [ADR-0007, ADR-0010]
+    applies_to: [video-recreation-ext-collab, video-recreation-p1, video-recreation-p4]
+  - id: rule:historical-remake-9x16
+    path: .agents/rules/historical-remake-9x16.md
+    layer: L3
+    domain: video-recreation
+    summary: "0agy 16:9→9:16 历史老电影复刻流派硬宪章（CFR防漂移、纯 Gemini 4 星形缓存、静态审图锁 GPT api_vision）"
+    policy_locks: [ADR-0007, ADR-0010]
+    applies_to: [video-recreation-ext-collab, video-recreation-p1, video-recreation-p2, video-recreation-p4]
+  - id: rule:image-generation-quality
+    path: .agents/rules/image-generation-quality.md
+    layer: L3
+    domain: media-runners
+    summary: "生图质量规范：三路后端闸门、5槽位英文机械生图、内置 image-generator 禁读图单次硬锁"
+    policy_locks: [ADR-0006]
+    applies_to: [video-recreation-p2, video-recreation-fix, flow-image-runner, anime-s2-character, anime-s3-storyboard-jimeng]
+  - id: rule:secondary-api-limits
+    path: .agents/rules/secondary-api-limits.md
+    layer: L3
+    domain: infra
+    summary: "SecondaryAPI 独立并发池（私有配置）、私有配置高峰窗口 高峰禁发与低速自动降级规范"
+    policy_locks: [ADR-0010]
+    applies_to: [codex-sol-commander, colab-video-translate]
+  - id: rule:openai-api-limits
+    path: .agents/rules/openai-api-limits.md
+    layer: L3
+    domain: infra
+    summary: "Primary OpenAI API API 私有配置共享并发池与单工作区预算、gpt-6.3-astra 分级思考强度（批量 high / 深度 max 流式）与 429 自动退避规范（Codex MCP 豁免）"
+    policy_locks: [ADR-0010]
+    applies_to: [codex-sol-commander, video-recreation-ext-collab, colab-video-translate]
+  - id: rule:original-director-5gates
+    path: .agents/rules/original-director-5gates.md
+    layer: L3
+    domain: anime
+    summary: "原创/半原创短剧、动画剧本、历史番外与分镜/成片极简导演5关挑刺验收规范（仅原创触发，复刻与译制豁免）"
+    policy_locks: []
+    applies_to: [kids-science-script, anime-s1-script, anime-s3-storyboard-jimeng, ai-anime-series]
+
+skills:
+  # ==================== 1. 视频复刻主链 (video-recreation) ====================
+  - id: video-recreation
+    scope: workspace
+    path: .agents/skills/video-recreation
+    domain: video-recreation
+    layer: L2
+    role: router
+    status: active
+    last_verified: "2026-12-06"
+    public_interface:
+      summary: "视频复刻总控路由器与公共 scripts/ 宿主（按 phase-status 分发各棒，零跨棒通读）"
+      inputs: ["projects/<项目> 目录", "用户棒次或复刻口令"]
+      outputs: ["phase-status 路由判定与单棒派单"]
+      cli_entry: "python .agents/skills/video-recreation/scripts/batch_ops.py phase-status"
+      state_in: []
+      state_out: []
+    relations:
+      hard_dep:
+        - target: video-recreation-ext-collab
+          reason: "外协 0agy 挂入主链路由与 channels.yaml 三层分流矩阵"
+      soft_ref:
+        - target: video-recreation-p1
+          reason: "按 phase-status 分发第一棒"
+        - target: video-recreation-p2
+          reason: "按 phase-status 分发第二棒"
+        - target: video-recreation-p3
+          reason: "按 phase-status 分发第三棒"
+        - target: video-recreation-p4
+          reason: "按 phase-status 分发第四棒"
+        - target: video-recreation-fix
+          reason: "按需分发定点返修"
+      flow_next: []
+      policy_lock: [ADR-0007, ADR-0010, ADR-0011]
+    uses_scripts:
+      - .agents/skills/video-recreation/scripts/batch_ops.py
+      - .agents/skills/video-recreation/scripts/sop_lint.py
+      - .agents/skills/video-recreation/scripts/sop_registry.py
+
+  - id: video-recreation-p1
+    scope: workspace
+    path: .agents/skills/video-recreation-p1
+    domain: video-recreation
+    layer: L3
+    role: stage_owner
+    status: active
+    last_verified: "2026-12-06"
+    public_interface:
+      summary: "第一棒：切分 ASR、导演圣经锁模、微场次双轨出词盲审与合稿三表终检（W1-W4 单卡）"
+      inputs: ["原片视频", "全局设定/全剧世界观与角色注册表.json"]
+      outputs:
+        - "中间文件/原片分析/{ep}/cuts.csv"
+        - "中间文件/在制工作区/{ep}/待生图帧清单.json"
+        - "中间文件/在制工作区/{ep}/style_and_cast.json"
+        - "分集/{ep}/{ep}_视频提示词.md"
+        - "分集/{ep}/{ep}_分镜头脚本.xlsx"
+      state_in: [W1_COLAB_TRANSNET_SPLIT, P1_A_CUT_AND_BIBLE]
+      state_out: [P2_PLAN_BATCHES]
+    relations:
+      hard_dep:
+        - target: video-prompt-writer
+          reason: "共享双轨视频提示词及分镜/台词/字幕三表格式规范"
+        - target: character-scene-style
+          reason: "共享人物四维设计、场景双铁律与九项交付结构"
+      soft_ref:
+        - target: colab-ssh-rclone
+          reason: "W1 Colab TransNet 切分与 ASR 按需云端执行器"
+        - target: video-recreation-ext-collab
+          reason: "外协 0agy / historical_9x16 流派按需介入 W1-W4"
+        - target: image-style-reference
+          reason: "W2 画风选型按需查询只读参考库"
+        - target: character-face-hair-reference
+          reason: "W2 骨相与发型设计按需查询只读参考库"
+      flow_next:
+        - target: video-recreation-p2
+          handoff_contract: governance/contracts/video-recreation.yaml#p1_to_p2
+          artifacts:
+            - "中间文件/原片分析/{ep}/cuts.csv"
+            - "中间文件/在制工作区/{ep}/待生图帧清单.json"
+            - "中间文件/在制工作区/{ep}/style_and_cast.json"
+      policy_lock: [ADR-0007, ADR-0010]
+
+  - id: video-recreation-p2
+    scope: workspace
+    path: .agents/skills/video-recreation-p2
+    domain: video-recreation
+    layer: L3
+    role: stage_owner
+    status: active
+    last_verified: "2026-12-06"
+    public_interface:
+      summary: "第二棒：48kHz 声线母本、分波物化、三路生图(codex/local/flow)与双检归位"
+      inputs:
+        - "中间文件/原片分析/{ep}/cuts.csv"
+        - "中间文件/在制工作区/{ep}/待生图帧清单.json"
+        - "中间文件/在制工作区/{ep}/style_and_cast.json"
+      outputs:
+        - "中间文件/在制工作区/{ep}/当前制作审核分类.json"
+        - "中间文件/在制工作区/{ep}/生成批次/*/jobs.json"
+        - "中间文件/在制工作区/{ep}/生成批次/*/finalize_receipt.json"
+      state_in: [P2_PLAN_BATCHES, P2_RUN_BATCHES, P2_WAVE_GENERATION]
+      state_out: [P3_DELIVERY_VERIFY]
+    relations:
+      hard_dep:
+        - target: character-scene-style
+          reason: "共享防同脸干净度、九项交付路径与首尾帧命名规范"
+      soft_ref:
+        - target: flow-image-runner
+          reason: "三路生图后端之 Flow 执行器，仅耦合批次契约"
+        - target: voice-dubbing-studio
+          reason: "视音解耦后按需委派声线母本锻造（governance/contracts/voice-dubbing.yaml）"
+        - target: video-recreation-ext-collab
+          reason: "外协 4x 选优与 GPT api_vision 静态审图"
+      flow_next:
+        - target: video-recreation-p3
+          handoff_contract: governance/contracts/video-recreation.yaml#p2_to_p3
+          artifacts:
+            - "中间文件/原片分析/{ep}/cuts.csv"
+            - "中间文件/在制工作区/{ep}/当前制作审核分类.json"
+      policy_lock: [ADR-0006, ADR-0010, ADR-0011]
+
+  - id: video-recreation-p3
+    scope: workspace
+    path: .agents/skills/video-recreation-p3
+    domain: video-recreation
+    layer: L3
+    role: stage_owner
+    status: active
+    last_verified: "2026-12-06"
+    public_interface:
+      summary: "第三棒：Colab 48kHz 心声旁白、投喂手册与配乐词、静态九项终检及 LibTV 衔接"
+      inputs:
+        - "中间文件/原片分析/{ep}/cuts.csv"
+        - "中间文件/在制工作区/{ep}/当前制作审核分类.json"
+      outputs:
+        - "中间文件/索引与制作记录/交付自查状态/{ep}_第三棒静态九项核验.json"
+      state_in: [P3_DELIVERY_VERIFY]
+      state_out: [WAIT_HUMAN_VIDEO_DROP]
+    relations:
+      hard_dep:
+        - target: character-scene-style
+          reason: "共享正式集九项交付目录结构标准"
+      soft_ref:
+        - target: voice-dubbing-studio
+          reason: "视音解耦后由独立配音引擎经 voice-dubbing.yaml 契约并行/后置精配"
+        - target: libtv-video-runner
+          reason: "按需衔接 LibTV 0 积分画布暂存或分波出片"
+        - target: flow-music-bgm
+          reason: "生视频后可选并行自动 BGM 配乐扩展"
+      flow_next:
+        - target: video-recreation-p4
+          handoff_contract: governance/contracts/video-recreation.yaml#p3_to_p4
+          artifacts:
+            - "中间文件/原片分析/{ep}/cuts.csv"
+            - "中间文件/索引与制作记录/交付自查状态/{ep}_第三棒静态九项核验.json"
+      policy_lock: [ADR-0010, ADR-0011]
+
+  - id: video-recreation-p4
+    scope: workspace
+    path: .agents/skills/video-recreation-p4
+    domain: video-recreation
+    layer: L3
+    role: stage_owner
+    status: active
+    last_verified: "2026-12-06"
+    public_interface:
+      summary: "第四棒：P4-0 生视频入库、P4A 超分换音色与 FCPXML、P4B 两步封板"
+      inputs:
+        - "中间文件/原片分析/{ep}/cuts.csv"
+        - "中间文件/索引与制作记录/交付自查状态/{ep}_第三棒静态九项核验.json"
+        - "中间文件/在制工作区/{ep}/原始生成视频/segment_*.mp4"
+      outputs:
+        - "中间文件/在制工作区/{ep}/已超分1K_24fps/segment_*.mp4"
+        - "分集/{ep}/{ep}_达芬奇自动时间线.fcpxml"
+        - "中间文件/索引与制作记录/交付自查状态/{ep}_第四棒成片母带终检.json"
+        - "分集/{ep}/{ep}_1K24fps_成片.mp4"
+      state_in: [WAIT_HUMAN_VIDEO_DROP, P4A_COLAB_VSR_AND_FCPXML, P4B_MASTER_VERIFY]
+      state_out: [ALL_DONE]
+    relations:
+      hard_dep: []
+      soft_ref:
+        - target: flow-video-runner
+          reason: "P4-0 Flow 单飞锁分波生视频执行器"
+        - target: flow-music-bgm
+          reason: "可选与 P4A 并行产出 48kHz WAV/Stems 配乐"
+        - target: colab-video-translate
+          reason: "可选与 P4A 并行产出译制配音与混音"
+        - target: colab-ssh-rclone
+          reason: "P4A Colab 超分与换音色云端算力通道"
+        - target: video-recreation-ext-collab
+          reason: "historical_9x16 片段级 AB 分屏与 L4-0/1/2 三级质检"
+      flow_next: []
+      policy_lock: [ADR-0007, ADR-0010, ADR-0011]
+
+  - id: video-recreation-fix
+    scope: workspace
+    path: .agents/skills/video-recreation-fix
+    domain: video-recreation
+    layer: L3
+    role: auxiliary
+    status: active
+    last_verified: "2026-12-06"
+    public_interface:
+      summary: "视频复刻定点返修：单帧改图、Stage A 母图修改与相邻镜头转场重对齐"
+      inputs: ["待返修单帧/镜头编号", "既有三表与批次归位目录"]
+      outputs: ["重绘定稿单帧与重对齐记录"]
+      state_in: []
+      state_out: []
+    relations:
+      hard_dep:
+        - target: character-scene-style
+          reason: "共用干净度、一致性和命名归位规范"
+      soft_ref:
+        - target: flow-image-runner
+          reason: "三路重绘后端之 Flow 路径"
+        - target: video-recreation-p2
+          reason: "复用 P2 归位和审核分类结构"
+      flow_next: []
+      policy_lock: [ADR-0006, ADR-0010]
+
+  - id: video-recreation-ext-collab
+    scope: workspace
+    path: .agents/skills/video-recreation-ext-collab
+    domain: video-recreation
+    layer: L3
+    role: auxiliary
+    status: active
+    last_verified: "2026-12-06"
+    public_interface:
+      summary: "视频复刻 0agy 外协补充总纲（通用外协工具链 + historical_9x16 纯 Gemini 4 星形缓存拆片 + AB 分屏质检）"
+      inputs: ["原片视频与项目目录", "--profile historical_9x16 或常规外协参数"]
+      outputs: ["外协打包/回流产物", "L1/L2/L3 拆片提示词", "ab_split_qc L4 质检报告"]
+      cli_entry: "python tools/ext_collab/ext_bridge.py"
+      state_in: []
+      state_out: []
+    relations:
+      hard_dep:
+        - target: video-recreation
+          reason: "挂入主链 channels.yaml 与 index.yaml，不另立平行路由"
+      soft_ref:
+        - target: video-recreation-p1
+          reason: "按需以官方 Gemini 4 承担 W1-W3 拆片写词"
+        - target: video-recreation-p2
+          reason: "按需以 GPT api_vision 承担静态 4x/首尾帧质检"
+        - target: video-recreation-p4
+          reason: "按需以 ab_split_qc 承担 L4-0/1/2 三级分屏精检"
+      flow_next: []
+      policy_lock: [ADR-0007, ADR-0010]
+    uses_scripts:
+      - tools/ext_collab/video_eye.py
+      - tools/ext_collab/official_gemini_ledger.py
+      - tools/ext_collab/ab_split_qc.py
+      - tools/ext_collab/ext_bridge.py
+
+  - id: video-prompt-writer
+    scope: workspace
+    path: .agents/skills/video-prompt-writer
+    domain: video-recreation
+    layer: L3
+    role: library
+    status: active
+    last_verified: "2026-12-06"
+    public_interface:
+      summary: "P1 执笔规范：导演脚本、双轨视频提示词及分镜/台词/字幕三表格式定义"
+      inputs: ["P1 导演圣经与微场次分镜"]
+      outputs: ["合规双轨提示词与三表格式"]
+    relations:
+      hard_dep:
+        - target: character-scene-style
+          reason: "双轨提示词字段与角色/场景命名体系强耦合"
+      soft_ref: []
+      flow_next: []
+      policy_lock: []
+
+  - id: character-scene-style
+    scope: workspace
+    path: .agents/skills/character-scene-style
+    domain: video-recreation
+    layer: L3
+    role: library
+    status: active
+    last_verified: "2026-12-06"
+    public_interface:
+      summary: "P1/P2/P3 核心格式契约库：人物四维设计、场景铁律、防同脸干净度、双轨提示词明细与九项交付结构"
+      inputs: ["角色/场景设计需求或分集交付核验请求"]
+      outputs: ["标准化角色/场景设定、命名规范与九项交付清单"]
+    relations:
+      hard_dep: []
+      soft_ref:
+        - target: image-style-reference
+          reason: "画风选型按需查阅只读参考库"
+        - target: character-face-hair-reference
+          reason: "人物骨相与发型按需查阅只读参考库"
+      flow_next: []
+      policy_lock: [ADR-0006]
+
+  - id: video-recreation-entry
+    scope: global
+    path: global:video-recreation-entry
+    domain: video-recreation
+    layer: L2
+    role: entry
+    status: active
+    last_verified: "2026-12-06"
+    public_interface:
+      summary: "视频复刻 SOP 跨工作区全局引导入口（仅非 <WORKSPACE_ROOT> 工作区触发）"
+      inputs: ["非主工作区复刻口令"]
+      outputs: ["引导切换至 <WORKSPACE_ROOT> 主工作区 video-recreation 总控"]
+    relations:
+      hard_dep:
+        - target: video-recreation
+          reason: "薄引导入口，强绑定主工作区 video-recreation 路由契约"
+      soft_ref: []
+      flow_next: []
+      policy_lock: []
+
+  - id: sop-add-skill
+    scope: workspace
+    path: .agents/skills/sop-add-skill
+    domain: infra
+    layer: L2
+    role: auxiliary
+    status: active
+    last_verified: "2026-12-06"
+    public_interface:
+      summary: "SOP 新增 Skill 登记、冲突预检与发布流程卡（已升级衔接 skillctl new-skill / check）"
+      inputs: ["新 Skill 目录或接入申请"]
+      outputs: ["更新 registry.yaml 并通过 C01-C22 冲突检测"]
+    relations:
+      hard_dep:
+        - target: video-recreation
+          reason: "复用 sop_add_skill.py 与 sop_lint.py 工具链"
+      soft_ref: []
+      flow_next: []
+      policy_lock: []
+
+  # ==================== 2. AI 动漫流水线 (anime) ====================
+  - id: anime-pipeline
+    scope: workspace
+    path: .agents/skills/anime-pipeline
+    domain: anime
+    layer: L2
+    role: router
+    status: active
+    last_verified: "2026-12-23"
+    public_interface:
+      summary: "AI 动漫六步总控路由（S1-S6 与 B2/B3 全走 sop_route 索引分发）"
+      inputs: ["动漫制作步骤口令或项目路径"]
+      outputs: ["单步步骤卡路由分发"]
+      cli_entry: "python -B ~/.gemini/config/tools/sop_route.py"
+    relations:
+      hard_dep: []
+      soft_ref:
+        - target: anime-s1-script
+          reason: "分发 S1 原视频生剧本"
+        - target: anime-s2-character
+          reason: "分发 S2 角色与资产建库"
+        - target: anime-s3-storyboard-jimeng
+          reason: "分发 S3 故事板与即梦词"
+        - target: anime-b2-jimeng-video
+          reason: "分发 B2 即梦画布出视频分叉"
+        - target: anime-b3-flow-video
+          reason: "分发 B3 Google Flow Omni 分段出片分叉"
+        - target: anime-s4-jimeng-to-h3
+          reason: "分发 S4 即梦转 H3 封包"
+        - target: anime-s5-drive-upload
+          reason: "分发 S5 网盘上传校验"
+        - target: anime-s6-colab-video
+          reason: "分发 S6 Colab H3 生视频"
+      flow_next: []
+      policy_lock: [ADR-0006, ADR-0011]
+
+  - id: anime-s1-script
+    scope: workspace
+    path: .agents/skills/anime-s1-script
+    domain: anime
+    layer: L3
+    role: stage_owner
+    status: active
+    last_verified: "2026-12-06"
+    public_interface:
+      summary: "动漫 S1：原视频生剧本与少儿科普 12x15s 分段编剧"
+      inputs: ["参考原视频或原创主题"]
+      outputs: ["00_项目策划与设定总纲.md", "分卷剧本与完整合集_N集剧本总稿.md"]
+      state_in: [S1]
+      state_out: [S2]
+    relations:
+      hard_dep:
+        - target: kids-science-script
+          reason: "共用 12x15s 分段节奏公式与连续性审计口径"
+      soft_ref: []
+      flow_next:
+        - target: anime-s2-character
+          handoff_contract: governance/contracts/anime-pipeline.yaml#s1_to_s2
+          artifacts: ["00_项目策划与设定总纲.md", "分卷剧本与完整合集_N集剧本总稿.md"]
+      policy_lock: []
+
+  - id: anime-s2-character
+    scope: workspace
+    path: .agents/skills/anime-s2-character
+    domain: anime
+    layer: L3
+    role: stage_owner
+    status: active
+    last_verified: "2026-12-06"
+    public_interface:
+      summary: "动漫 S2：角色生成、场景规范、身高联图与单集增量资产建库"
+      inputs: ["00_项目策划与设定总纲.md", "分卷剧本与完整合集_N集剧本总稿.md"]
+      outputs: ["series.json", "refs/"]
+      state_in: [S2]
+      state_out: [S3]
+    relations:
+      hard_dep: []
+      soft_ref:
+        - target: flow-image-runner
+          reason: "三路生图后端之 Flow 执行器"
+        - target: image-style-reference
+          reason: "按需查询画风参考库"
+        - target: character-face-hair-reference
+          reason: "按需查询骨相与发型参考库"
+      flow_next:
+        - target: anime-s3-storyboard-jimeng
+          handoff_contract: governance/contracts/anime-pipeline.yaml#s2_to_s3
+          artifacts: ["series.json", "refs/"]
+      policy_lock: [ADR-0006]
+
+  - id: anime-s3-storyboard-jimeng
+    scope: workspace
+    path: .agents/skills/anime-s3-storyboard-jimeng
+    domain: anime
+    layer: L3
+    role: stage_owner
+    status: active
+    last_verified: "2026-12-23"
+    public_interface:
+      summary: "动漫 S3：剧本生黑白宫格故事板与即梦 18 槽位提示词"
+      inputs: ["series.json", "refs/"]
+      outputs: ["epNN/episode.json", "storyboards/故事板_SXX.png", "prompts/2_视频_SXX.txt"]
+      state_in: [S3]
+      state_out: [S4, B2, B3]
+    relations:
+      hard_dep:
+        - target: anime-s2-character
+          reason: "共用 references/03-image-backend-and-qc.md 三路生图与质检规范"
+      soft_ref:
+        - target: flow-image-runner
+          reason: "故事板生图可选执行器"
+      flow_next:
+        - target: anime-s4-jimeng-to-h3
+          handoff_contract: governance/contracts/anime-pipeline.yaml#s3_to_s4
+          artifacts: ["epNN/episode.json", "storyboards/故事板_SXX.png", "prompts/2_视频_SXX.txt"]
+        - target: anime-b2-jimeng-video
+          handoff_contract: governance/contracts/anime-pipeline.yaml#s3_to_b2
+          artifacts: ["prompts/2_视频_SXX.txt"]
+        - target: anime-b3-flow-video
+          handoff_contract: governance/contracts/anime-pipeline.yaml#s3_to_b3
+          artifacts: ["epNN/episode.json", "prompts/2_视频_SXX.txt"]
+      policy_lock: [ADR-0006]
+
+  - id: anime-b2-jimeng-video
+    scope: workspace
+    path: .agents/skills/anime-b2-jimeng-video
+    domain: anime
+    layer: L3
+    role: stage_owner
+    status: active
+    last_verified: "2026-12-06"
+    public_interface:
+      summary: "动漫分叉 B2：即梦画布生视频、抽帧审片与无损拼接成片"
+      inputs: ["prompts/2_视频_SXX.txt"]
+      outputs: ["epNN/clips/*.mp4", "epNN/review/*_帧.jpg"]
+      state_in: [B2]
+      state_out: [DONE]
+    relations:
+      hard_dep: []
+      soft_ref: []
+      flow_next: []
+      policy_lock: []
+
+  - id: anime-b3-flow-video
+    scope: workspace
+    path: .agents/skills/anime-b3-flow-video
+    domain: anime
+    layer: L3
+    role: stage_owner
+    status: active
+    last_verified: "2026-12-23"
+    public_interface:
+      summary: "动漫分叉 B3：Google Flow Omni 分段出片（≤10s 折扣/纯彩 ≤6 图）、物理硬切拼接与独立 flash 质检封板"
+      inputs: ["epNN/episode.json", "prompts/2_视频_SXX.txt", "series.json", "refs/"]
+      outputs: ["flow_video_job.json", "*_concat.mp4", "*_qc_contact.jpg", "*_SEALED_MANIFEST.json"]
+      cli_entry: "python -B -m tools.flow_video_adapter"
+      state_in: [B3]
+      state_out: [DONE]
+    relations:
+      hard_dep: []
+      soft_ref:
+        - target: flow-video-runner
+          reason: "经 governance/contracts/flow-video.yaml 解耦调用共享 Google Flow 视频执行器"
+      flow_next: []
+      policy_lock: [ADR-0006]
+
+  - id: anime-s4-jimeng-to-h3
+    scope: workspace
+    path: .agents/skills/anime-s4-jimeng-to-h3
+    domain: anime
+    layer: L3
+    role: stage_owner
+    status: active
+    last_verified: "2026-12-06"
+    public_interface:
+      summary: "动漫 S4：即梦提示词转 MiniMax-H3 提示词与任务封包"
+      inputs: ["epNN/episode.json", "storyboards/故事板_SXX.png", "prompts/2_视频_SXX.txt"]
+      outputs: ["epNN/h3_jobs/manifest.json", "epNN/h3_jobs/comfyui_api_SXX.json", "epNN/h3_jobs/h3_prompt_SXX.txt"]
+      state_in: [S4]
+      state_out: [S5]
+    relations:
+      hard_dep:
+        - target: h3-chupian
+          reason: "共用 H3 提示词语法与 ComfyUI API 任务契约"
+      soft_ref: []
+      flow_next:
+        - target: anime-s5-drive-upload
+          handoff_contract: governance/contracts/anime-pipeline.yaml#s4_to_s5
+          artifacts: ["epNN/h3_jobs/manifest.json"]
+      policy_lock: []
+
+  - id: anime-s5-drive-upload
+    scope: workspace
+    path: .agents/skills/anime-s5-drive-upload
+    domain: anime
+    layer: L3
+    role: stage_owner
+    status: active
+    last_verified: "2026-12-06"
+    public_interface:
+      summary: "动漫 S5：H3 素材包上传 Google Drive 与远端指纹核验"
+      inputs: ["epNN/h3_jobs/manifest.json"]
+      outputs: ["epNN/h3_jobs/upload_receipt.json"]
+      state_in: [S5]
+      state_out: [S6]
+    relations:
+      hard_dep: []
+      soft_ref:
+        - target: colab-ssh-rclone
+          reason: "复用 rclone Google Drive 直连与代理排查约定"
+      flow_next:
+        - target: anime-s6-colab-video
+          handoff_contract: governance/contracts/anime-pipeline.yaml#s5_to_s6
+          artifacts: ["epNN/h3_jobs/manifest.json", "epNN/h3_jobs/upload_receipt.json"]
+      policy_lock: []
+
+  - id: anime-s6-colab-video
+    scope: workspace
+    path: .agents/skills/anime-s6-colab-video
+    domain: anime
+    layer: L3
+    role: stage_owner
+    status: active
+    last_verified: "2026-12-06"
+    public_interface:
+      summary: "动漫 S6：Colab 上云跑 MiniMax-H3 生视频、抽帧质检与成片拼接"
+      inputs: ["epNN/h3_jobs/manifest.json", "epNN/h3_jobs/upload_receipt.json"]
+      outputs: ["epNN/clips/*_h3.mp4", "epNN/EPNN_H3成片.mp4"]
+      state_in: [S6]
+      state_out: [DONE]
+    relations:
+      hard_dep:
+        - target: h3-chupian
+          reason: "共享 H3 BF16 推理参数与抽帧质检规范"
+        - target: anime-s5-drive-upload
+          reason: "回执指纹过期时自动回查 upload_receipt.json 契约"
+      soft_ref:
+        - target: colab-ssh-rclone
+          reason: "Colab 云端算力通道与强释卡执行器"
+      flow_next: []
+      policy_lock: [ADR-0011]
+
+  - id: h3-chupian
+    scope: workspace
+    path: .agents/skills/h3-chupian
+    domain: anime
+    layer: L3
+    role: runner
+    status: active
+    last_verified: "2026-12-06"
+    public_interface:
+      summary: "故事板+人物图转 MiniMax-H3 Colab 无损 BF16 视听直出与抽帧质检"
+      inputs: ["故事板 PNG", "角色参考图", "H3 manifest/提示词"]
+      outputs: ["H3 无损片段 MP4", "抽帧质检图"]
+    relations:
+      hard_dep: []
+      soft_ref:
+        - target: colab-ssh-rclone
+          reason: "默认零 SSH / Colab GPU 算力通道"
+      flow_next: []
+      policy_lock: [ADR-0011]
+
+  - id: ai-anime-series
+    scope: workspace
+    path: .agents/skills/ai-anime-series
+    domain: anime
+    layer: L3
+    role: legacy
+    status: deprecated
+    last_verified: "2026-11-29"
+    public_interface:
+      summary: "AI 动画单元剧旧版一体工作流（已由 anime-pipeline 六步流水线替代，仅保留历史项目兼容）"
+      inputs: ["旧版单元剧项目"]
+      outputs: ["剧本/故事板/抽帧合集"]
+    relations:
+      hard_dep: []
+      soft_ref:
+        - target: anime-pipeline
+          reason: "新项目应优先路由至六步版 anime-pipeline"
+      flow_next: []
+      policy_lock: []
+
+  # ==================== 3. 少儿科普编剧 (kids-science) ====================
+  - id: kids-science-script
+    scope: workspace
+    path: .agents/skills/kids-science-script
+    domain: kids-science
+    layer: L3
+    role: stage_owner
+    status: active
+    last_verified: "2026-12-06"
+    public_interface:
+      summary: "7-10 岁少儿 3 分钟(12x15s)互动科普动画编剧与一致性审计"
+      inputs: ["科普主题或单集修改需求"]
+      outputs: ["00_项目策划与设定总纲.md", "分卷剧本与完整合集_N集剧本总稿.md"]
+      cli_entry: "python ~/.gemini/config/skills/kids-science-script/scripts/audit_and_sync.py"
+    relations:
+      hard_dep: []
+      soft_ref:
+        - target: anime-s1-script
+          reason: "下游进入动画制作时可衔接动漫流水线 S1-S2"
+      flow_next: []
+      policy_lock: []
+
+  # ==================== 4. 共享媒体执行器 (media-runners) ====================
+  - id: flow-image-runner
+    scope: workspace
+    path: .agents/skills/flow-image-runner
+    domain: media-runners
+    layer: L3
+    role: runner
+    status: active
+    last_verified: "2026-12-06"
+    public_interface:
+      summary: "Google Flow Ultra 0 积分 4x 纯 1K 分断防 WAF 自动生图与按需 2K/4K 放大"
+      inputs: ["批次生图任务单 jobs.json 或单图英文提示词与参考图"]
+      outputs: ["1K/2K/4K 成图 PNG 与批次执行回执"]
+      cli_entry: "python .agents/skills/video-recreation/scripts/flow_image_runner.py"
+    relations:
+      hard_dep: []
+      soft_ref: []
+      flow_next: []
+      policy_lock: [ADR-0006]
+    uses_mcp: [gflow]
+
+  - id: flow-video-runner
+    scope: workspace
+    path: .agents/skills/flow-video-runner
+    domain: media-runners
+    layer: L3
+    role: runner
+    status: active
+    last_verified: "2026-12-23"
+    public_interface:
+      summary: "Google Flow 防限流单飞锁分波生视频执行器（跨业务线解耦契约 flow-video.yaml：720p 定稿 + ≤10s 0 积分 1080p 超分）"
+      inputs: ["flow_video_job.json（解耦统一契约）", "中间文件/原片分析/{ep}/cuts.csv", "分集提示词与定稿首尾帧"]
+      outputs: ["中间文件/在制工作区/{ep}/原始生成视频/segment_*.mp4"]
+      cli_entry: "python .agents/skills/video-recreation/scripts/flow_runner.py"
+    relations:
+      hard_dep: []
+      soft_ref: []
+      flow_next: []
+      policy_lock: []
+    uses_mcp: [gflow]
+
+  - id: libtv-video-runner
+    scope: workspace
+    path: .agents/skills/libtv-video-runner
+    domain: media-runners
+    layer: L3
+    role: runner
+    status: active
+    last_verified: "2026-12-06"
+    public_interface:
+      summary: "LibTV MCP 与剧集批量出片执行器：画布 0 积分暂存、槽位装配与 JSONL 断点续跑"
+      inputs: ["第三棒投喂总表与定稿关键帧"]
+      outputs: ["LibTV 画布节点或原始生成视频 MP4"]
+    relations:
+      hard_dep: []
+      soft_ref: []
+      flow_next: []
+      policy_lock: []
+    uses_mcp: [libtv]
+
+  - id: flow-music-bgm
+    scope: workspace
+    path: .agents/skills/flow-music-bgm
+    domain: media-runners
+    layer: L3
+    role: extension
+    status: active
+    last_verified: "2026-12-06"
+    public_interface:
+      summary: "生视频后自动 BGM 配乐（fmusic/Lyria 3.5）：产出 48kHz WAV、4 轨 Stems 与达芬奇混音清单"
+      inputs: ["中间文件/在制工作区/{ep}/原始生成视频/segment_*.mp4", "分集/{ep}/{ep}_视频提示词.md"]
+      outputs: ["分集/{ep}/bgm/*.wav", "分集/{ep}/bgm/bgm_manifest.md"]
+    relations:
+      hard_dep: []
+      soft_ref:
+        - target: video-recreation-p4
+          reason: "作为可选并行扩展挂接在 P3_DELIVERY_VERIFY 与 P4B_MASTER_VERIFY 之间"
+      flow_next: []
+      policy_lock: []
+
+  - id: voice-dubbing-studio
+    scope: workspace
+    path: .agents/skills/voice-dubbing-studio
+    domain: media-runners
+    layer: L3
+    role: runner
+    status: active
+    last_verified: "2026-12-19"
+    public_interface:
+      summary: "跨项目独立影视级零拉伸后期配音引擎（合并原 Colab 声音模仿与 V2.0 锁音色/Flow-190ms 口型对齐/跨浏览器盲听 HTML/DRT 交付）"
+      inputs: ["dubbing_project.json 或三上游输入（standalone / remake_v4 / translate）", "干声参考音频或声线库"]
+      outputs: ["48kHz/24-bit DX/FX/MX/MIX 四轨 WAV", "对齐 SRT 与 DaVinci DRT", "干净审片 MP4 与单文件盲听 HTML", "dubbing_delivery_manifest.json"]
+      cli_entry: "python -B -m tools.dubbing_studio"
+    relations:
+      hard_dep:
+        - target: colab-ssh-rclone
+          reason: "默认 Colab 云端 GPU 算力通道与 try/finally 强释卡回收红线"
+      soft_ref: []
+      flow_next: []
+      policy_lock: [ADR-0011, ADR-0010]
+    uses_scripts:
+      - tools/dubbing_studio/cli.py
+      - tools/dubbing_studio/core/zero_stretch_fitter.py
+      - tools/dubbing_studio/cast/timbre_lock.py
+      - tools/dubbing_studio/synth/compute_guard.py
+      - tools/dubbing_studio/lipsync/valley_aligner.py
+      - tools/dubbing_studio/qc/blind_review_html.py
+      - tools/dubbing_studio/delivery/stem_mixer.py
+
+  - id: colab-video-translate
+    scope: workspace
+    path: .agents/skills/colab-video-translate
+    domain: media-runners
+    layer: L3
+    role: extension
+    status: active
+    last_verified: "2026-12-19"
+    public_interface:
+      summary: "零 SSH Colab 视频翻译与音视频处理（Demucs 分离、转写、翻译配音与本地零 GPU 混音）"
+      inputs: ["源视频 MP4 或中间生成视频"]
+      outputs: ["分集/{ep}/translate/*.wav", "分集/{ep}/translate/*.mp4", "分集/{ep}/translate/translate_manifest.json"]
+    relations:
+      hard_dep:
+        - target: colab-ssh-rclone
+          reason: "复用零 SSH colab-av 云端算力与强释卡规范"
+      soft_ref:
+        - target: voice-dubbing-studio
+          reason: "译制精配阶段经 translate_adapter.py 升级为 1.0x 零拉伸影视级配音"
+      flow_next: []
+      policy_lock: [ADR-0010, ADR-0011]
+
+  - id: colab-ssh-rclone
+    scope: workspace
+    path: .agents/skills/colab-ssh-rclone
+    domain: media-runners
+    layer: L3
+    role: runner
+    status: active
+    last_verified: "2026-12-19"
+    public_interface:
+      summary: "Colab 云端算力双通道（零 SSH colab-av 优先 + rclone G 盘直连 + SSH 回退）与强释卡规范"
+      inputs: ["云端算力规格(T4/L4/A100/H200)与作业脚本"]
+      outputs: ["云端执行产物与 Active assignments: 0 释卡验证"]
+    relations:
+      hard_dep: []
+      soft_ref: []
+      flow_next: []
+      policy_lock: [ADR-0011]
+
+  # ==================== 5. 跨业务线工程与调度基建 (infra) ====================
+  - id: codex-sol-commander
+    scope: global
+    path: global:codex-sol-commander
+    domain: infra
+    layer: L2
+    role: auxiliary
+    status: active
+    last_verified: "2026-12-06"
+    public_interface:
+      summary: "GPT 双通道调度规范（默认 primary api gpt-6.3-astra · 批量 high / 深度 max；点名 codex gpt-6.2-sol via codex_sol_bridge）"
+      inputs: ["中大型后端开发/测试或复刻后段机械调度工单"]
+      outputs: ["通过接口契约与测试验收的代码/执行结果"]
+    relations:
+      hard_dep: []
+      soft_ref: []
+      flow_next: []
+      policy_lock: [ADR-0010]
+    uses_mcp: [codex_sol_bridge]
+
+  - id: swarm-dispatch
+    scope: global
+    path: global:swarm-dispatch
+    domain: infra
+    layer: L2
+    role: auxiliary
+    status: active
+    last_verified: "2026-12-06"
+    public_interface:
+      summary: "主窗 Neon High 协调 + 蜂群分工（Hydrogen 执行/检索 + Neon 审图）并行规范"
+      inputs: ["大规模并行非后端任务、批量审图或超长文件生成"]
+      outputs: ["汇总验收后的多工兵并行产物"]
+    relations:
+      hard_dep: []
+      soft_ref: []
+      flow_next: []
+      policy_lock: [ADR-0006]
+
+  - id: long-task-continuity
+    scope: global
+    path: global:long-task-continuity
+    domain: infra
+    layer: L2
+    role: auxiliary
+    status: active
+    last_verified: "2026-12-06"
+    public_interface:
+      summary: "长任务防断流、.agent-tasks/<slug>/ 四文件状态外化与 5-Question 断点续跑规范"
+      inputs: ["多阶段或批量长任务"]
+      outputs: [".agent-tasks/<slug>/{task_plan,findings,progress,handoff}.md"]
+    relations:
+      hard_dep:
+        - target: handoff
+          reason: "共享 .agent-tasks/ 落盘格式契约"
+        - target: resume
+          reason: "共享 5-Question 续跑核验协议"
+      soft_ref: []
+      flow_next: []
+      policy_lock: []
+
+  - id: handoff
+    scope: global
+    path: global:handoff
+    domain: infra
+    layer: L2
+    role: auxiliary
+    status: active
+    last_verified: "2026-12-06"
+    public_interface:
+      summary: "快捷换窗落盘收口：外化进度/硬约束/产物路径并生成 /resume 接力口令"
+      inputs: ["当前会话进度与硬约束"]
+      outputs: [".agent-tasks/<slug>/handoff.md", "新窗接力口令"]
+    relations:
+      hard_dep:
+        - target: long-task-continuity
+          reason: "遵循 .agent-tasks/ 四文件结构契约"
+      soft_ref: []
+      flow_next:
+        - target: resume
+          handoff_contract: governance/contracts/infra-hooks.yaml#handoff_to_resume
+          artifacts: [".agent-tasks/<slug>/handoff.md"]
+      policy_lock: []
+
+  - id: resume
+    scope: global
+    path: global:resume
+    domain: infra
+    layer: L2
+    role: auxiliary
+    status: active
+    last_verified: "2026-12-06"
+    public_interface:
+      summary: "快捷新窗接力续跑：读磁盘 handoff/task_plan 并经 5-Question 核验后无缝续跑"
+      inputs: [".agent-tasks/<slug>/handoff.md"]
+      outputs: ["核验通过的续跑状态"]
+    relations:
+      hard_dep:
+        - target: long-task-continuity
+          reason: "遵循 5-Question 核验与断点恢复契约"
+      soft_ref: []
+      flow_next: []
+      policy_lock: []
+
+  - id: chief-steward
+    scope: global
+    path: global:chief-steward
+    domain: infra
+    layer: L2
+    role: auxiliary
+    status: active
+    last_verified: "2026-12-20"
+    public_interface:
+      summary: "AGY×GPT 双管家项目总控台：全项目进度总账、三层控 Token 长期记忆、跨 AGY 窗口确认派单/收回执与代码树实时体检"
+      inputs: ["全项目总账 projects.json", "长期记忆库 memory/", "代码树编译视图 code_tree.json"]
+      outputs: ["dashboard.md 看板", "跨窗派单任务书与回执", "代码树实时健康体检报告"]
+    relations:
+      hard_dep: []
+      soft_ref:
+        - target: codex-sol-commander
+          reason: "通过 codex_sol_bridge 直连桌面端持久 GPT 战略总管线程"
+      flow_next: []
+      policy_lock: []
+    uses_mcp: [codex_sol_bridge]
+
+  # ==================== 6. L4 只读参考资产库 (reference) ====================
+  - id: image-style-reference
+    scope: workspace
+    path: .agents/skills/image-style-reference
+    domain: reference
+    layer: L4
+    role: library
+    status: active
+    readonly_append_only: true
+    last_verified: "2026-12-06"
+    public_interface:
+      summary: "本地画风参考库（S001-S144，只加不改，禁反向依赖上层）"
+      inputs: ["画风编号或风格关键词"]
+      outputs: ["对应画风视觉参考与描述"]
+    relations:
+      hard_dep: []
+      soft_ref: []
+      flow_next: []
+      policy_lock: []
+
+  - id: character-face-hair-reference
+    scope: workspace
+    path: .agents/skills/character-face-hair-reference
+    domain: reference
+    layer: L4
+    role: library
+    status: active
+    readonly_append_only: true
+    last_verified: "2026-12-06"
+    public_interface:
+      summary: "本地人物骨相与发型参考库（A001-A007 / B001-B024 / H001-H042 与 7 维公式，只加不改）"
+      inputs: ["角色年龄/气质/骨相发型编号"]
+      outputs: ["骨相发型选型与 7 维原创设计参考"]
+    relations:
+      hard_dep: []
+      soft_ref: []
+      flow_next: []
+      policy_lock: []

@@ -1,0 +1,58 @@
+"""Google Flow Omni 1.2 Flash 解耦适配层（承接动漫 S3 / 独立剧集 / 复刻主链统一契约）。"""
+from .anime_s3_adapter import (
+    AnimeEpisodeBundle,
+    JimengSegmentSpec,
+    ShotSpec,
+    SplitPartSpec,
+    SplitPlan,
+    load_anime_episode,
+    parse_jimeng_prompt_file,
+    recommend_split_plan,
+    render_omni_prompt_skeleton,
+    stage_flow_runner_workspace,
+)
+from .concat_and_qc import (
+    concat_hard_cut_clips,
+    extract_qc_contact_sheet,
+    sha256_file,
+    write_sealed_manifest,
+)
+from .constants import (
+    ALLOWED_VIDEO_PROFILES,
+    FORBIDDEN_VIDEO_PROFILES,
+    FORMAT_CARD_VERSION,
+    MAX_PURE_COLOR_REFS,
+    OMNI_BASE_RATE_PER_SEC,
+    OMNI_DISCOUNT_MAX_SEC,
+    OMNI_PREMIUM_RATE_PER_SEC,
+    estimate_omni_credits,
+    is_grayscale_storyboard_path,
+    validate_video_profile,
+)
+
+__all__ = [
+    "ALLOWED_VIDEO_PROFILES",
+    "FORBIDDEN_VIDEO_PROFILES",
+    "FORMAT_CARD_VERSION",
+    "MAX_PURE_COLOR_REFS",
+    "OMNI_BASE_RATE_PER_SEC",
+    "OMNI_DISCOUNT_MAX_SEC",
+    "OMNI_PREMIUM_RATE_PER_SEC",
+    "AnimeEpisodeBundle",
+    "JimengSegmentSpec",
+    "ShotSpec",
+    "SplitPartSpec",
+    "SplitPlan",
+    "concat_hard_cut_clips",
+    "estimate_omni_credits",
+    "extract_qc_contact_sheet",
+    "is_grayscale_storyboard_path",
+    "load_anime_episode",
+    "parse_jimeng_prompt_file",
+    "recommend_split_plan",
+    "render_omni_prompt_skeleton",
+    "sha256_file",
+    "stage_flow_runner_workspace",
+    "validate_video_profile",
+    "write_sealed_manifest",
+]

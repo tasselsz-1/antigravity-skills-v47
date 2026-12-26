@@ -1,0 +1,31 @@
+id: ADR-0003
+title: "OpenAI 兼容主力并发池、独立备用通道隔离与旧视觉中转正式弃用"
+status: superseded
+superseded_by: ADR-0008
+date: "2026-12-10"
+domain:
+  - infra
+  - video-recreation
+  - llm-economics
+rule_summary: >-
+  GPT 默认通道走 OpenAI 兼容主力 API（通过私有并发守卫统一控流）；仅用户明确点名 Codex 时切本地 codex_sol_bridge；
+  旧视觉中转正式弃用，所有静态审图统一走 GPT api_vision；独立备用通道使用独立并发池并在私有配置高峰窗口内自动回退主力通道。
+why: >-
+  集中并发保护可防止 429 雪崩与账号限流；独立备用通道需与主力通道隔离并在高峰限流窗口自动降级；旧中转不稳定已退场。
+invariants:
+  - "主力 OpenAI 兼容 API 严格遵守私有运行时并发上限与 429 指数退避（Codex MCP 豁免）"
+  - "独立备用通道遵守私有配置的高峰限流窗口与独立并发池上限"
+  - "任何新任务禁止路由至已弃用视觉中转；官方 Gemini 客户端锁直连 generativelanguage.googleapis.com"
+locks:
+  policy_keys:
+    - llm_economics.gpt_dual_channel.default_channel
+    - llm_economics.gpt_dual_channel.retired_channels
+    - concurrency_pools.primary_api_max_concurrency
+    - concurrency_pools.secondary_api_peak_block_hours
+    - concurrency_pools.secondary_api_max_concurrency
+  files:
+    - governance/policies.yaml
+    - .agents/rules/openai-api-limits.md
+    - .agents/rules/secondary-api-limits.md
+    - .agents/rules/gemini-api-boundaries.md
+    - .agents/skills/video-recreation/sop/channels.yaml

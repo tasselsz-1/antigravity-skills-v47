@@ -1,0 +1,50 @@
+# 跨业务线 Google Flow 视频出片公开解耦契约（flow-video-runner + tools/flow_video_adapter）
+# 所有上游（视频复刻主链 remake_v4 / 动漫六步 B3 anime_s3 / 独立单段验证 standalone）统一经本契约解耦对接，
+# 消除 Flow 视频执行器对 video-recreation 主链的单一硬绑定，与 Colab H3、LibTV 共享执行器同权并列。
+schema: 1
+domain: media-runners
+owner_skill: flow-video-runner
+adapter_package: tools/flow_video_adapter
+format_card_version: "V1.2"
+
+input_contract:
+  job_manifest:
+    file: "flow_video_job.json"
+    required_fields:
+      - source_mode                    # remake_v4 | anime_s3 | standalone
+      - format_card_version            # V1.2
+      - flow_profile                   # account_1 | account_2（严禁 3 号 account_3）
+      - aspect_ratio                   # 16:9 | 9:16
+      - runner_workspace               # 隔离执行目录（严禁改写上游 S3/P3 原始产物）
+      - cuts_csv                       # flow_runner.py 兼容切点表
+      - feeding_manifest               # 第三棒_视频推流投喂总表.json 兼容投喂单
+      - parts                          # 分段清单（<=10s 折扣优先，单段<=6张纯彩图）
+  supported_upstream_sources:
+    remake_v4:
+      contract: governance/contracts/video-recreation.yaml#p3_to_p4
+      entry: ".agents/skills/video-recreation/scripts/flow_plan_builder.py"
+    anime_s3:
+      contract: governance/contracts/anime-pipeline.yaml#s3_to_b3
+      entry: "tools/flow_video_adapter/anime_s3_adapter.py"
+      required_inputs: ["series.json", "epNN/episode.json", "epNN/prompts/2_视频_SXX.txt", "refs/"]
+    standalone:
+      entry: "tools/flow_video_adapter/cli.py"
+
+output_contract:
+  deliverables:
+    - path: "<runner_workspace>/中间文件/在制工作区/<ep>/原始生成视频/segment_XX.mp4"
+      spec: "720p 原生定稿视频（48kHz stereo, 24fps），验片通过且冷却 >=10m 后可对 <=10s 片段 0 积分升 1080p"
+    - path: "<out_dir>/*_concat.mp4"
+      spec: "多段物理硬切拼接成片（24fps, 48kHz stereo）"
+    - path: "<out_dir>/*_qc_contact.jpg"
+      spec: "抽帧接触表（交独立 flash 子代理按 ADR-0006 做视觉质检）"
+    - path: "<out_dir>/*_SEALED_MANIFEST.json"
+      spec: "含 SHA-256、media_id、质检结论与封板口径的防篡改封板清单"
+
+invariants:
+  - "account_isolation: 生视频仅限 account_1 / account_2，严禁 3 号 account_3（MEM-0021）"
+  - "pure_color_refs_only: 严禁将黑白四宫格故事板传给 Omni；单段纯彩参考图 <= 6 张（双端通吃 Flow 7 图 / API 6 图）"
+  - "discount_and_continuity: <=10s 吃满 3 分/秒 + 0 积分 1080p 超分；镜 2->3 强连贯保护绝不强拆，优先落刀镜 3->4（10s+5s）"
+  - "anti_subspace_and_tail_ref: 相邻地标锁双地标同框防亚空间；下游局部/结果态用上游实拍尾帧替代完整白底道具图"
+  - "fail_closed_zero_retry: 遇错即停零自动重试，720p 先定稿再冷却 >=10m 后按需 1080p 超分"
+  - "read_only_upstream: 适配物化必须落独立工作区，绝不原地覆写上游 S3 故事板/提示词或旧版 H3/LibTV 成片"

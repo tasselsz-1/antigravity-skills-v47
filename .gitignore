@@ -1,0 +1,38 @@
+# 机密与本地状态（严禁提交）
+.env
+**/.env
+*.pem
+*.key
+**/cookies*.json
+**/storage_state*.json
+**/flow_accounts.json
+**/flow_accounts.local.json
+.agent-tasks/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+
+# 虚拟环境与缓存
+**/.venv/
+**/venv/
+**/__pycache__/
+*.pyc
+*.pyd
+tools/skillgov/.state/
+tools/.skill_index/
+
+# 媒体与临时产物
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.mp3
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.zip
+*.log
+tmp/
+scratch/

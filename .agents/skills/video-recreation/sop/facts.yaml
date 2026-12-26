@@ -1,0 +1,15 @@
+# SOP 常量（单一事实源）。P1 仅登记 + 供 lint 比对；P2 起业务代码改为读取本表。
+schema: 1
+sop_version: "4.9"
+facts:
+  cuts_min_coverage:    {value: 0.995, source: "batch_ops.py:409/440/8102 min_coverage", doc_forms: ["99.5%", "0.995"]}
+  cuts_max_gap_s:       {value: 0.50,  source: "batch_ops.py:418 docstring 首/尾/内部缺口 <=0.50s"}
+  window_hard_cap_calls: {value: 60,   source: "batch_ops.py:280 MAX_TOTAL_CALLS_PER_WINDOW; v41_batch_guards.py:26 V41_HARD_CAP_CALLS"}
+  window_base_units:    {value: 50,    source: "batch_ops.py:278 MAX_UNITS_PER_WINDOW（≤50 基础单元）"}
+  window_remedy_reserve: {value: 10,   source: "batch_ops.py:279 MAX_REMEDY_RESERVE_PER_WINDOW（预留 ≤10 补救）"}
+  window_batch_max_units: {value: 6,   source: "batch_ops.py:281 MAX_UNITS_PER_BATCH"}
+  window_elastic_max_units: {value: 54, source: "v41_batch_guards.py:25 V41_ELASTIC_MAX_BASE_UNITS（51..54 并入 window_01）"}
+  flow_429_penalty_calls: {value: 88,  source: "batch_ops.py:2854 docstring 88 张 429 冷却惩罚锁"}
+  delivery_resolution:  {value: "1K",  source: "AGENTS.md / video-recreation-p4 SKILL.md 默认 1K@24fps"}
+  delivery_fps:         {value: 24,    source: "同上；60fps 仅按需 optional-60fps-hfr-sop.md"}
+  flow_sunset_date:     {value: "2026-12-05", source: "v41_batch_guards.py:24 FLOW_SUNSET_DATE（亦见 models.yaml）"}

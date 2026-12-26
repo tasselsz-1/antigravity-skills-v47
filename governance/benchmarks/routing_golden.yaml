@@ -1,0 +1,44 @@
+# 黄金路由与查询回归基准（由 tools/skillgov/tests/test_skillgov.py 确定性执行）
+schema: 1
+query_cases:
+  - query: "第一棒 P1 双轨提示词"
+    expect_target_any: ["video-recreation-p1", "video-prompt-writer"]
+    expect_max_bytes: 4500
+  - query: "historical_9x16 星形缓存"
+    expect_target_any: ["video-recreation-ext-collab"]
+    expect_adr_any: ["ADR-0007"]
+    expect_max_bytes: 4500
+  - query: "Flow生图 4x"
+    expect_target_any: ["flow-image-runner"]
+    expect_max_bytes: 4500
+  - query: "声音模仿 配音 Colab"
+    expect_target_any: ["voice-dubbing-studio"]
+    expect_adr_any: ["ADR-0011"]
+    expect_max_bytes: 4500
+  - query: "零拉伸配音 口型对齐 盲听HTML"
+    expect_target_any: ["voice-dubbing-studio"]
+    expect_adr_any: ["ADR-0011"]
+    expect_max_bytes: 4500
+  - query: "动漫 S4 即梦转H3"
+    expect_target_any: ["anime-s4-jimeng-to-h3", "anime-pipeline"]
+    expect_max_bytes: 4500
+  - query: "分叉点3 动漫Flow出片 即梦转Omni"
+    expect_target_any: ["anime-b3-flow-video", "anime-pipeline"]
+    expect_max_bytes: 4500
+impact_cases:
+  - target: "llm_economics.gemini_official_video.thinking_level_l1_l2_l3"
+    expect_adrs: ["ADR-0007"]
+  - target: "tools/ext_collab/video_eye.py"
+    expect_adrs: ["ADR-0007"]
+  - target: "video-recreation-p1"
+    change_type: "contract"
+    expect_hard_dep_any: ["video-prompt-writer", "character-scene-style"]
+    expect_flow_next_any: ["video-recreation-p2"]
+  - target: "video-recreation-p1"
+    change_type: "internal"
+    expect_flow_next_empty: true
+remove_check_cases:
+  - skill_id: "video-prompt-writer"
+    expect_can_remove: false
+  - skill_id: "video-recreation-p2"
+    expect_can_remove: false

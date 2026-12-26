@@ -1,0 +1,57 @@
+# 禁用词清单（lint 第 8 项）。命中 → 报「文件:行号 + 替换建议」。
+# pattern: Python 正则（忽略大小写）；allow_context: 同一行命中该正则则视为“否定/历史说明”语境放行。
+# scan: 默认只扫 Markdown（AGENTS.md + .agents/skills/**/*.md），脚本里的防误触逻辑不算违规。
+schema: 1
+scan_globs: ["AGENTS.md", ".agents/skills/**/*.md"]
+exclude_globs: [".agents/skills/video-recreation/sop/**"]
+terms:
+  - id: latentsync
+    pattern: "LatentSync"
+    replace: "后期纯音频换音色 VC，或 Omni Flash 1.2 / Seedance 原生音画直出"
+    allow_context: "停用|禁用|严禁|不再|淘汰|废弃|取代|替代|不使用|不得|禁止|已删除"
+    source: "recreation-skill-audit findings.md:5（V4.7 已停用）"
+  - id: cosyvoice2
+    pattern: "CosyVoice\\s*2"
+    replace: "VoxCPM 2（声线母本）/ IndexTTS-2.5（台词主力）"
+    allow_context: "停用|禁用|严禁|不再|淘汰|废弃|取代|替代|兼容旧表|旧表"
+    source: "recreation-skill-audit findings.md:5"
+  - id: coverage98
+    pattern: "(?<![0-9.])98\\s*%"
+    replace: "≥99.5%（facts.cuts_min_coverage=0.995）"
+    allow_context: "旧口径|曾为|历史"
+    source: "recreation-skill-audit findings.md:6"
+  - id: twelve-columns
+    pattern: "12\\s*列"
+    replace: "8 列（分镜表模板 A4:H4）"
+    allow_context: "旧口径|笔误|曾写"
+    source: "recreation-skill-audit findings.md:6"
+  - id: window-51-55
+    pattern: "51\\s*(?:–|-|～|~|\\.\\.)\\s*55"
+    replace: "51..54（facts.window_elastic_max_units=54）"
+    allow_context: ""
+    source: "recreation-skill-audit findings.md:6"
+  - id: default-4k60
+    pattern: "4K\\s*@?\\s*60"
+    replace: "默认 1K@24fps；4K/60fps 仅按需备选"
+    allow_context: "备选|可选|按需|optional|高刷|不默认|非默认|停用"
+    source: "recreation-skill-audit findings.md:5"
+  - id: retired-image-models
+    pattern: "\\b(?:imagen[-_ ]?4|image4|imagen_3_5)\\b"
+    replace: "nano3 / nano2 / nano-pro / nano2-lite（models.yaml）"
+    allow_context: "下架|退役|严禁|禁用|停用"
+    source: "flow_traffic_guard.py:87 _DEPRECATED_IMAGE_MODELS"
+  - id: retired-gemini-series
+    pattern: '\bgemini-(?:2\.5|3\.8|3\.5)(?=[-*\s\x60]|$)'
+    replace: "gemini-4-neon / gemini-4-hydrogen（仅官方动态视频）"
+    allow_context: "弃用|禁|淘汰|历史|旧|deprecated|forbid|retired"
+    source: "historical_9x16 包 01–04 同步"
+  - id: retired-gemini-relay
+    pattern: '\bgemini[-_]relay\b'
+    replace: "GPT api_vision（gpt-6.3-astra）或官方 Gemini 动态视频"
+    allow_context: "弃用|停用|禁|历史|旧|兼容|deprecated|forbid"
+    source: "historical_9x16 包 01–04 同步"
+  - id: retired-shared-api-concurrency
+    pattern: '(?:总并发\s*=\s*2(?!\d)|共用总并发\s*5(?!\d))'
+    replace: "GPT API 私有配置共享并发池与单工作区预算"
+    allow_context: "弃用|停用|禁|历史|旧|兼容|deprecated|forbid"
+    source: "ADR-0010（supersedes ADR-0009 / ADR-0008）"

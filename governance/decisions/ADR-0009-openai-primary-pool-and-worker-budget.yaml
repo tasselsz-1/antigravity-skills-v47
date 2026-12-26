@@ -1,0 +1,40 @@
+id: ADR-0009
+title: "主力 API 共享总池与单工作区并发预算分层及 channels.yaml 通道级精确锁"
+status: superseded
+superseded_by: ADR-0010
+date: "2026-12-15"
+domain:
+  - infra
+  - video-recreation
+  - llm-economics
+rule_summary: >-
+  继承 ADR-0008 全部通道隔离与风控红线，并将跨进程共享并发守卫拆分为「共享总池上限」与「单工作区并发预算」两层（具体数值由本地私有运行时配置注入），防止单一自动化工作区打满共享池挤占其他客户端或破坏前缀缓存命中。
+why: >-
+  当本机多个客户端复用同一跨进程并发锁时，通过配置分离总池与单工作区预算，可在保护共享余量的同时减少冷启动长前缀扇出造成的 429 退避与重复计费。
+invariants:
+  - "主力 OpenAI 兼容 API 遵守私有配置的总池并发上限与单工作区预算上限（Codex MCP 豁免）"
+  - "独立备用通道遵守私有配置的高峰窗口与独立并发上限"
+  - "任何新任务禁止路由至 gemini_relay_vision；官方 Gemini 客户端锁直连 generativelanguage.googleapis.com"
+locks:
+  policy_keys:
+    - llm_economics.gpt_dual_channel.default_channel
+    - llm_economics.gpt_dual_channel.retired_channels
+    - concurrency_pools.primary_api_max_concurrency
+    - concurrency_pools.primary_api_worker_max_concurrency
+    - concurrency_pools.primary_api_worker_budget_range
+    - concurrency_pools.secondary_api_peak_block_hours
+    - concurrency_pools.secondary_api_max_concurrency
+  file_keys:
+    .agents/skills/video-recreation/sop/channels.yaml:
+      - channels.api
+      - channels.codex
+      - channels.api_vision
+      - channels.gemini_relay_vision
+      - lanes
+  files:
+    - governance/policies.yaml
+    - .agents/rules/openai-api-limits.md
+    - .agents/rules/secondary-api-limits.md
+    - .agents/rules/gemini-api-boundaries.md
+    - .agents/skills/video-recreation/sop/channels.yaml
+supersedes: ADR-0008

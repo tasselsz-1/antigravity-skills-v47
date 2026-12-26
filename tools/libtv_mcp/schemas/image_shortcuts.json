@@ -1,0 +1,85 @@
+{
+  "nodeType": "image",
+  "items": [
+    {
+      "scene": "storyboard_canvas_skill_new",
+      "label": "调度故事板",
+      "explain": "生成带有运动轨迹等调度草图分镜"
+    },
+    {
+      "scene": "storyboard_canvas_skill",
+      "label": "故事板",
+      "explain": "生成完整剧情片段"
+    },
+    {
+      "scene": "portrait_texture_adjustment",
+      "label": "人像质感调节",
+      "explain": "降低 AI 感，优化人物质感与光影"
+    },
+    {
+      "scene": "multi_camera_grid_9",
+      "label": "多机位九宫格",
+      "explain": "生成多视角机位图"
+    },
+    {
+      "scene": "character_turnaround_3view",
+      "label": "角色三视图",
+      "explain": "正侧背视图与脸部特写"
+    },
+    {
+      "scene": "character_face_turnaround_3view",
+      "label": "角色脸部三视图",
+      "explain": "基于一张参考图生成脸部细节三视图"
+    },
+    {
+      "scene": "character_setting_sheet",
+      "label": "角色设定图",
+      "explain": "角色主视觉与设定拆解"
+    },
+    {
+      "scene": "multi_camera_grid_9_4k",
+      "label": "多机位九宫格4K",
+      "explain": "生成多视角机位图"
+    },
+    {
+      "scene": "story_beat_grid_4",
+      "label": "剧情推演四宫格",
+      "explain": "生成四格剧情推演"
+    },
+    {
+      "scene": "product_turnaround_3view",
+      "label": "产品三视图",
+      "explain": "产品多角度与细节拆解"
+    },
+    {
+      "scene": "scene_setting_sheet",
+      "label": "场景设定图",
+      "explain": "角色主视觉与设定拆解"
+    },
+    {
+      "scene": "product_setting_sheet",
+      "label": "产品设定图",
+      "explain": "角色主视觉与设定拆解"
+    },
+    {
+      "scene": "continuous_storyboard_grid_25",
+      "label": "25宫格连贯分镜",
+      "explain": "生成连续分镜长图"
+    },
+    {
+      "scene": "cinematic_lighting_correction",
+      "label": "电影级光影校正",
+      "explain": "调整画面光影质感"
+    },
+    {
+      "scene": "frame_prediction_plus_3s",
+      "label": "画面推演 - 3秒后",
+      "explain": "推演画面后续动作"
+    },
+    {
+      "scene": "frame_prediction_minus_5s",
+      "label": "画面推演 - 5秒前",
+      "explain": "还原画面前置状态"
+    }
+  ]
+}

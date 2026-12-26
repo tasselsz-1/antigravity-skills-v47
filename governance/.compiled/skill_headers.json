@@ -1,0 +1,4496 @@
+{
+  "schema": 1,
+  "skill_count": 38,
+  "headers": {
+    "ai-anime-series": {
+      "id": "ai-anime-series",
+      "scope": "workspace",
+      "domain": "anime",
+      "layer": "L3",
+      "status": "deprecated",
+      "summary": "AI 动画单元剧旧版一体工作流（已由 anime-pipeline 六步流水线替代，仅保留历史项目兼容）",
+      "triggers": [
+        "AI动画短剧",
+        "动画单元剧",
+        "故事板直出",
+        "九宫格分镜做动画"
+      ],
+      "inputs": [
+        "旧版单元剧项目"
+      ],
+      "outputs": [
+        "剧本/故事板/抽帧合集"
+      ],
+      "cli_entry": "",
+      "state_in": [],
+      "state_out": [],
+      "hard_dep": [],
+      "soft_ref": [
+        "anime-pipeline"
+      ],
+      "flow_next": [],
+      "policy_lock": [],
+      "anchors": [],
+      "chunk_count": 30,
+      "toc_preview": [
+        {
+          "id": "ai-anime-series#01",
+          "file": "SKILL.md",
+          "leaf": "(开头)",
+          "bytes": 688,
+          "anchors": []
+        },
+        {
+          "id": "ai-anime-series#02",
+          "file": "SKILL.md",
+          "leaf": "0. 先说清楚",
+          "bytes": 1187,
+          "anchors": []
+        },
+        {
+          "id": "ai-anime-series#03",
+          "file": "SKILL.md",
+          "leaf": "1. 第一次：建系列（立 IP）",
+          "bytes": 1849,
+          "anchors": []
+        },
+        {
+          "id": "ai-anime-series#04",
+          "file": "SKILL.md",
+          "leaf": "2. 每一集",
+          "bytes": 3094,
+          "anchors": []
+        },
+        {
+          "id": "ai-anime-series#05",
+          "file": "SKILL.md",
+          "leaf": "3. 改一个情节",
+          "bytes": 615,
+          "anchors": []
+        },
+        {
+          "id": "ai-anime-series#06",
+          "file": "SKILL.md",
+          "leaf": "4. 踩坑与全流程铁律（必守）",
+          "bytes": 4661,
+          "anchors": []
+        },
+        {
+          "id": "ai-anime-series#07",
+          "file": "docs/01-characters.md",
+          "leaf": "01 角色：怎么立 IP",
+          "bytes": 144,
+          "anchors": []
+        },
+        {
+          "id": "ai-anime-series#08",
+          "file": "docs/01-characters.md",
+          "leaf": "规矩",
+          "bytes": 1023,
+          "anchors": []
+        },
+        {
+          "id": "ai-anime-series#09",
+          "file": "docs/01-characters.md",
+          "leaf": "series.json 里怎么写",
+          "bytes": 825,
+          "anchors": []
+        },
+        {
+          "id": "ai-anime-series#10",
+          "file": "docs/01-characters.md",
+          "leaf": "设定图",
+          "bytes": 814,
+          "anchors": []
+        },
+        {
+          "id": "ai-anime-series#11",
+          "file": "docs/02-script.md",
+          "leaf": "02 剧本：一集一个完整故事",
+          "bytes": 501,
+          "anchors": []
+        },
+        {
+          "id": "ai-anime-series#12",
+          "file": "docs/02-script.md",
+          "leaf": "B. 多段有声动画单元剧（如 1.5–3 分钟，每段 15 秒）",
+          "bytes": 721,
+          "anchors": []
+        }
+      ],
+      "sha16": "dc725fa0c93810c9"
+    },
+    "anime-b2-jimeng-video": {
+      "id": "anime-b2-jimeng-video",
+      "scope": "workspace",
+      "domain": "anime",
+      "layer": "L3",
+      "status": "active",
+      "summary": "动漫分叉 B2：即梦画布生视频、抽帧审片与无损拼接成片",
+      "triggers": [],
+      "inputs": [
+        "prompts/2_视频_SXX.txt"
+      ],
+      "outputs": [
+        "epNN/clips/*.mp4",
+        "epNN/review/*_帧.jpg"
+      ],
+      "cli_entry": "",
+      "state_in": [
+        "B2"
+      ],
+      "state_out": [
+        "DONE"
+      ],
+      "hard_dep": [],
+      "soft_ref": [],
+      "flow_next": [],
+      "policy_lock": [],
+      "anchors": [
+        "clip_qc",
+        "redlines"
+      ],
+      "chunk_count": 12,
+      "toc_preview": [
+        {
+          "id": "anime-b2-jimeng-video#01",
+          "file": "CARD.md",
+          "leaf": "分叉点 2：即梦画布生视频与回流验收拼接（`anime-b2-jimeng-video`）",
+          "bytes": 152,
+          "anchors": []
+        },
+        {
+          "id": "anime-b2-jimeng-video#02",
+          "file": "CARD.md",
+          "leaf": "目录",
+          "bytes": 797,
+          "anchors": []
+        },
+        {
+          "id": "anime-b2-jimeng-video#03",
+          "file": "CARD.md",
+          "leaf": "0. 开工前必守的 4 条红线",
+          "bytes": 1263,
+          "anchors": [
+            "redlines"
+          ]
+        },
+        {
+          "id": "anime-b2-jimeng-video#04",
+          "file": "CARD.md",
+          "leaf": "第 2 步：即梦 / Dreamina 画布出视频",
+          "bytes": 692,
+          "anchors": []
+        },
+        {
+          "id": "anime-b2-jimeng-video#05",
+          "file": "CARD.md",
+          "leaf": "第 3 步：抽帧拼图与独立 `flash` 6 项视觉质检",
+          "bytes": 667,
+          "anchors": [
+            "clip_qc"
+          ]
+        },
+        {
+          "id": "anime-b2-jimeng-video#06",
+          "file": "CARD.md",
+          "leaf": "第 4 步：局部补拍替换 / 全集拼接与归档",
+          "bytes": 1205,
+          "anchors": []
+        },
+        {
+          "id": "anime-b2-jimeng-video#07",
+          "file": "references/clip-qc-and-delivery.md",
+          "leaf": "成片抽帧 6 项视觉质检、补拍替换与终稿交付规范",
+          "bytes": 261,
+          "anchors": []
+        },
+        {
+          "id": "anime-b2-jimeng-video#08",
+          "file": "references/clip-qc-and-delivery.md",
+          "leaf": "1. 抽帧与 6 项视觉质检标准（独立 `flash` 子代理执行）",
+          "bytes": 1329,
+          "anchors": []
+        },
+        {
+          "id": "anime-b2-jimeng-video#09",
+          "file": "references/clip-qc-and-delivery.md",
+          "leaf": "2. 缺陷定向处置决策表",
+          "bytes": 1559,
+          "anchors": []
+        },
+        {
+          "id": "anime-b2-jimeng-video#10",
+          "file": "references/jimeng-canvas-sop.md",
+          "leaf": "04 即梦画布操作指南",
+          "bytes": 803,
+          "anchors": []
+        },
+        {
+          "id": "anime-b2-jimeng-video#11",
+          "file": "references/jimeng-canvas-sop.md",
+          "leaf": "二、每集出故事板（纯黑白铅笔宫格）",
+          "bytes": 813,
+          "anchors": []
+        },
+        {
+          "id": "anime-b2-jimeng-video#12",
+          "file": "references/jimeng-canvas-sop.md",
+          "leaf": "三、每集出视频（Seedance 2.0 / 2.5 全能参考）",
+          "bytes": 1463,
+          "anchors": []
+        }
+      ],
+      "sha16": "97fb7c4865885cfe"
+    },
+    "anime-b3-flow-video": {
+      "id": "anime-b3-flow-video",
+      "scope": "workspace",
+      "domain": "anime",
+      "layer": "L3",
+      "status": "active",
+      "summary": "动漫分叉 B3：Google Flow Omni 分段出片（≤10s 折扣/纯彩 ≤6 图）、物理硬切拼接与独立 flash 质检封板",
+      "triggers": [],
+      "inputs": [
+        "epNN/episode.json",
+        "prompts/2_视频_SXX.txt",
+        "series.json",
+        "refs/"
+      ],
+      "outputs": [
+        "flow_video_job.json",
+        "*_concat.mp4",
+        "*_qc_contact.jpg",
+        "*_SEALED_MANIFEST.json"
+      ],
+      "cli_entry": "python -B -m tools.flow_video_adapter",
+      "state_in": [
+        "B3"
+      ],
+      "state_out": [
+        "DONE"
+      ],
+      "hard_dep": [],
+      "soft_ref": [
+        "flow-video-runner"
+      ],
+      "flow_next": [],
+      "policy_lock": [
+        "ADR-0006"
+      ],
+      "anchors": [
+        "flow_run_and_qc",
+        "format_card",
+        "redlines",
+        "split_and_stage"
+      ],
+      "chunk_count": 12,
+      "toc_preview": [
+        {
+          "id": "anime-b3-flow-video#01",
+          "file": "CARD.md",
+          "leaf": "分叉点 3：Google Flow Omni 分段出片与物理硬切封板（`anime-b3-flow-video`）",
+          "bytes": 158,
+          "anchors": []
+        },
+        {
+          "id": "anime-b3-flow-video#02",
+          "file": "CARD.md",
+          "leaf": "目录",
+          "bytes": 1244,
+          "anchors": []
+        },
+        {
+          "id": "anime-b3-flow-video#03",
+          "file": "CARD.md",
+          "leaf": "0. 开工前必守的 6 条红线",
+          "bytes": 3023,
+          "anchors": [
+            "redlines"
+          ]
+        },
+        {
+          "id": "anime-b3-flow-video#04",
+          "file": "CARD.md",
+          "leaf": "1. 拆段规划与解耦工作区物化（0 积分）",
+          "bytes": 2392,
+          "anchors": [
+            "split_and_stage"
+          ]
+        },
+        {
+          "id": "anime-b3-flow-video#05",
+          "file": "CARD.md",
+          "leaf": "2. Flow 分波 720p 出片、物理硬切拼接与独立 flash 质检",
+          "bytes": 3072,
+          "anchors": [
+            "flow_run_and_qc"
+          ]
+        },
+        {
+          "id": "anime-b3-flow-video#06",
+          "file": "references/omni-format-card.md",
+          "leaf": "动漫分叉点 3（B3）：原即梦提示词 → Google Flow Omni 1.2 Flash 提示词标准格式卡（V1.",
+          "bytes": 967,
+          "anchors": []
+        },
+        {
+          "id": "anime-b3-flow-video#07",
+          "file": "references/omni-format-card.md",
+          "leaf": "一、核心底线（先守 10 条红线，再写正文）",
+          "bytes": 6637,
+          "anchors": [
+            "format_card"
+          ]
+        },
+        {
+          "id": "anime-b3-flow-video#08",
+          "file": "references/omni-format-card.md",
+          "leaf": "二、原即梦 18 槽位 → Omni 1.2 Flash 逐字段 1:1 映射表",
+          "bytes": 3392,
+          "anchors": []
+        },
+        {
+          "id": "anime-b3-flow-video#09",
+          "file": "references/omni-format-card.md",
+          "leaf": "三、标准 6 图槽位编排与路径 B 兜底",
+          "bytes": 1431,
+          "anchors": []
+        },
+        {
+          "id": "anime-b3-flow-video#10",
+          "file": "references/omni-format-card.md",
+          "leaf": "模板 A：通用 4 区块结构（单条 `≤10s` 分段或 `15s` 整段均适用）",
+          "bytes": 2166,
+          "anchors": []
+        },
+        {
+          "id": "anime-b3-flow-video#11",
+          "file": "references/omni-format-card.md",
+          "leaf": "模板 B：`≤ 10s` 物理硬切两段拆分对照规范",
+          "bytes": 1156,
+          "anchors": []
+        },
+        {
+          "id": "anime-b3-flow-video#12",
+          "file": "references/omni-format-card.md",
+          "leaf": "五、提交生视频前 12 项强制自检清单（全绿才允许放行）",
+          "bytes": 1852,
+          "anchors": []
+        }
+      ],
+      "sha16": "b38ff553705fdf1d"
+    },
+    "anime-pipeline": {
+      "id": "anime-pipeline",
+      "scope": "workspace",
+      "domain": "anime",
+      "layer": "L2",
+      "status": "active",
+      "summary": "AI 动漫六步总控路由（S1-S6 与 B2/B3 全走 sop_route 索引分发）",
+      "triggers": [
+        "动漫流水线",
+        "动漫六步",
+        "动画总控",
+        "第一/二/三/四/五/六步",
+        "原视频生剧本",
+        "角色生成",
+        "剧本生分镜",
+        "画故事板",
+        "即梦转H3",
+        "网盘上传",
+        "Colab生视频",
+        "分叉点2",
+        "分叉点3",
+        "即梦验片",
+        "动漫Flow出片",
+        "anime-s1..s6/b2/b3"
+      ],
+      "inputs": [
+        "动漫制作步骤口令或项目路径"
+      ],
+      "outputs": [
+        "单步步骤卡路由分发"
+      ],
+      "cli_entry": "python -B ~/.gemini/config/tools/sop_route.py",
+      "state_in": [],
+      "state_out": [],
+      "hard_dep": [],
+      "soft_ref": [
+        "anime-s1-script",
+        "anime-s2-character",
+        "anime-s3-storyboard-jimeng",
+        "anime-b2-jimeng-video",
+        "anime-b3-flow-video",
+        "anime-s4-jimeng-to-h3",
+        "anime-s5-drive-upload",
+        "anime-s6-colab-video"
+      ],
+      "flow_next": [],
+      "policy_lock": [
+        "ADR-0006",
+        "ADR-0011"
+      ],
+      "anchors": [
+        "overview",
+        "redlines",
+        "workspace_contract"
+      ],
+      "chunk_count": 5,
+      "toc_preview": [
+        {
+          "id": "anime-pipeline#01",
+          "file": "SKILL.md",
+          "leaf": "(开头)",
+          "bytes": 918,
+          "anchors": []
+        },
+        {
+          "id": "anime-pipeline#02",
+          "file": "SKILL.md",
+          "leaf": "一、六步主线 + 分叉点 2 / 3 架构总览",
+          "bytes": 2060,
+          "anchors": [
+            "overview"
+          ]
+        },
+        {
+          "id": "anime-pipeline#03",
+          "file": "SKILL.md",
+          "leaf": "二、起手第一步：一键查状态，只加载当前单步卡",
+          "bytes": 3469,
+          "anchors": []
+        },
+        {
+          "id": "anime-pipeline#04",
+          "file": "SKILL.md",
+          "leaf": "三、统一工程目录契约（上下游无缝互通）",
+          "bytes": 2572,
+          "anchors": [
+            "workspace_contract"
+          ]
+        },
+        {
+          "id": "anime-pipeline#05",
+          "file": "SKILL.md",
+          "leaf": "四、跨端协作与全局铁律",
+          "bytes": 1457,
+          "anchors": [
+            "redlines"
+          ]
+        }
+      ],
+      "sha16": "45b3acf1b36f5d07"
+    },
+    "anime-s1-script": {
+      "id": "anime-s1-script",
+      "scope": "workspace",
+      "domain": "anime",
+      "layer": "L3",
+      "status": "active",
+      "summary": "动漫 S1：原视频生剧本与少儿科普 12x15s 分段编剧",
+      "triggers": [],
+      "inputs": [
+        "参考原视频或原创主题"
+      ],
+      "outputs": [
+        "00_项目策划与设定总纲.md",
+        "分卷剧本与完整合集_N集剧本总稿.md"
+      ],
+      "cli_entry": "",
+      "state_in": [
+        "S1"
+      ],
+      "state_out": [
+        "S2"
+      ],
+      "hard_dep": [
+        "kids-science-script"
+      ],
+      "soft_ref": [],
+      "flow_next": [
+        {
+          "target": "anime-s2-character",
+          "artifacts": [
+            "00_项目策划与设定总纲.md",
+            "分卷剧本与完整合集_N集剧本总稿.md"
+          ],
+          "handoff_contract": "governance/contracts/anime-pipeline.yaml#s1_to_s2"
+        }
+      ],
+      "policy_lock": [],
+      "anchors": [
+        "redlines",
+        "script_audit",
+        "video_adapt"
+      ],
+      "chunk_count": 34,
+      "toc_preview": [
+        {
+          "id": "anime-s1-script#01",
+          "file": "CARD.md",
+          "leaf": "第一步：原视频生剧本（`anime-s1-script`）",
+          "bytes": 120,
+          "anchors": []
+        },
+        {
+          "id": "anime-s1-script#02",
+          "file": "CARD.md",
+          "leaf": "目录",
+          "bytes": 827,
+          "anchors": []
+        },
+        {
+          "id": "anime-s1-script#03",
+          "file": "CARD.md",
+          "leaf": "0. 开工前必守的 8 条红线",
+          "bytes": 4019,
+          "anchors": [
+            "redlines"
+          ]
+        },
+        {
+          "id": "anime-s1-script#04",
+          "file": "CARD.md",
+          "leaf": "2. 入口 A：原视频拆解重构 SOP",
+          "bytes": 2612,
+          "anchors": [
+            "video_adapt"
+          ]
+        },
+        {
+          "id": "anime-s1-script#05",
+          "file": "CARD.md",
+          "leaf": "3. 入口 B：纯原创策划 / 编剧 / 改稿 / 审计 SOP",
+          "bytes": 2266,
+          "anchors": [
+            "script_audit"
+          ]
+        },
+        {
+          "id": "anime-s1-script#06",
+          "file": "references/01-series-bible-and-cast.md",
+          "leaf": "01｜总策划设定、选题标准与角色/吉祥物锚点规范",
+          "bytes": 139,
+          "anchors": []
+        },
+        {
+          "id": "anime-s1-script#07",
+          "file": "references/01-series-bible-and-cast.md",
+          "leaf": "1.1 认知适配原则：看得见、摸得着、1 分钟可复现",
+          "bytes": 1153,
+          "anchors": []
+        },
+        {
+          "id": "anime-s1-script#08",
+          "file": "references/01-series-bible-and-cast.md",
+          "leaf": "1.2 亚洲生活场景库",
+          "bytes": 1198,
+          "anchors": []
+        },
+        {
+          "id": "anime-s1-script#09",
+          "file": "references/01-series-bible-and-cast.md",
+          "leaf": "1.4 少儿向表达与用词红线（画面必口播 + 零争议词）",
+          "bytes": 2849,
+          "anchors": []
+        },
+        {
+          "id": "anime-s1-script#10",
+          "file": "references/01-series-bible-and-cast.md",
+          "leaf": "2.2 黄金主创配置模板（标准五步法分工示例）",
+          "bytes": 1092,
+          "anchors": []
+        },
+        {
+          "id": "anime-s1-script#11",
+          "file": "references/01-series-bible-and-cast.md",
+          "leaf": "2.3 必须写入总纲的“防穿帮物理锚点”",
+          "bytes": 1095,
+          "anchors": []
+        },
+        {
+          "id": "anime-s1-script#12",
+          "file": "references/01-series-bible-and-cast.md",
+          "leaf": "3. 全季常驻互动吉祥物规范（纯悬浮单头标准）",
+          "bytes": 1459,
+          "anchors": []
+        }
+      ],
+      "sha16": "7c23cc7c3b6a2ab8"
+    },
+    "anime-s2-character": {
+      "id": "anime-s2-character",
+      "scope": "workspace",
+      "domain": "anime",
+      "layer": "L3",
+      "status": "active",
+      "summary": "动漫 S2：角色生成、场景规范、身高联图与单集增量资产建库",
+      "triggers": [],
+      "inputs": [
+        "00_项目策划与设定总纲.md",
+        "分卷剧本与完整合集_N集剧本总稿.md"
+      ],
+      "outputs": [
+        "series.json",
+        "refs/"
+      ],
+      "cli_entry": "",
+      "state_in": [
+        "S2"
+      ],
+      "state_out": [
+        "S3"
+      ],
+      "hard_dep": [],
+      "soft_ref": [
+        "flow-image-runner",
+        "image-style-reference",
+        "character-face-hair-reference"
+      ],
+      "flow_next": [
+        {
+          "target": "anime-s3-storyboard-jimeng",
+          "artifacts": [
+            "series.json",
+            "refs/"
+          ],
+          "handoff_contract": "governance/contracts/anime-pipeline.yaml#s2_to_s3"
+        }
+      ],
+      "policy_lock": [
+        "ADR-0006"
+      ],
+      "anchors": [
+        "image_backend",
+        "redlines"
+      ],
+      "chunk_count": 18,
+      "toc_preview": [
+        {
+          "id": "anime-s2-character#01",
+          "file": "CARD.md",
+          "leaf": "第二步：角色生成与单集增量资产建库（`anime-s2-character`）",
+          "bytes": 144,
+          "anchors": []
+        },
+        {
+          "id": "anime-s2-character#02",
+          "file": "CARD.md",
+          "leaf": "目录",
+          "bytes": 744,
+          "anchors": []
+        },
+        {
+          "id": "anime-s2-character#03",
+          "file": "CARD.md",
+          "leaf": "0. 开工前必守的 5 条红线",
+          "bytes": 3285,
+          "anchors": [
+            "redlines"
+          ]
+        },
+        {
+          "id": "anime-s2-character#04",
+          "file": "CARD.md",
+          "leaf": "第 2 步：单集资产复用盘点（EP01 建库 / EP02+ 增量查缺）",
+          "bytes": 1623,
+          "anchors": []
+        },
+        {
+          "id": "anime-s2-character#05",
+          "file": "CARD.md",
+          "leaf": "第 4 步：三选一生图后端并生成封板资产",
+          "bytes": 2525,
+          "anchors": [
+            "image_backend"
+          ]
+        },
+        {
+          "id": "anime-s2-character#06",
+          "file": "references/01-characters-and-anchors.md",
+          "leaf": "01｜角色设定、多元美学与防穿帮物理锚点",
+          "bytes": 286,
+          "anchors": []
+        },
+        {
+          "id": "anime-s2-character#07",
+          "file": "references/01-characters-and-anchors.md",
+          "leaf": "1. 原创与多元美学底线（去网红脸）",
+          "bytes": 994,
+          "anchors": []
+        },
+        {
+          "id": "anime-s2-character#08",
+          "file": "references/01-characters-and-anchors.md",
+          "leaf": "2. 必须写死在 `series.json` 中的物理防穿帮锚点",
+          "bytes": 1140,
+          "anchors": []
+        },
+        {
+          "id": "anime-s2-character#09",
+          "file": "references/01-characters-and-anchors.md",
+          "leaf": "3. `series.json` 角色项标准示例（含可选 `voice_ref`）",
+          "bytes": 1360,
+          "anchors": []
+        },
+        {
+          "id": "anime-s2-character#10",
+          "file": "references/02-scenes-and-scale-rule.md",
+          "leaf": "02｜温馨场景母图、物理尺度（`scale_rule`）与单集增量复用规范",
+          "bytes": 92,
+          "anchors": []
+        },
+        {
+          "id": "anime-s2-character#11",
+          "file": "references/02-scenes-and-scale-rule.md",
+          "leaf": "1. 场景母图铁律：真实居住感优先 + 生态位分离",
+          "bytes": 2093,
+          "anchors": []
+        },
+        {
+          "id": "anime-s2-character#12",
+          "file": "references/02-scenes-and-scale-rule.md",
+          "leaf": "4. 跨集增量复用原则（EP01 → EP02 → EPNN）",
+          "bytes": 1025,
+          "anchors": []
+        }
+      ],
+      "sha16": "153d9bedc54eca5c"
+    },
+    "anime-s3-storyboard-jimeng": {
+      "id": "anime-s3-storyboard-jimeng",
+      "scope": "workspace",
+      "domain": "anime",
+      "layer": "L3",
+      "status": "active",
+      "summary": "动漫 S3：剧本生黑白宫格故事板与即梦 18 槽位提示词",
+      "triggers": [],
+      "inputs": [
+        "series.json",
+        "refs/"
+      ],
+      "outputs": [
+        "epNN/episode.json",
+        "storyboards/故事板_SXX.png",
+        "prompts/2_视频_SXX.txt"
+      ],
+      "cli_entry": "",
+      "state_in": [
+        "S3"
+      ],
+      "state_out": [
+        "S4",
+        "B2",
+        "B3"
+      ],
+      "hard_dep": [
+        "anime-s2-character"
+      ],
+      "soft_ref": [
+        "flow-image-runner"
+      ],
+      "flow_next": [
+        {
+          "target": "anime-s4-jimeng-to-h3",
+          "artifacts": [
+            "epNN/episode.json",
+            "storyboards/故事板_SXX.png",
+            "prompts/2_视频_SXX.txt"
+          ],
+          "handoff_contract": "governance/contracts/anime-pipeline.yaml#s3_to_s4"
+        },
+        {
+          "target": "anime-b2-jimeng-video",
+          "artifacts": [
+            "prompts/2_视频_SXX.txt"
+          ],
+          "handoff_contract": "governance/contracts/anime-pipeline.yaml#s3_to_b2"
+        },
+        {
+          "target": "anime-b3-flow-video",
+          "artifacts": [
+            "epNN/episode.json",
+            "prompts/2_视频_SXX.txt"
+          ],
+          "handoff_contract": "governance/contracts/anime-pipeline.yaml#s3_to_b3"
+        }
+      ],
+      "policy_lock": [
+        "ADR-0006"
+      ],
+      "anchors": [
+        "redlines",
+        "static_seal"
+      ],
+      "chunk_count": 19,
+      "toc_preview": [
+        {
+          "id": "anime-s3-storyboard-jimeng#01",
+          "file": "CARD.md",
+          "leaf": "第三步：剧本生分镜板和即梦提示词（`anime-s3-storyboard-jimeng`）",
+          "bytes": 149,
+          "anchors": []
+        },
+        {
+          "id": "anime-s3-storyboard-jimeng#02",
+          "file": "CARD.md",
+          "leaf": "目录",
+          "bytes": 1178,
+          "anchors": []
+        },
+        {
+          "id": "anime-s3-storyboard-jimeng#03",
+          "file": "CARD.md",
+          "leaf": "0. 开工前必守的 6 条铁律",
+          "bytes": 2780,
+          "anchors": [
+            "redlines"
+          ]
+        },
+        {
+          "id": "anime-s3-storyboard-jimeng#04",
+          "file": "CARD.md",
+          "leaf": "第 1 步：确定分段分镜表并落盘 `epNN/episode.json`",
+          "bytes": 1026,
+          "anchors": []
+        },
+        {
+          "id": "anime-s3-storyboard-jimeng#05",
+          "file": "CARD.md",
+          "leaf": "第 2 步：首轮生成故事板提示词与垫图准备",
+          "bytes": 949,
+          "anchors": []
+        },
+        {
+          "id": "anime-s3-storyboard-jimeng#06",
+          "file": "CARD.md",
+          "leaf": "第 3 步：生成纯黑白灰阶故事板 + 质检与单帧精修",
+          "bytes": 1293,
+          "anchors": []
+        },
+        {
+          "id": "anime-s3-storyboard-jimeng#07",
+          "file": "CARD.md",
+          "leaf": "第 4 步：图文对齐终刷新（生成即梦 18 槽位视频提示词）",
+          "bytes": 649,
+          "anchors": []
+        },
+        {
+          "id": "anime-s3-storyboard-jimeng#08",
+          "file": "CARD.md",
+          "leaf": "第 5 步：静态封板硬校验与双分叉交接",
+          "bytes": 858,
+          "anchors": [
+            "static_seal"
+          ]
+        },
+        {
+          "id": "anime-s3-storyboard-jimeng#09",
+          "file": "CARD.md",
+          "leaf": "3. 第三步收口与三分叉指引",
+          "bytes": 1053,
+          "anchors": []
+        },
+        {
+          "id": "anime-s3-storyboard-jimeng#10",
+          "file": "references/01-script-to-episode-json.md",
+          "leaf": "02 剧本：一集一个完整故事",
+          "bytes": 501,
+          "anchors": []
+        },
+        {
+          "id": "anime-s3-storyboard-jimeng#11",
+          "file": "references/01-script-to-episode-json.md",
+          "leaf": "B. 多段有声动画单元剧（如 1.5–3 分钟，每段 15 秒）",
+          "bytes": 721,
+          "anchors": []
+        },
+        {
+          "id": "anime-s3-storyboard-jimeng#12",
+          "file": "references/01-script-to-episode-json.md",
+          "leaf": "二、创作规矩",
+          "bytes": 2634,
+          "anchors": []
+        }
+      ],
+      "sha16": "afb74e78a7964de6"
+    },
+    "anime-s4-jimeng-to-h3": {
+      "id": "anime-s4-jimeng-to-h3",
+      "scope": "workspace",
+      "domain": "anime",
+      "layer": "L3",
+      "status": "active",
+      "summary": "动漫 S4：即梦提示词转 MiniMax-H3 提示词与任务封包",
+      "triggers": [],
+      "inputs": [
+        "epNN/episode.json",
+        "storyboards/故事板_SXX.png",
+        "prompts/2_视频_SXX.txt"
+      ],
+      "outputs": [
+        "epNN/h3_jobs/manifest.json",
+        "epNN/h3_jobs/comfyui_api_SXX.json",
+        "epNN/h3_jobs/h3_prompt_SXX.txt"
+      ],
+      "cli_entry": "",
+      "state_in": [
+        "S4"
+      ],
+      "state_out": [
+        "S5"
+      ],
+      "hard_dep": [
+        "h3-chupian"
+      ],
+      "soft_ref": [],
+      "flow_next": [
+        {
+          "target": "anime-s5-drive-upload",
+          "artifacts": [
+            "epNN/h3_jobs/manifest.json"
+          ],
+          "handoff_contract": "governance/contracts/anime-pipeline.yaml#s4_to_s5"
+        }
+      ],
+      "policy_lock": [],
+      "anchors": [
+        "pack_h3_jobs",
+        "redlines"
+      ],
+      "chunk_count": 13,
+      "toc_preview": [
+        {
+          "id": "anime-s4-jimeng-to-h3#01",
+          "file": "CARD.md",
+          "leaf": "第四步：即梦提示词转 H3 提示词与封包（`anime-s4-jimeng-to-h3`）",
+          "bytes": 148,
+          "anchors": []
+        },
+        {
+          "id": "anime-s4-jimeng-to-h3#02",
+          "file": "CARD.md",
+          "leaf": "目录",
+          "bytes": 1101,
+          "anchors": []
+        },
+        {
+          "id": "anime-s4-jimeng-to-h3#03",
+          "file": "CARD.md",
+          "leaf": "0. 开工前必守的 5 条红线",
+          "bytes": 1956,
+          "anchors": [
+            "redlines"
+          ]
+        },
+        {
+          "id": "anime-s4-jimeng-to-h3#04",
+          "file": "CARD.md",
+          "leaf": "1. 入口 A：标准工程一键无损转换与封包（接第三步 · 首选）",
+          "bytes": 1169,
+          "anchors": [
+            "pack_h3_jobs"
+          ]
+        },
+        {
+          "id": "anime-s4-jimeng-to-h3#05",
+          "file": "CARD.md",
+          "leaf": "2. 入口 B：零散素材直喂转换与封包（不依赖第三步工程）",
+          "bytes": 1058,
+          "anchors": []
+        },
+        {
+          "id": "anime-s4-jimeng-to-h3#06",
+          "file": "CARD.md",
+          "leaf": "3. 第四步收口与交接第五步",
+          "bytes": 627,
+          "anchors": []
+        },
+        {
+          "id": "anime-s4-jimeng-to-h3#07",
+          "file": "references/h3-prompt-conversion.md",
+          "leaf": "MiniMax-H3 (`ref2va`) 专用提示词转换与少儿动漫出片指南",
+          "bytes": 878,
+          "anchors": []
+        },
+        {
+          "id": "anime-s4-jimeng-to-h3#08",
+          "file": "references/h3-prompt-conversion.md",
+          "leaf": "推荐排位顺序",
+          "bytes": 654,
+          "anchors": []
+        },
+        {
+          "id": "anime-s4-jimeng-to-h3#09",
+          "file": "references/h3-prompt-conversion.md",
+          "leaf": "2. 故事板防污染与镜头推进写法（4 格核心）",
+          "bytes": 1287,
+          "anchors": []
+        },
+        {
+          "id": "anime-s4-jimeng-to-h3#10",
+          "file": "references/h3-prompt-conversion.md",
+          "leaf": "3. H3 专用提示词标准五段式模板",
+          "bytes": 2829,
+          "anchors": []
+        },
+        {
+          "id": "anime-s4-jimeng-to-h3#11",
+          "file": "references/h3-prompt-conversion.md",
+          "leaf": "转换实操要点（保精度）",
+          "bytes": 1380,
+          "anchors": []
+        },
+        {
+          "id": "anime-s4-jimeng-to-h3#12",
+          "file": "references/h3-prompt-conversion.md",
+          "leaf": "4. 算力档位与质量策略",
+          "bytes": 1385,
+          "anchors": []
+        }
+      ],
+      "sha16": "537d4a3b13b14b4c"
+    },
+    "anime-s5-drive-upload": {
+      "id": "anime-s5-drive-upload",
+      "scope": "workspace",
+      "domain": "anime",
+      "layer": "L3",
+      "status": "active",
+      "summary": "动漫 S5：H3 素材包上传 Google Drive 与远端指纹核验",
+      "triggers": [],
+      "inputs": [
+        "epNN/h3_jobs/manifest.json"
+      ],
+      "outputs": [
+        "epNN/h3_jobs/upload_receipt.json"
+      ],
+      "cli_entry": "",
+      "state_in": [
+        "S5"
+      ],
+      "state_out": [
+        "S6"
+      ],
+      "hard_dep": [],
+      "soft_ref": [
+        "colab-ssh-rclone"
+      ],
+      "flow_next": [
+        {
+          "target": "anime-s6-colab-video",
+          "artifacts": [
+            "epNN/h3_jobs/manifest.json",
+            "epNN/h3_jobs/upload_receipt.json"
+          ],
+          "handoff_contract": "governance/contracts/anime-pipeline.yaml#s5_to_s6"
+        }
+      ],
+      "policy_lock": [],
+      "anchors": [
+        "redlines",
+        "upload_handoff",
+        "upload_receipt"
+      ],
+      "chunk_count": 11,
+      "toc_preview": [
+        {
+          "id": "anime-s5-drive-upload#01",
+          "file": "CARD.md",
+          "leaf": "第五步：网盘上传到 Google Drive（`anime-s5-drive-upload`）",
+          "bytes": 136,
+          "anchors": []
+        },
+        {
+          "id": "anime-s5-drive-upload#02",
+          "file": "CARD.md",
+          "leaf": "目录",
+          "bytes": 948,
+          "anchors": []
+        },
+        {
+          "id": "anime-s5-drive-upload#03",
+          "file": "CARD.md",
+          "leaf": "0. 开工前必守的 4 条红线",
+          "bytes": 1433,
+          "anchors": [
+            "redlines"
+          ]
+        },
+        {
+          "id": "anime-s5-drive-upload#04",
+          "file": "CARD.md",
+          "leaf": "方式 A：标准整工程增量上传（推荐 · 默认排除旧 clips/review/草图）",
+          "bytes": 802,
+          "anchors": []
+        },
+        {
+          "id": "anime-s5-drive-upload#05",
+          "file": "CARD.md",
+          "leaf": "方式 B：按需精简/演习/自定义目录参数",
+          "bytes": 870,
+          "anchors": []
+        },
+        {
+          "id": "anime-s5-drive-upload#06",
+          "file": "CARD.md",
+          "leaf": "2. 第五步收口与交接第六步",
+          "bytes": 905,
+          "anchors": [
+            "upload_handoff"
+          ]
+        },
+        {
+          "id": "anime-s5-drive-upload#07",
+          "file": "references/gdrive-upload-sop.md",
+          "leaf": "第五步 Google Drive 网盘上传与远端校验手册",
+          "bytes": 65,
+          "anchors": []
+        },
+        {
+          "id": "anime-s5-drive-upload#08",
+          "file": "references/gdrive-upload-sop.md",
+          "leaf": "1. 本机固定工具与云端目录约定",
+          "bytes": 619,
+          "anchors": []
+        },
+        {
+          "id": "anime-s5-drive-upload#09",
+          "file": "references/gdrive-upload-sop.md",
+          "leaf": "2. 两种上传模式对比",
+          "bytes": 735,
+          "anchors": []
+        },
+        {
+          "id": "anime-s5-drive-upload#10",
+          "file": "references/gdrive-upload-sop.md",
+          "leaf": "3. `upload_receipt.json` 交接回执契约（供第六步与总控读取）",
+          "bytes": 1504,
+          "anchors": [
+            "upload_receipt"
+          ]
+        },
+        {
+          "id": "anime-s5-drive-upload#11",
+          "file": "references/gdrive-upload-sop.md",
+          "leaf": "4. 常见网络与排查提示",
+          "bytes": 631,
+          "anchors": []
+        }
+      ],
+      "sha16": "f6c0a30ad56c9882"
+    },
+    "anime-s6-colab-video": {
+      "id": "anime-s6-colab-video",
+      "scope": "workspace",
+      "domain": "anime",
+      "layer": "L3",
+      "status": "active",
+      "summary": "动漫 S6：Colab 上云跑 MiniMax-H3 生视频、抽帧质检与成片拼接",
+      "triggers": [],
+      "inputs": [
+        "epNN/h3_jobs/manifest.json",
+        "epNN/h3_jobs/upload_receipt.json"
+      ],
+      "outputs": [
+        "epNN/clips/*_h3.mp4",
+        "epNN/EPNN_H3成片.mp4"
+      ],
+      "cli_entry": "",
+      "state_in": [
+        "S6"
+      ],
+      "state_out": [
+        "DONE"
+      ],
+      "hard_dep": [
+        "h3-chupian",
+        "anime-s5-drive-upload"
+      ],
+      "soft_ref": [
+        "colab-ssh-rclone"
+      ],
+      "flow_next": [],
+      "policy_lock": [
+        "ADR-0011"
+      ],
+      "anchors": [
+        "colab_dispatch",
+        "redlines"
+      ],
+      "chunk_count": 9,
+      "toc_preview": [
+        {
+          "id": "anime-s6-colab-video#01",
+          "file": "CARD.md",
+          "leaf": "第六步：Colab 生视频（`anime-s6-colab-video`）",
+          "bytes": 122,
+          "anchors": []
+        },
+        {
+          "id": "anime-s6-colab-video#02",
+          "file": "CARD.md",
+          "leaf": "目录",
+          "bytes": 876,
+          "anchors": []
+        },
+        {
+          "id": "anime-s6-colab-video#03",
+          "file": "CARD.md",
+          "leaf": "0. 绝对红线（算力、安全与防空烧）",
+          "bytes": 2188,
+          "anchors": [
+            "redlines"
+          ]
+        },
+        {
+          "id": "anime-s6-colab-video#04",
+          "file": "CARD.md",
+          "leaf": "第 1 步：启动本机全自动 Colab 调度（主通道 · 零 SSH 优先 + Detached 断线免疫）",
+          "bytes": 1957,
+          "anchors": [
+            "colab_dispatch"
+          ]
+        },
+        {
+          "id": "anime-s6-colab-video#05",
+          "file": "CARD.md",
+          "leaf": "第 2 步：确认关机归零 + 抽帧 6 项质检",
+          "bytes": 857,
+          "anchors": []
+        },
+        {
+          "id": "anime-s6-colab-video#06",
+          "file": "CARD.md",
+          "leaf": "第 3 步：24fps 原生拼接整集与归档",
+          "bytes": 604,
+          "anchors": []
+        },
+        {
+          "id": "anime-s6-colab-video#07",
+          "file": "references/colab-h3-ops-and-qc.md",
+          "leaf": "第六步 Colab MiniMax-H3 运维、档位与 6 项成片质检手册",
+          "bytes": 658,
+          "anchors": []
+        },
+        {
+          "id": "anime-s6-colab-video#08",
+          "file": "references/colab-h3-ops-and-qc.md",
+          "leaf": "2. 算力档位与抢卡策略",
+          "bytes": 1207,
+          "anchors": []
+        },
+        {
+          "id": "anime-s6-colab-video#09",
+          "file": "references/colab-h3-ops-and-qc.md",
+          "leaf": "4. 回流成片 6 项视觉质检（独立 `flash` 子代理执行）",
+          "bytes": 1075,
+          "anchors": []
+        }
+      ],
+      "sha16": "2ca8b0e829b037e6"
+    },
+    "character-face-hair-reference": {
+      "id": "character-face-hair-reference",
+      "scope": "workspace",
+      "domain": "reference",
+      "layer": "L4",
+      "status": "active",
+      "summary": "本地人物骨相与发型参考库（A001-A007 / B001-B024 / H001-H042 与 7 维公式，只加不改）",
+      "triggers": [],
+      "inputs": [
+        "角色年龄/气质/骨相发型编号"
+      ],
+      "outputs": [
+        "骨相发型选型与 7 维原创设计参考"
+      ],
+      "cli_entry": "",
+      "state_in": [],
+      "state_out": [],
+      "hard_dep": [],
+      "soft_ref": [],
+      "flow_next": [],
+      "policy_lock": [],
+      "anchors": [
+        "compliance",
+        "face_hair_formula"
+      ],
+      "chunk_count": 18,
+      "toc_preview": [
+        {
+          "id": "character-face-hair-reference#01",
+          "file": "SKILL.md",
+          "leaf": "(开头)",
+          "bytes": 294,
+          "anchors": []
+        },
+        {
+          "id": "character-face-hair-reference#02",
+          "file": "SKILL.md",
+          "leaf": "人物骨相与发型参考资产库（⚠️ 仅作参考 · 不可直接使用）",
+          "bytes": 1178,
+          "anchors": []
+        },
+        {
+          "id": "character-face-hair-reference#03",
+          "file": "SKILL.md",
+          "leaf": "一、 核心设计标准：7 维人物设计公式模板（真人 & 动画通用）",
+          "bytes": 2139,
+          "anchors": [
+            "face_hair_formula"
+          ]
+        },
+        {
+          "id": "character-face-hair-reference#04",
+          "file": "SKILL.md",
+          "leaf": "二、 三层联动参考架构（7 张解剖原图 + 66 套参考 · 全量标注参考不可直接使用）",
+          "bytes": 1596,
+          "anchors": []
+        },
+        {
+          "id": "character-face-hair-reference#05",
+          "file": "SKILL.md",
+          "leaf": "三、 维护与合规原则",
+          "bytes": 803,
+          "anchors": [
+            "compliance"
+          ]
+        },
+        {
+          "id": "character-face-hair-reference#06",
+          "file": "references/character-design-template.md",
+          "leaf": "人物设计公式模板（参考标准 · 真人与动画人物通用）",
+          "bytes": 1095,
+          "anchors": []
+        },
+        {
+          "id": "character-face-hair-reference#07",
+          "file": "references/character-design-template.md",
+          "leaf": "2. `[肤色 / 皮肤质感]`（避免磨皮白，增强真实感）",
+          "bytes": 712,
+          "anchors": []
+        },
+        {
+          "id": "character-face-hair-reference#08",
+          "file": "references/character-design-template.md",
+          "leaf": "3. `[面部细节特征]`（决定辨识度 · 可参考本库 `B001–B024`）",
+          "bytes": 746,
+          "anchors": []
+        },
+        {
+          "id": "character-face-hair-reference#09",
+          "file": "references/character-design-template.md",
+          "leaf": "4. `[眼神 / 灵魂]`（决定情绪）",
+          "bytes": 632,
+          "anchors": []
+        },
+        {
+          "id": "character-face-hair-reference#10",
+          "file": "references/character-design-template.md",
+          "leaf": "5. `[发型 / 发色]`（拒绝单调词，展现状态与质感 · 可参考本库 `H001–H042`）",
+          "bytes": 739,
+          "anchors": []
+        },
+        {
+          "id": "character-face-hair-reference#11",
+          "file": "references/character-design-template.md",
+          "leaf": "6. `[服装 / 服装材质]`（展现风格）",
+          "bytes": 744,
+          "anchors": []
+        },
+        {
+          "id": "character-face-hair-reference#12",
+          "file": "references/character-design-template.md",
+          "leaf": "7. `[体型 / 情绪 / 气质]`（决定画面构图与故事感）",
+          "bytes": 1001,
+          "anchors": []
+        }
+      ],
+      "sha16": "1d001bd2dc30d19e"
+    },
+    "character-scene-style": {
+      "id": "character-scene-style",
+      "scope": "workspace",
+      "domain": "video-recreation",
+      "layer": "L3",
+      "status": "active",
+      "summary": "P1/P2/P3 核心格式契约库：人物四维设计、场景铁律、防同脸干净度、双轨提示词明细与九项交付结构",
+      "triggers": [],
+      "inputs": [
+        "角色/场景设计需求或分集交付核验请求"
+      ],
+      "outputs": [
+        "标准化角色/场景设定、命名规范与九项交付清单"
+      ],
+      "cli_entry": "",
+      "state_in": [],
+      "state_out": [],
+      "hard_dep": [],
+      "soft_ref": [
+        "image-style-reference",
+        "character-face-hair-reference"
+      ],
+      "flow_next": [],
+      "policy_lock": [
+        "ADR-0006"
+      ],
+      "anchors": [
+        "character_design",
+        "cleanliness_refs",
+        "stage_a_b_specs"
+      ],
+      "chunk_count": 96,
+      "toc_preview": [
+        {
+          "id": "character-scene-style#01",
+          "file": "SKILL.md",
+          "leaf": "(开头)",
+          "bytes": 228,
+          "anchors": []
+        },
+        {
+          "id": "character-scene-style#02",
+          "file": "SKILL.md",
+          "leaf": "角色与场景风格创作（Character and Scene Style · V4.7 专项参考）",
+          "bytes": 740,
+          "anchors": []
+        },
+        {
+          "id": "character-scene-style#03",
+          "file": "SKILL.md",
+          "leaf": "一、人物四维重塑、美型分级与原创/历史分工铁律",
+          "bytes": 3074,
+          "anchors": [
+            "character_design"
+          ]
+        },
+        {
+          "id": "character-scene-style#04",
+          "file": "SKILL.md",
+          "leaf": "二、Stage A 去重、场景双铁律与 Stage B 扁平命名",
+          "bytes": 1608,
+          "anchors": [
+            "stage_a_b_specs"
+          ]
+        },
+        {
+          "id": "character-scene-style#05",
+          "file": "SKILL.md",
+          "leaf": "三、项目目录、多人防同脸与干净度专业参考",
+          "bytes": 1875,
+          "anchors": [
+            "cleanliness_refs"
+          ]
+        },
+        {
+          "id": "character-scene-style#06",
+          "file": "references/boundary-revision.md",
+          "leaf": "分段边界与二次修改",
+          "bytes": 177,
+          "anchors": []
+        },
+        {
+          "id": "character-scene-style#07",
+          "file": "references/boundary-revision.md",
+          "leaf": "先划分，再复核修改",
+          "bytes": 784,
+          "anchors": []
+        },
+        {
+          "id": "character-scene-style#08",
+          "file": "references/boundary-revision.md",
+          "leaf": "原片边界与生成衔接",
+          "bytes": 1953,
+          "anchors": []
+        },
+        {
+          "id": "character-scene-style#09",
+          "file": "references/boundary-revision.md",
+          "leaf": "时间简化规则",
+          "bytes": 2647,
+          "anchors": []
+        },
+        {
+          "id": "character-scene-style#10",
+          "file": "references/clean-image-prompts.md",
+          "leaf": "场景、人物与头发干净度提示词",
+          "bytes": 375,
+          "anchors": []
+        },
+        {
+          "id": "character-scene-style#11",
+          "file": "references/clean-image-prompts.md",
+          "leaf": "先分辨问题，不把所有问题当作随机噪点",
+          "bytes": 1193,
+          "anchors": []
+        },
+        {
+          "id": "character-scene-style#12",
+          "file": "references/clean-image-prompts.md",
+          "leaf": "场景干净度模块（含场景双铁律：时态物理拆分 + 净空三禁）",
+          "bytes": 1944,
+          "anchors": []
+        }
+      ],
+      "sha16": "6d80adb019a4bf27"
+    },
+    "chief-steward": {
+      "id": "chief-steward",
+      "scope": "global",
+      "domain": "infra",
+      "layer": "L2",
+      "status": "active",
+      "summary": "AGY×GPT 双管家项目总控台：全项目进度总账、三层控 Token 长期记忆、跨 AGY 窗口确认派单/收回执与代码树实时体检",
+      "triggers": [
+        "大管家",
+        "项目总控",
+        "全项目进度",
+        "跨窗口派单",
+        "回收回执",
+        "同步GPT管家"
+      ],
+      "inputs": [
+        "全项目总账 projects.json",
+        "长期记忆库 memory/",
+        "代码树编译视图 code_tree.json"
+      ],
+      "outputs": [
+        "dashboard.md 看板",
+        "跨窗派单任务书与回执",
+        "代码树实时健康体检报告"
+      ],
+      "cli_entry": "",
+      "state_in": [],
+      "state_out": [],
+      "hard_dep": [],
+      "soft_ref": [
+        "codex-sol-commander"
+      ],
+      "flow_next": [],
+      "policy_lock": [],
+      "anchors": [],
+      "chunk_count": 3,
+      "toc_preview": [
+        {
+          "id": "chief-steward#01",
+          "file": "SKILL.md",
+          "leaf": "(开头)",
+          "bytes": 446,
+          "anchors": []
+        },
+        {
+          "id": "chief-steward#02",
+          "file": "SKILL.md",
+          "leaf": "1. 解耦架构与双管家分工",
+          "bytes": 1139,
+          "anchors": []
+        },
+        {
+          "id": "chief-steward#03",
+          "file": "SKILL.md",
+          "leaf": "2. 六个标准操作（全部经 `tools/chief_steward/steward_cli.py` 执行）",
+          "bytes": 3442,
+          "anchors": []
+        }
+      ],
+      "sha16": "c72dd371c34ac893"
+    },
+    "codex-sol-commander": {
+      "id": "codex-sol-commander",
+      "scope": "global",
+      "domain": "infra",
+      "layer": "L2",
+      "status": "active",
+      "summary": "GPT 双通道调度规范（默认 primary api gpt-6.3-astra · 批量 high / 深度 max；点名 codex gpt-6.2-sol via codex_sol_bridge）",
+      "triggers": [
+        "让codex干活",
+        "派codex",
+        "指挥codex",
+        "交给gpt/codex"
+      ],
+      "inputs": [
+        "中大型后端开发/测试或复刻后段机械调度工单"
+      ],
+      "outputs": [
+        "通过接口契约与测试验收的代码/执行结果"
+      ],
+      "cli_entry": "",
+      "state_in": [],
+      "state_out": [],
+      "hard_dep": [],
+      "soft_ref": [],
+      "flow_next": [],
+      "policy_lock": [
+        "ADR-0010"
+      ],
+      "anchors": [],
+      "chunk_count": 12,
+      "toc_preview": [
+        {
+          "id": "codex-sol-commander#01",
+          "file": "SKILL.md",
+          "leaf": "(开头)",
+          "bytes": 276,
+          "anchors": []
+        },
+        {
+          "id": "codex-sol-commander#02",
+          "file": "SKILL.md",
+          "leaf": "Gemini 总控指挥 GPT / Codex 双通道协作流（API 默认 `gpt-6.3-astra` · Code",
+          "bytes": 2286,
+          "anchors": []
+        },
+        {
+          "id": "codex-sol-commander#03",
+          "file": "SKILL.md",
+          "leaf": "1. 分工与安全红线",
+          "bytes": 3266,
+          "anchors": []
+        },
+        {
+          "id": "codex-sol-commander#04",
+          "file": "SKILL.md",
+          "leaf": "模式 B：重型工单闭环（多文件开发、重构、复杂规格、视频复刻后段）",
+          "bytes": 1442,
+          "anchors": []
+        },
+        {
+          "id": "codex-sol-commander#05",
+          "file": "standards/backend-maintainability-and-naming.md",
+          "leaf": "后端工程文档、可维护性与命名规范",
+          "bytes": 623,
+          "anchors": []
+        },
+        {
+          "id": "codex-sol-commander#06",
+          "file": "standards/backend-maintainability-and-naming.md",
+          "leaf": "2. 文档 DoD",
+          "bytes": 932,
+          "anchors": []
+        },
+        {
+          "id": "codex-sol-commander#07",
+          "file": "standards/backend-maintainability-and-naming.md",
+          "leaf": "3. 命名规则",
+          "bytes": 1621,
+          "anchors": []
+        },
+        {
+          "id": "codex-sol-commander#08",
+          "file": "standards/backend-maintainability-and-naming.md",
+          "leaf": "4. 工程红线",
+          "bytes": 1204,
+          "anchors": []
+        },
+        {
+          "id": "codex-sol-commander#09",
+          "file": "templates/api_contract.md",
+          "leaf": "API 契约｜<service> / <version>",
+          "bytes": 1293,
+          "anchors": []
+        },
+        {
+          "id": "codex-sol-commander#10",
+          "file": "templates/codex_brief.md",
+          "leaf": "Codex 后端工单｜<项目>/<批次>",
+          "bytes": 629,
+          "anchors": []
+        },
+        {
+          "id": "codex-sol-commander#11",
+          "file": "templates/codex_brief.md",
+          "leaf": "DoD 与验收",
+          "bytes": 630,
+          "anchors": []
+        },
+        {
+          "id": "codex-sol-commander#12",
+          "file": "templates/thread_ledger.md",
+          "leaf": "后端微批线程与验收台账｜<项目>",
+          "bytes": 797,
+          "anchors": []
+        }
+      ],
+      "sha16": "78ed9d53100cd453"
+    },
+    "colab-ssh-rclone": {
+      "id": "colab-ssh-rclone",
+      "scope": "workspace",
+      "domain": "media-runners",
+      "layer": "L3",
+      "status": "active",
+      "summary": "Colab 云端算力双通道（零 SSH colab-av 优先 + rclone G 盘直连 + SSH 回退）与强释卡规范",
+      "triggers": [
+        "用Colab",
+        "SSH连Colab",
+        "跑云端算力",
+        "Colab直连G盘",
+        "colab-ssh-rclone"
+      ],
+      "inputs": [
+        "云端算力规格(T4/L4/A100/H200)与作业脚本"
+      ],
+      "outputs": [
+        "云端执行产物与 Active assignments: 0 释卡验证"
+      ],
+      "cli_entry": "",
+      "state_in": [],
+      "state_out": [],
+      "hard_dep": [],
+      "soft_ref": [],
+      "flow_next": [],
+      "policy_lock": [
+        "ADR-0011"
+      ],
+      "anchors": [],
+      "chunk_count": 7,
+      "toc_preview": [
+        {
+          "id": "colab-ssh-rclone#01",
+          "file": "SKILL.md",
+          "leaf": "(开头)",
+          "bytes": 315,
+          "anchors": []
+        },
+        {
+          "id": "colab-ssh-rclone#02",
+          "file": "SKILL.md",
+          "leaf": "1. 核心定位与优先级（零 SSH 优先 + G 盘内网直传 + SSH 回退）",
+          "bytes": 1355,
+          "anchors": []
+        },
+        {
+          "id": "colab-ssh-rclone#03",
+          "file": "SKILL.md",
+          "leaf": "2. 本机已固化资产（仅记路径，严禁打印或泄露密钥原文）",
+          "bytes": 1381,
+          "anchors": []
+        },
+        {
+          "id": "colab-ssh-rclone#04",
+          "file": "SKILL.md",
+          "leaf": "3. 绝对红线（计费、安全与非交互约束）",
+          "bytes": 2293,
+          "anchors": []
+        },
+        {
+          "id": "colab-ssh-rclone#05",
+          "file": "SKILL.md",
+          "leaf": "4.1 零 SSH 首选模板（`colab-av` + `rclone` 内网直传，无需私钥）",
+          "bytes": 2387,
+          "anchors": []
+        },
+        {
+          "id": "colab-ssh-rclone#06",
+          "file": "SKILL.md",
+          "leaf": "4.2 降级回退模板（传统 `colab ssh -i colab_ed25519` + `rclone`）",
+          "bytes": 1543,
+          "anchors": []
+        },
+        {
+          "id": "colab-ssh-rclone#07",
+          "file": "SKILL.md",
+          "leaf": "5. 常用命令速查与故障处理",
+          "bytes": 1476,
+          "anchors": []
+        }
+      ],
+      "sha16": "92b50a06618ae6ea"
+    },
+    "colab-video-translate": {
+      "id": "colab-video-translate",
+      "scope": "workspace",
+      "domain": "media-runners",
+      "layer": "L3",
+      "status": "active",
+      "summary": "零 SSH Colab 视频翻译与音视频处理（Demucs 分离、转写、翻译配音与本地零 GPU 混音）",
+      "triggers": [
+        "翻译Skill",
+        "视频翻译",
+        "视频译制",
+        "外语视频翻译",
+        "译制配音",
+        "人声分离",
+        "伴奏分离",
+        "Demucs分离",
+        "Colab转写",
+        "提取字幕",
+        "批量朗读",
+        "音视频混音封装",
+        "colab-video-translate",
+        "colab-av"
+      ],
+      "inputs": [
+        "源视频 MP4 或中间生成视频"
+      ],
+      "outputs": [
+        "分集/{ep}/translate/*.wav",
+        "分集/{ep}/translate/*.mp4",
+        "分集/{ep}/translate/translate_manifest.json"
+      ],
+      "cli_entry": "",
+      "state_in": [],
+      "state_out": [],
+      "hard_dep": [
+        "colab-ssh-rclone"
+      ],
+      "soft_ref": [
+        "voice-dubbing-studio"
+      ],
+      "flow_next": [],
+      "policy_lock": [
+        "ADR-0010",
+        "ADR-0011"
+      ],
+      "anchors": [
+        "redlines",
+        "translate_pipeline",
+        "zero_ssh_infra"
+      ],
+      "chunk_count": 5,
+      "toc_preview": [
+        {
+          "id": "colab-video-translate#01",
+          "file": "SKILL.md",
+          "leaf": "(开头)",
+          "bytes": 437,
+          "anchors": []
+        },
+        {
+          "id": "colab-video-translate#02",
+          "file": "SKILL.md",
+          "leaf": "视频翻译与零 SSH 音视频处理 Skill（`colab-video-translate`）",
+          "bytes": 780,
+          "anchors": []
+        },
+        {
+          "id": "colab-video-translate#03",
+          "file": "SKILL.md",
+          "leaf": "0. 开工前必查与防扣费铁律",
+          "bytes": 1873,
+          "anchors": [
+            "redlines"
+          ]
+        },
+        {
+          "id": "colab-video-translate#04",
+          "file": "SKILL.md",
+          "leaf": "1.2 视频翻译 / 译制全流水线（核心能力，推荐两段式校对）",
+          "bytes": 2726,
+          "anchors": [
+            "translate_pipeline"
+          ]
+        },
+        {
+          "id": "colab-video-translate#05",
+          "file": "SKILL.md",
+          "leaf": "2. 零 SSH 基础设施与 SOP 复用说明",
+          "bytes": 753,
+          "anchors": [
+            "zero_ssh_infra"
+          ]
+        }
+      ],
+      "sha16": "85b59678dddc1019"
+    },
+    "flow-image-runner": {
+      "id": "flow-image-runner",
+      "scope": "workspace",
+      "domain": "media-runners",
+      "layer": "L3",
+      "status": "active",
+      "summary": "Google Flow Ultra 0 积分 4x 纯 1K 分断防 WAF 自动生图与按需 2K/4K 放大",
+      "triggers": [
+        "Flow生图",
+        "gflow生图",
+        "Flow自动生图",
+        "Flow 4x生图",
+        "Flow 1x生图",
+        "Nano Banana批量生图",
+        "Flow 4K放大",
+        "flow-image-runner"
+      ],
+      "inputs": [
+        "批次生图任务单 jobs.json 或单图英文提示词与参考图"
+      ],
+      "outputs": [
+        "1K/2K/4K 成图 PNG 与批次执行回执"
+      ],
+      "cli_entry": "python .agents/skills/video-recreation/scripts/flow_image_runner.py",
+      "state_in": [],
+      "state_out": [],
+      "hard_dep": [],
+      "soft_ref": [],
+      "flow_next": [],
+      "policy_lock": [
+        "ADR-0006"
+      ],
+      "anchors": [
+        "cli_params",
+        "doctor",
+        "exit_codes",
+        "plan_and_dry_run",
+        "qc_prep",
+        "redlines",
+        "run_4x",
+        "schedule_wave",
+        "script_architecture"
+      ],
+      "chunk_count": 10,
+      "toc_preview": [
+        {
+          "id": "flow-image-runner#01",
+          "file": "SKILL.md",
+          "leaf": "(开头)",
+          "bytes": 304,
+          "anchors": []
+        },
+        {
+          "id": "flow-image-runner#02",
+          "file": "SKILL.md",
+          "leaf": "Google Flow 0 积分 `4x` 选优自动化生图（`flow-image-runner` · V2 循证版）",
+          "bytes": 6912,
+          "anchors": [
+            "redlines"
+          ]
+        },
+        {
+          "id": "flow-image-runner#03",
+          "file": "SKILL.md",
+          "leaf": "一、脚本架构（单一宿主：`<WORKSPACE_ROOT>/.agents/skills/video-recreatio",
+          "bytes": 1661,
+          "anchors": [
+            "script_architecture"
+          ]
+        },
+        {
+          "id": "flow-image-runner#04",
+          "file": "SKILL.md",
+          "leaf": "Step 1：环境、认证、0 积分与单飞锁体检（`doctor`）",
+          "bytes": 779,
+          "anchors": [
+            "doctor"
+          ]
+        },
+        {
+          "id": "flow-image-runner#05",
+          "file": "SKILL.md",
+          "leaf": "Step 2：加载适配器、静态校验与分波规划（`plan` + `--dry-run`）",
+          "bytes": 1524,
+          "anchors": [
+            "plan_and_dry_run"
+          ]
+        },
+        {
+          "id": "flow-image-runner#06",
+          "file": "SKILL.md",
+          "leaf": "Step 3：热会话串行生图（默认 `4x`）+ Stage 2A 去重坏图检查（`run`）",
+          "bytes": 2155,
+          "anchors": [
+            "run_4x"
+          ]
+        },
+        {
+          "id": "flow-image-runner#07",
+          "file": "SKILL.md",
+          "leaf": "Step 4：Stage 2B 接触表质检与 1K 定稿写回（`qc-prep`）",
+          "bytes": 1495,
+          "anchors": [
+            "qc_prep"
+          ]
+        },
+        {
+          "id": "flow-image-runner#08",
+          "file": "SKILL.md",
+          "leaf": "三、核心参数速查表（V2 默认值）",
+          "bytes": 3170,
+          "anchors": [
+            "cli_params"
+          ]
+        },
+        {
+          "id": "flow-image-runner#09",
+          "file": "SKILL.md",
+          "leaf": "四、定时自动分波模板（推荐配合 `/schedule`）",
+          "bytes": 1063,
+          "anchors": [
+            "schedule_wave"
+          ]
+        },
+        {
+          "id": "flow-image-runner#10",
+          "file": "SKILL.md",
+          "leaf": "五、退出码与故障排查速查表（V2 遇错停机表）",
+          "bytes": 4094,
+          "anchors": [
+            "exit_codes"
+          ]
+        }
+      ],
+      "sha16": "7d99d30d97288781"
+    },
+    "flow-music-bgm": {
+      "id": "flow-music-bgm",
+      "scope": "workspace",
+      "domain": "media-runners",
+      "layer": "L3",
+      "status": "active",
+      "summary": "生视频后自动 BGM 配乐（fmusic/Lyria 3.5）：产出 48kHz WAV、4 轨 Stems 与达芬奇混音清单",
+      "triggers": [
+        "生成BGM",
+        "生视频后配乐",
+        "做配乐",
+        "Flow Music配乐",
+        "自动配乐",
+        "给这一集配乐",
+        "批量生成BGM",
+        "出分轨BGM",
+        "flow-music-bgm",
+        "用fmusic生成"
+      ],
+      "inputs": [
+        "中间文件/在制工作区/{ep}/原始生成视频/segment_*.mp4",
+        "分集/{ep}/{ep}_视频提示词.md"
+      ],
+      "outputs": [
+        "分集/{ep}/bgm/*.wav",
+        "分集/{ep}/bgm/bgm_manifest.md"
+      ],
+      "cli_entry": "",
+      "state_in": [],
+      "state_out": [],
+      "hard_dep": [],
+      "soft_ref": [
+        "video-recreation-p4"
+      ],
+      "flow_next": [],
+      "policy_lock": [],
+      "anchors": [
+        "bgm_manifest",
+        "davinci_mix_ref",
+        "fmusic_cli",
+        "redlines",
+        "serial_generate"
+      ],
+      "chunk_count": 15,
+      "toc_preview": [
+        {
+          "id": "flow-music-bgm#01",
+          "file": "SKILL.md",
+          "leaf": "(开头)",
+          "bytes": 358,
+          "anchors": []
+        },
+        {
+          "id": "flow-music-bgm#02",
+          "file": "SKILL.md",
+          "leaf": "`flow-music-bgm` — 生视频后自动 BGM 配乐工作流（独立 Skill · CLI 脚本优先版）",
+          "bytes": 824,
+          "anchors": []
+        },
+        {
+          "id": "flow-music-bgm#03",
+          "file": "SKILL.md",
+          "leaf": "核心红线与风控铁律（执行前必读）",
+          "bytes": 3079,
+          "anchors": [
+            "redlines"
+          ]
+        },
+        {
+          "id": "flow-music-bgm#04",
+          "file": "SKILL.md",
+          "leaf": "本机 `fmusic` 已验证命令速查（`flowmusic-cli 0.2.0`）",
+          "bytes": 1815,
+          "anchors": [
+            "fmusic_cli"
+          ]
+        },
+        {
+          "id": "flow-music-bgm#05",
+          "file": "SKILL.md",
+          "leaf": "Step 1：盘点生视频后素材与真实时间轴",
+          "bytes": 1063,
+          "anchors": []
+        },
+        {
+          "id": "flow-music-bgm#06",
+          "file": "SKILL.md",
+          "leaf": "Step 2：落盘配乐表 `bgm_cues.json` 与纯器乐提示词",
+          "bytes": 1103,
+          "anchors": []
+        },
+        {
+          "id": "flow-music-bgm#07",
+          "file": "SKILL.md",
+          "leaf": "Step 3：认证检查与串行生成（CLI 优先 / Browser 兜底）",
+          "bytes": 1772,
+          "anchors": [
+            "serial_generate"
+          ]
+        },
+        {
+          "id": "flow-music-bgm#08",
+          "file": "SKILL.md",
+          "leaf": "Step 4：音轨体检、按需精剪与音画试听预览",
+          "bytes": 962,
+          "anchors": []
+        },
+        {
+          "id": "flow-music-bgm#09",
+          "file": "SKILL.md",
+          "leaf": "Step 5：输出 `bgm_manifest.md`（达芬奇成片混音交接单）",
+          "bytes": 969,
+          "anchors": [
+            "bgm_manifest"
+          ]
+        },
+        {
+          "id": "flow-music-bgm#10",
+          "file": "references/prompt_templates.md",
+          "leaf": "Flow Music（Lyria 3 / 3.5）常用视频 BGM 提示词模板库",
+          "bytes": 275,
+          "anchors": []
+        },
+        {
+          "id": "flow-music-bgm#11",
+          "file": "references/prompt_templates.md",
+          "leaf": "1. 悬疑 / 反转短剧（Suspense & Plot Twist）",
+          "bytes": 734,
+          "anchors": []
+        },
+        {
+          "id": "flow-music-bgm#12",
+          "file": "references/prompt_templates.md",
+          "leaf": "2. 少儿科普 / 轻松动画（Kids Science & Playful Animation）",
+          "bytes": 725,
+          "anchors": []
+        }
+      ],
+      "sha16": "96c3f9712c68e3f7"
+    },
+    "flow-video-runner": {
+      "id": "flow-video-runner",
+      "scope": "workspace",
+      "domain": "media-runners",
+      "layer": "L3",
+      "status": "active",
+      "summary": "Google Flow 防限流单飞锁分波生视频执行器（跨业务线解耦契约 flow-video.yaml：720p 定稿 + ≤10s 0 积分 1080p 超分）",
+      "triggers": [
+        "P4-0",
+        "Veo/Omni生视频",
+        "Flow生视频",
+        "Flow自动出片",
+        "Flow分波生视频",
+        "第四棒生视频",
+        "flow-video-runner"
+      ],
+      "inputs": [
+        "flow_video_job.json（解耦统一契约）",
+        "中间文件/原片分析/{ep}/cuts.csv",
+        "分集提示词与定稿首尾帧"
+      ],
+      "outputs": [
+        "中间文件/在制工作区/{ep}/原始生成视频/segment_*.mp4"
+      ],
+      "cli_entry": "python .agents/skills/video-recreation/scripts/flow_runner.py",
+      "state_in": [],
+      "state_out": [],
+      "hard_dep": [],
+      "soft_ref": [],
+      "flow_next": [],
+      "policy_lock": [],
+      "anchors": [
+        "cli_params",
+        "exit_codes",
+        "handoff_p4a",
+        "plan_and_dry_run",
+        "project_setup",
+        "redlines",
+        "troubleshooting",
+        "upscale_1080p",
+        "wave_run"
+      ],
+      "chunk_count": 14,
+      "toc_preview": [
+        {
+          "id": "flow-video-runner#01",
+          "file": "SKILL.md",
+          "leaf": "(开头)",
+          "bytes": 298,
+          "anchors": []
+        },
+        {
+          "id": "flow-video-runner#02",
+          "file": "SKILL.md",
+          "leaf": "Google Flow 分断防限流自动生视频（`P4-0` · V2 循证版）",
+          "bytes": 6452,
+          "anchors": [
+            "redlines"
+          ]
+        },
+        {
+          "id": "flow-video-runner#03",
+          "file": "SKILL.md",
+          "leaf": "一、前置要求（首次 1 次，之后 Cookie 持久化复用）",
+          "bytes": 2401,
+          "anchors": []
+        },
+        {
+          "id": "flow-video-runner#04",
+          "file": "SKILL.md",
+          "leaf": "Step 2：多 Project 台账初始化与「纯英文中性代号人物卡」建档（`sync-index` / `regist",
+          "bytes": 2363,
+          "anchors": [
+            "project_setup"
+          ]
+        },
+        {
+          "id": "flow-video-runner#05",
+          "file": "SKILL.md",
+          "leaf": "Step 3：校验 V4.7 规则、生成分波落盘计划与干跑核对（`plan` + `--dry-run`）",
+          "bytes": 2725,
+          "anchors": [
+            "plan_and_dry_run"
+          ]
+        },
+        {
+          "id": "flow-video-runner#06",
+          "file": "SKILL.md",
+          "leaf": "Step 4：单段冒烟 → 逐波分断式生视频（`run`）",
+          "bytes": 3419,
+          "anchors": [
+            "wave_run"
+          ]
+        },
+        {
+          "id": "flow-video-runner#07",
+          "file": "SKILL.md",
+          "leaf": "Step 5：先 720p 代理时间线验片定稿 → 再选段 0 积分 `1080p` 替换（`upscale`）",
+          "bytes": 1918,
+          "anchors": [
+            "upscale_1080p"
+          ]
+        },
+        {
+          "id": "flow-video-runner#08",
+          "file": "SKILL.md",
+          "leaf": "三、退出码速查与 V2 遇错停机红线（详情见参考卡）",
+          "bytes": 2607,
+          "anchors": [
+            "exit_codes"
+          ]
+        },
+        {
+          "id": "flow-video-runner#09",
+          "file": "SKILL.md",
+          "leaf": "四、回盘验收与交接 `P4A`",
+          "bytes": 1375,
+          "anchors": [
+            "handoff_p4a"
+          ]
+        },
+        {
+          "id": "flow-video-runner#10",
+          "file": "references/cli-and-troubleshooting.md",
+          "leaf": "`flow-video-runner` 参数速查、Cookie 保活与排障参考卡（V2 循证版）",
+          "bytes": 206,
+          "anchors": []
+        },
+        {
+          "id": "flow-video-runner#11",
+          "file": "references/cli-and-troubleshooting.md",
+          "leaf": "1. 公共脚本与落盘清单",
+          "bytes": 2370,
+          "anchors": []
+        },
+        {
+          "id": "flow-video-runner#12",
+          "file": "references/cli-and-troubleshooting.md",
+          "leaf": "2. 常用 CLI 调节参数（V2 锁死默认 · 全区间随机抖动）",
+          "bytes": 5231,
+          "anchors": [
+            "cli_params"
+          ]
+        }
+      ],
+      "sha16": "81885b96e29ddc98"
+    },
+    "h3-chupian": {
+      "id": "h3-chupian",
+      "scope": "workspace",
+      "domain": "anime",
+      "layer": "L3",
+      "status": "active",
+      "summary": "故事板+人物图转 MiniMax-H3 Colab 无损 BF16 视听直出与抽帧质检",
+      "triggers": [
+        "h3出片",
+        "H3出片",
+        "用H3生视频",
+        "故事板H3出片",
+        "MiniMax-H3出片"
+      ],
+      "inputs": [
+        "故事板 PNG",
+        "角色参考图",
+        "H3 manifest/提示词"
+      ],
+      "outputs": [
+        "H3 无损片段 MP4",
+        "抽帧质检图"
+      ],
+      "cli_entry": "",
+      "state_in": [],
+      "state_out": [],
+      "hard_dep": [],
+      "soft_ref": [
+        "colab-ssh-rclone"
+      ],
+      "flow_next": [],
+      "policy_lock": [
+        "ADR-0011"
+      ],
+      "anchors": [
+        "colab_run",
+        "redlines"
+      ],
+      "chunk_count": 16,
+      "toc_preview": [
+        {
+          "id": "h3-chupian#01",
+          "file": "SKILL.md",
+          "leaf": "(开头)",
+          "bytes": 225,
+          "anchors": []
+        },
+        {
+          "id": "h3-chupian#02",
+          "file": "SKILL.md",
+          "leaf": "h3出片（MiniMax-H3 Colab 视听一体出片工作流）",
+          "bytes": 638,
+          "anchors": []
+        },
+        {
+          "id": "h3-chupian#03",
+          "file": "SKILL.md",
+          "leaf": "0. 绝对红线",
+          "bytes": 2913,
+          "anchors": [
+            "redlines"
+          ]
+        },
+        {
+          "id": "h3-chupian#04",
+          "file": "SKILL.md",
+          "leaf": "第 1 步：收料与核查",
+          "bytes": 766,
+          "anchors": []
+        },
+        {
+          "id": "h3-chupian#05",
+          "file": "SKILL.md",
+          "leaf": "第 2 步：转换为 MiniMax-H3 专用提示词",
+          "bytes": 934,
+          "anchors": []
+        },
+        {
+          "id": "h3-chupian#06",
+          "file": "SKILL.md",
+          "leaf": "第 3 步：打包生成 H3 任务单并硬校验",
+          "bytes": 1550,
+          "anchors": []
+        },
+        {
+          "id": "h3-chupian#07",
+          "file": "SKILL.md",
+          "leaf": "第 4 步：启动 Colab GPU 无损出片（含自动缓存与强关机）",
+          "bytes": 2059,
+          "anchors": [
+            "colab_run"
+          ]
+        },
+        {
+          "id": "h3-chupian#08",
+          "file": "SKILL.md",
+          "leaf": "第 5 步：抽帧视觉质检与交付/迭代",
+          "bytes": 1089,
+          "anchors": []
+        },
+        {
+          "id": "h3-chupian#09",
+          "file": "SKILL.md",
+          "leaf": "3. 附带资源一览",
+          "bytes": 1255,
+          "anchors": []
+        },
+        {
+          "id": "h3-chupian#10",
+          "file": "references/h3-prompt-conversion.md",
+          "leaf": "MiniMax-H3 (`ref2va`) 专用提示词转换与少儿动漫出片指南",
+          "bytes": 878,
+          "anchors": []
+        },
+        {
+          "id": "h3-chupian#11",
+          "file": "references/h3-prompt-conversion.md",
+          "leaf": "推荐排位顺序",
+          "bytes": 654,
+          "anchors": []
+        },
+        {
+          "id": "h3-chupian#12",
+          "file": "references/h3-prompt-conversion.md",
+          "leaf": "2. 故事板防污染与镜头推进写法（4 格核心）",
+          "bytes": 1287,
+          "anchors": []
+        }
+      ],
+      "sha16": "f112c8362775566e"
+    },
+    "handoff": {
+      "id": "handoff",
+      "scope": "global",
+      "domain": "infra",
+      "layer": "L2",
+      "status": "active",
+      "summary": "快捷换窗落盘收口：外化进度/硬约束/产物路径并生成 /resume 接力口令",
+      "triggers": [
+        "换窗落盘",
+        "存盘换窗",
+        "生成交接单"
+      ],
+      "inputs": [
+        "当前会话进度与硬约束"
+      ],
+      "outputs": [
+        ".agent-tasks/<slug>/handoff.md",
+        "新窗接力口令"
+      ],
+      "cli_entry": "",
+      "state_in": [],
+      "state_out": [],
+      "hard_dep": [
+        "long-task-continuity"
+      ],
+      "soft_ref": [],
+      "flow_next": [
+        {
+          "target": "resume",
+          "artifacts": [
+            ".agent-tasks/<slug>/handoff.md"
+          ],
+          "handoff_contract": "governance/contracts/infra-hooks.yaml#handoff_to_resume"
+        }
+      ],
+      "policy_lock": [],
+      "anchors": [],
+      "chunk_count": 2,
+      "toc_preview": [
+        {
+          "id": "handoff#01",
+          "file": "SKILL.md",
+          "leaf": "(开头)",
+          "bytes": 444,
+          "anchors": []
+        },
+        {
+          "id": "handoff#02",
+          "file": "SKILL.md",
+          "leaf": "执行步骤（极简快收口，严禁节外生枝）",
+          "bytes": 2234,
+          "anchors": []
+        }
+      ],
+      "sha16": "7b41cb56f9c024b2"
+    },
+    "image-style-reference": {
+      "id": "image-style-reference",
+      "scope": "workspace",
+      "domain": "reference",
+      "layer": "L4",
+      "status": "active",
+      "summary": "本地画风参考库（S001-S144，只加不改，禁反向依赖上层）",
+      "triggers": [],
+      "inputs": [
+        "画风编号或风格关键词"
+      ],
+      "outputs": [
+        "对应画风视觉参考与描述"
+      ],
+      "cli_entry": "",
+      "state_in": [],
+      "state_out": [],
+      "hard_dep": [],
+      "soft_ref": [],
+      "flow_next": [],
+      "policy_lock": [],
+      "anchors": [
+        "style_tiers"
+      ],
+      "chunk_count": 6,
+      "toc_preview": [
+        {
+          "id": "image-style-reference#01",
+          "file": "SKILL.md",
+          "leaf": "(开头)",
+          "bytes": 503,
+          "anchors": []
+        },
+        {
+          "id": "image-style-reference#02",
+          "file": "SKILL.md",
+          "leaf": "两层工业分层架构",
+          "bytes": 4901,
+          "anchors": [
+            "style_tiers"
+          ]
+        },
+        {
+          "id": "image-style-reference#03",
+          "file": "SKILL.md",
+          "leaf": "商业画风全集 · 2026-11-01 更新",
+          "bytes": 1192,
+          "anchors": []
+        },
+        {
+          "id": "image-style-reference#04",
+          "file": "references/index.md",
+          "leaf": "画风与画法索引（工业级两层架构）",
+          "bytes": 658,
+          "anchors": []
+        },
+        {
+          "id": "image-style-reference#05",
+          "file": "references/index.md",
+          "leaf": "🌟 第一梯队：成熟商业化风格库（主推生产 · 共 77 套完整五维画法）",
+          "bytes": 17368,
+          "anchors": []
+        },
+        {
+          "id": "image-style-reference#06",
+          "file": "references/index.md",
+          "leaf": "📖 第二梯队：一般参考风格库（共 68 套 · 早期单画风概念，仅供对照）",
+          "bytes": 6593,
+          "anchors": []
+        }
+      ],
+      "sha16": "bb52233b3db7a60a"
+    },
+    "kids-science-script": {
+      "id": "kids-science-script",
+      "scope": "workspace",
+      "domain": "kids-science",
+      "layer": "L3",
+      "status": "active",
+      "summary": "7-10 岁少儿 3 分钟(12x15s)互动科普动画编剧与一致性审计",
+      "triggers": [
+        "写少儿科普剧本",
+        "儿童科学短剧",
+        "15秒分段剧本",
+        "12段剧本",
+        "改一集剧本",
+        "同步重建剧本总稿"
+      ],
+      "inputs": [
+        "科普主题或单集修改需求"
+      ],
+      "outputs": [
+        "00_项目策划与设定总纲.md",
+        "分卷剧本与完整合集_N集剧本总稿.md"
+      ],
+      "cli_entry": "python ~/.gemini/config/skills/kids-science-script/scripts/audit_and_sync.py",
+      "state_in": [],
+      "state_out": [],
+      "hard_dep": [],
+      "soft_ref": [
+        "anime-s1-script"
+      ],
+      "flow_next": [],
+      "policy_lock": [],
+      "anchors": [
+        "audit_sync",
+        "redlines"
+      ],
+      "chunk_count": 34,
+      "toc_preview": [
+        {
+          "id": "kids-science-script#01",
+          "file": "SKILL.md",
+          "leaf": "(开头)",
+          "bytes": 279,
+          "anchors": []
+        },
+        {
+          "id": "kids-science-script#02",
+          "file": "SKILL.md",
+          "leaf": "少儿互动科普短剧剧本创作规范（12 段 × 15 秒标准）",
+          "bytes": 725,
+          "anchors": []
+        },
+        {
+          "id": "kids-science-script#03",
+          "file": "SKILL.md",
+          "leaf": "0. 开工前必守的 7 条红线",
+          "bytes": 3601,
+          "anchors": [
+            "redlines"
+          ]
+        },
+        {
+          "id": "kids-science-script#04",
+          "file": "SKILL.md",
+          "leaf": "1. 标准文件组织结构",
+          "bytes": 786,
+          "anchors": []
+        },
+        {
+          "id": "kids-science-script#05",
+          "file": "SKILL.md",
+          "leaf": "流程 A：从零策划一部新系列（立项与建总纲）",
+          "bytes": 936,
+          "anchors": []
+        },
+        {
+          "id": "kids-science-script#06",
+          "file": "SKILL.md",
+          "leaf": "流程 B：撰写新集或续写新季（12 × 15s 分段编剧）",
+          "bytes": 1446,
+          "anchors": []
+        },
+        {
+          "id": "kids-science-script#07",
+          "file": "SKILL.md",
+          "leaf": "流程 C：修改单集 / 换题重写 / 外部改稿后的检查与统一",
+          "bytes": 876,
+          "anchors": []
+        },
+        {
+          "id": "kids-science-script#08",
+          "file": "SKILL.md",
+          "leaf": "流程 D：收口、同步总稿与自动化验证",
+          "bytes": 1664,
+          "anchors": [
+            "audit_sync"
+          ]
+        },
+        {
+          "id": "kids-science-script#09",
+          "file": "SKILL.md",
+          "leaf": "3. 进阶参考与模板索引",
+          "bytes": 834,
+          "anchors": []
+        },
+        {
+          "id": "kids-science-script#10",
+          "file": "references/01-series-bible-and-cast.md",
+          "leaf": "01｜总策划设定、选题标准与角色/吉祥物锚点规范",
+          "bytes": 139,
+          "anchors": []
+        },
+        {
+          "id": "kids-science-script#11",
+          "file": "references/01-series-bible-and-cast.md",
+          "leaf": "1.1 认知适配原则：看得见、摸得着、1 分钟可复现",
+          "bytes": 1153,
+          "anchors": []
+        },
+        {
+          "id": "kids-science-script#12",
+          "file": "references/01-series-bible-and-cast.md",
+          "leaf": "1.2 亚洲生活场景库",
+          "bytes": 1198,
+          "anchors": []
+        }
+      ],
+      "sha16": "30a721f360904775"
+    },
+    "libtv-video-runner": {
+      "id": "libtv-video-runner",
+      "scope": "workspace",
+      "domain": "media-runners",
+      "layer": "L3",
+      "status": "active",
+      "summary": "LibTV MCP 与剧集批量出片执行器：画布 0 积分暂存、槽位装配与 JSONL 断点续跑",
+      "triggers": [
+        "LibTV生视频",
+        "LibTV生图",
+        "libtv出片",
+        "LibTV批量生视频",
+        "LibTV剧集出片",
+        "LibTV画布暂存",
+        "第三棒LibTV",
+        "libtv-video-runner"
+      ],
+      "inputs": [
+        "第三棒投喂总表与定稿关键帧"
+      ],
+      "outputs": [
+        "LibTV 画布节点或原始生成视频 MP4"
+      ],
+      "cli_entry": "",
+      "state_in": [],
+      "state_out": [],
+      "hard_dep": [],
+      "soft_ref": [],
+      "flow_next": [],
+      "policy_lock": [],
+      "anchors": [
+        "download",
+        "generate",
+        "params",
+        "redlines",
+        "upload"
+      ],
+      "chunk_count": 8,
+      "toc_preview": [
+        {
+          "id": "libtv-video-runner#01",
+          "file": "SKILL.md",
+          "leaf": "(开头)",
+          "bytes": 331,
+          "anchors": []
+        },
+        {
+          "id": "libtv-video-runner#02",
+          "file": "SKILL.md",
+          "leaf": "LibTV 视频/图像生成与剧集批量出片（`libtv-video-runner`）",
+          "bytes": 1647,
+          "anchors": [
+            "redlines"
+          ]
+        },
+        {
+          "id": "libtv-video-runner#03",
+          "file": "SKILL.md",
+          "leaf": "1. MCP 工具清单（`tools/libtv_mcp/server.py`）",
+          "bytes": 3098,
+          "anchors": [
+            "params",
+            "upload"
+          ]
+        },
+        {
+          "id": "libtv-video-runner#04",
+          "file": "SKILL.md",
+          "leaf": "模式 A：无缝承接视频复刻 V4.7 第三棒（即梦生视频之后 · 推荐）",
+          "bytes": 1541,
+          "anchors": []
+        },
+        {
+          "id": "libtv-video-runner#05",
+          "file": "SKILL.md",
+          "leaf": "模式 B：独立标准化集目录（`--episode-dir`）",
+          "bytes": 1387,
+          "anchors": [
+            "generate",
+            "download"
+          ]
+        },
+        {
+          "id": "libtv-video-runner#06",
+          "file": "SKILL.md",
+          "leaf": "4. CLI 退出码与 JSONL 断点字段约定",
+          "bytes": 1469,
+          "anchors": []
+        },
+        {
+          "id": "libtv-video-runner#07",
+          "file": "SKILL.md",
+          "leaf": "四、实测跨模型避坑速查（Schema 动态校验已自动覆盖主要映射）",
+          "bytes": 1404,
+          "anchors": []
+        },
+        {
+          "id": "libtv-video-runner#08",
+          "file": "SKILL.md",
+          "leaf": "五、标准化剧集资产目录约定与门禁说明",
+          "bytes": 1809,
+          "anchors": []
+        }
+      ],
+      "sha16": "66985852adec9aff"
+    },
+    "long-task-continuity": {
+      "id": "long-task-continuity",
+      "scope": "global",
+      "domain": "infra",
+      "layer": "L2",
+      "status": "active",
+      "summary": "长任务防断流、.agent-tasks/<slug>/ 四文件状态外化与 5-Question 断点续跑规范",
+      "triggers": [
+        "长任务",
+        "防断流",
+        "断点续跑",
+        "继续刚才的任务",
+        "接力",
+        "保存进度",
+        "pwf"
+      ],
+      "inputs": [
+        "多阶段或批量长任务"
+      ],
+      "outputs": [
+        ".agent-tasks/<slug>/{task_plan,findings,progress,handoff}.md"
+      ],
+      "cli_entry": "",
+      "state_in": [],
+      "state_out": [],
+      "hard_dep": [
+        "handoff",
+        "resume"
+      ],
+      "soft_ref": [],
+      "flow_next": [],
+      "policy_lock": [],
+      "anchors": [],
+      "chunk_count": 16,
+      "toc_preview": [
+        {
+          "id": "long-task-continuity#01",
+          "file": "SKILL.md",
+          "leaf": "(开头)",
+          "bytes": 858,
+          "anchors": []
+        },
+        {
+          "id": "long-task-continuity#02",
+          "file": "SKILL.md",
+          "leaf": "0. 适用边界与目录约定",
+          "bytes": 880,
+          "anchors": []
+        },
+        {
+          "id": "long-task-continuity#03",
+          "file": "SKILL.md",
+          "leaf": "1. 四文件外化工作记忆（三件套 + 交接棒）",
+          "bytes": 1146,
+          "anchors": []
+        },
+        {
+          "id": "long-task-continuity#04",
+          "file": "SKILL.md",
+          "leaf": "2. 源自 `planning-with-files` 的七大核心铁律",
+          "bytes": 1873,
+          "anchors": []
+        },
+        {
+          "id": "long-task-continuity#05",
+          "file": "SKILL.md",
+          "leaf": "3. AGY 专属防断流七大强化纪律（含程序门禁与三级分工）",
+          "bytes": 4360,
+          "anchors": []
+        },
+        {
+          "id": "long-task-continuity#06",
+          "file": "SKILL.md",
+          "leaf": "4. 断流 / 换窗后的 5-Question 零失忆续跑协议",
+          "bytes": 1362,
+          "anchors": []
+        },
+        {
+          "id": "long-task-continuity#07",
+          "file": "ATTRIBUTION.md",
+          "leaf": "Attribution & Adaptation Notes",
+          "bytes": 564,
+          "anchors": []
+        },
+        {
+          "id": "long-task-continuity#08",
+          "file": "ATTRIBUTION.md",
+          "leaf": "Adaptations for Google Antigravity (AGY)",
+          "bytes": 1616,
+          "anchors": []
+        },
+        {
+          "id": "long-task-continuity#09",
+          "file": "references/agy-disconnect-playbook.md",
+          "leaf": "Antigravity (AGY) 长任务断流排错与批处理续跑速查",
+          "bytes": 244,
+          "anchors": []
+        },
+        {
+          "id": "long-task-continuity#10",
+          "file": "references/agy-disconnect-playbook.md",
+          "leaf": "1. 本地代理与网络层（国内环境头号诱因）",
+          "bytes": 1438,
+          "anchors": []
+        },
+        {
+          "id": "long-task-continuity#11",
+          "file": "references/agy-disconnect-playbook.md",
+          "leaf": "2. 上下文、MCP 与特定仓库踩坑排查",
+          "bytes": 1036,
+          "anchors": []
+        },
+        {
+          "id": "long-task-continuity#12",
+          "file": "references/agy-disconnect-playbook.md",
+          "leaf": "3. 大批次任务代码化断点续跑模板（`≥ 8` 项必用）",
+          "bytes": 1412,
+          "anchors": []
+        }
+      ],
+      "sha16": "d04c84078b037f28"
+    },
+    "resume": {
+      "id": "resume",
+      "scope": "global",
+      "domain": "infra",
+      "layer": "L2",
+      "status": "active",
+      "summary": "快捷新窗接力续跑：读磁盘 handoff/task_plan 并经 5-Question 核验后无缝续跑",
+      "triggers": [
+        "新窗接力",
+        "接力旧任务",
+        "从断点继续"
+      ],
+      "inputs": [
+        ".agent-tasks/<slug>/handoff.md"
+      ],
+      "outputs": [
+        "核验通过的续跑状态"
+      ],
+      "cli_entry": "",
+      "state_in": [],
+      "state_out": [],
+      "hard_dep": [
+        "long-task-continuity"
+      ],
+      "soft_ref": [],
+      "flow_next": [],
+      "policy_lock": [],
+      "anchors": [],
+      "chunk_count": 4,
+      "toc_preview": [
+        {
+          "id": "resume#01",
+          "file": "SKILL.md",
+          "leaf": "(开头)",
+          "bytes": 540,
+          "anchors": []
+        },
+        {
+          "id": "resume#02",
+          "file": "SKILL.md",
+          "leaf": "1. 定位交接档案",
+          "bytes": 1229,
+          "anchors": []
+        },
+        {
+          "id": "resume#03",
+          "file": "SKILL.md",
+          "leaf": "3. 派发 `research` 子代理核验磁盘现状（开工即外包、防失真）",
+          "bytes": 798,
+          "anchors": []
+        },
+        {
+          "id": "resume#04",
+          "file": "SKILL.md",
+          "leaf": "4. 主控 5-Question 零失忆核验 & 无缝续跑",
+          "bytes": 816,
+          "anchors": []
+        }
+      ],
+      "sha16": "3090aa608b043e5a"
+    },
+    "sop-add-skill": {
+      "id": "sop-add-skill",
+      "scope": "workspace",
+      "domain": "infra",
+      "layer": "L2",
+      "status": "active",
+      "summary": "SOP 新增 Skill 登记、冲突预检与发布流程卡（已升级衔接 skillctl new-skill / check）",
+      "triggers": [
+        "add skill",
+        "接入新Skill",
+        "新增Skill到SOP",
+        "接入复刻skill",
+        "把XX加入SOP",
+        "登记新Skill",
+        "sop-add-skill"
+      ],
+      "inputs": [
+        "新 Skill 目录或接入申请"
+      ],
+      "outputs": [
+        "更新 registry.yaml 并通过 C01-C22 冲突检测"
+      ],
+      "cli_entry": "",
+      "state_in": [],
+      "state_out": [],
+      "hard_dep": [
+        "video-recreation"
+      ],
+      "soft_ref": [],
+      "flow_next": [],
+      "policy_lock": [],
+      "anchors": [],
+      "chunk_count": 3,
+      "toc_preview": [
+        {
+          "id": "sop-add-skill#01",
+          "file": "SKILL.md",
+          "leaf": "(开头)",
+          "bytes": 1025,
+          "anchors": []
+        },
+        {
+          "id": "sop-add-skill#02",
+          "file": "SKILL.md",
+          "leaf": "1. 向用户确认接入参数（一次问齐，用 ask_question；不得自行臆造）",
+          "bytes": 951,
+          "anchors": []
+        },
+        {
+          "id": "sop-add-skill#03",
+          "file": "SKILL.md",
+          "leaf": "2. 执行步骤（每步有门禁，失败即停并上报原文）",
+          "bytes": 2267,
+          "anchors": []
+        }
+      ],
+      "sha16": "5e5fa78979a63070"
+    },
+    "swarm-dispatch": {
+      "id": "swarm-dispatch",
+      "scope": "global",
+      "domain": "infra",
+      "layer": "L2",
+      "status": "active",
+      "summary": "主窗 Neon High 协调 + 蜂群分工（Hydrogen 执行/检索 + Neon 审图）并行规范",
+      "triggers": [
+        "开蜂群",
+        "派工人",
+        "swarm派工",
+        "让别的模型干活",
+        "swarm-dispatch"
+      ],
+      "inputs": [
+        "大规模并行非后端任务、批量审图或超长文件生成"
+      ],
+      "outputs": [
+        "汇总验收后的多工兵并行产物"
+      ],
+      "cli_entry": "",
+      "state_in": [],
+      "state_out": [],
+      "hard_dep": [],
+      "soft_ref": [],
+      "flow_next": [],
+      "policy_lock": [
+        "ADR-0006"
+      ],
+      "anchors": [],
+      "chunk_count": 4,
+      "toc_preview": [
+        {
+          "id": "swarm-dispatch#01",
+          "file": "SKILL.md",
+          "leaf": "(开头)",
+          "bytes": 728,
+          "anchors": []
+        },
+        {
+          "id": "swarm-dispatch#02",
+          "file": "SKILL.md",
+          "leaf": "1. 什么时候开蜂群 / 什么时候不开",
+          "bytes": 814,
+          "anchors": []
+        },
+        {
+          "id": "swarm-dispatch#03",
+          "file": "SKILL.md",
+          "leaf": "2. 岗位与模型（写死，不用别名）",
+          "bytes": 760,
+          "anchors": []
+        },
+        {
+          "id": "swarm-dispatch#04",
+          "file": "SKILL.md",
+          "leaf": "3. 标准流程与 Brief 模板",
+          "bytes": 1105,
+          "anchors": []
+        }
+      ],
+      "sha16": "af4e18099d3e2da3"
+    },
+    "video-prompt-writer": {
+      "id": "video-prompt-writer",
+      "scope": "workspace",
+      "domain": "video-recreation",
+      "layer": "L3",
+      "status": "active",
+      "summary": "P1 执笔规范：导演脚本、双轨视频提示词及分镜/台词/字幕三表格式定义",
+      "triggers": [],
+      "inputs": [
+        "P1 导演圣经与微场次分镜"
+      ],
+      "outputs": [
+        "合规双轨提示词与三表格式"
+      ],
+      "cli_entry": "",
+      "state_in": [],
+      "state_out": [],
+      "hard_dep": [
+        "character-scene-style"
+      ],
+      "soft_ref": [],
+      "flow_next": [],
+      "policy_lock": [],
+      "anchors": [
+        "dual_track_prompts",
+        "writing_rules"
+      ],
+      "chunk_count": 19,
+      "toc_preview": [
+        {
+          "id": "video-prompt-writer#01",
+          "file": "SKILL.md",
+          "leaf": "(开头)",
+          "bytes": 231,
+          "anchors": []
+        },
+        {
+          "id": "video-prompt-writer#02",
+          "file": "SKILL.md",
+          "leaf": "Video Prompt Writer（V4.7 第一棒执笔专项规范）",
+          "bytes": 880,
+          "anchors": []
+        },
+        {
+          "id": "video-prompt-writer#03",
+          "file": "SKILL.md",
+          "leaf": "1. 必出《`分集/第NN集/第NN集_剧本故事梗概与逐镜导演脚本.md`》（纳入正式集九项）",
+          "bytes": 1264,
+          "anchors": []
+        },
+        {
+          "id": "video-prompt-writer#04",
+          "file": "SKILL.md",
+          "leaf": "2. 双轨视频提示词强制分流制（零占位符一步写死画风母词与人物造型）",
+          "bytes": 4757,
+          "anchors": [
+            "dual_track_prompts"
+          ]
+        },
+        {
+          "id": "video-prompt-writer#05",
+          "file": "SKILL.md",
+          "leaf": "3. 三表标准导出（分镜头脚本 + 台词生成表 + 字幕时间轴）",
+          "bytes": 1098,
+          "anchors": []
+        },
+        {
+          "id": "video-prompt-writer#06",
+          "file": "SKILL.md",
+          "leaf": "二、执行准则：改名、转场运镜、原片双层解构与交付同步",
+          "bytes": 1845,
+          "anchors": [
+            "writing_rules"
+          ]
+        },
+        {
+          "id": "video-prompt-writer#07",
+          "file": "references/output-format.md",
+          "leaf": "旧六字段格式兼容附录",
+          "bytes": 2038,
+          "anchors": []
+        },
+        {
+          "id": "video-prompt-writer#08",
+          "file": "references/output-format.md",
+          "leaf": "写作规则",
+          "bytes": 1702,
+          "anchors": []
+        },
+        {
+          "id": "video-prompt-writer#09",
+          "file": "references/storyboard-script.md",
+          "leaf": "切分视频后生成分镜头脚本",
+          "bytes": 367,
+          "anchors": []
+        },
+        {
+          "id": "video-prompt-writer#10",
+          "file": "references/storyboard-script.md",
+          "leaf": "触发与顺序",
+          "bytes": 3439,
+          "anchors": []
+        },
+        {
+          "id": "video-prompt-writer#11",
+          "file": "references/storyboard-script.md",
+          "leaf": "从切分段还原镜头",
+          "bytes": 1342,
+          "anchors": []
+        },
+        {
+          "id": "video-prompt-writer#12",
+          "file": "references/storyboard-script.md",
+          "leaf": "模板与字段映射",
+          "bytes": 3662,
+          "anchors": []
+        }
+      ],
+      "sha16": "b802b5b46ee3ad35"
+    },
+    "video-recreation": {
+      "id": "video-recreation",
+      "scope": "workspace",
+      "domain": "video-recreation",
+      "layer": "L2",
+      "status": "active",
+      "summary": "视频复刻总控路由器与公共 scripts/ 宿主（按 phase-status 分发各棒，零跨棒通读）",
+      "triggers": [
+        "视频复刻",
+        "复刻主控",
+        "主控开跑"
+      ],
+      "inputs": [
+        "projects/<项目> 目录",
+        "用户棒次或复刻口令"
+      ],
+      "outputs": [
+        "phase-status 路由判定与单棒派单"
+      ],
+      "cli_entry": "python .agents/skills/video-recreation/scripts/batch_ops.py phase-status",
+      "state_in": [],
+      "state_out": [],
+      "hard_dep": [
+        "video-recreation-ext-collab"
+      ],
+      "soft_ref": [
+        "video-recreation-p1",
+        "video-recreation-p2",
+        "video-recreation-p3",
+        "video-recreation-p4",
+        "video-recreation-fix"
+      ],
+      "flow_next": [],
+      "policy_lock": [
+        "ADR-0007",
+        "ADR-0010",
+        "ADR-0011"
+      ],
+      "anchors": [
+        "audit_hash_contract",
+        "dispatch_boundary",
+        "redlines",
+        "stage_routing"
+      ],
+      "chunk_count": 48,
+      "toc_preview": [
+        {
+          "id": "video-recreation#01",
+          "file": "SKILL.md",
+          "leaf": "(开头)",
+          "bytes": 742,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation#02",
+          "file": "SKILL.md",
+          "leaf": "一、根主控窗口（Root）六不准与轻量铁律",
+          "bytes": 1794,
+          "anchors": [
+            "redlines"
+          ]
+        },
+        {
+          "id": "video-recreation#03",
+          "file": "SKILL.md",
+          "leaf": "二、全四棒状态机 → 按棒独立 Skill 精准路由表",
+          "bytes": 715,
+          "anchors": [
+            "stage_routing"
+          ]
+        },
+        {
+          "id": "video-recreation#04",
+          "file": "SKILL.md",
+          "leaf": "四棒主链与扩展插槽总览（V4.9 · 自动同步自 `sop/facts.yaml` 与 `sop/registry.ya",
+          "bytes": 2977,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation#05",
+          "file": "SKILL.md",
+          "leaf": "三、多方协作红线与派单边界（通道以 `sop/channels.yaml` 为准）",
+          "bytes": 1330,
+          "anchors": [
+            "dispatch_boundary"
+          ]
+        },
+        {
+          "id": "video-recreation#06",
+          "file": "SKILL.md",
+          "leaf": "三层分流矩阵（自动同步自 `sop/channels.yaml`）",
+          "bytes": 9838,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation#07",
+          "file": "SKILL.md",
+          "leaf": "三层分流矩阵（自动同步自 `sop/channels.yaml`） (续1)",
+          "bytes": 35,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation#08",
+          "file": "SKILL.md",
+          "leaf": "SOP 触发词与按需路由索引（自动同步自 `sop/registry.yaml`）",
+          "bytes": 8880,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation#09",
+          "file": "SKILL.md",
+          "leaf": "SOP 触发词与按需路由索引（自动同步自 `sop/registry.yaml`） (续1)",
+          "bytes": 870,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation#10",
+          "file": "SKILL.md",
+          "leaf": "模型角色绑定（自动同步自 `sop/models.yaml`）",
+          "bytes": 625,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation#11",
+          "file": "SKILL.md",
+          "leaf": "模型能力与退役日清单（自动同步自 `sop/models.yaml`）",
+          "bytes": 1377,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation#12",
+          "file": "references/flow-video-routing-and-oneshot.md",
+          "leaf": "已迁移至 `video-recreation-p1/references/flow-routing-rules.md`",
+          "bytes": 466,
+          "anchors": []
+        }
+      ],
+      "sha16": "eafeed49ba6e6f91"
+    },
+    "video-recreation-entry": {
+      "id": "video-recreation-entry",
+      "scope": "global",
+      "domain": "video-recreation",
+      "layer": "L2",
+      "status": "active",
+      "summary": "视频复刻 SOP 跨工作区全局引导入口（仅非 <WORKSPACE_ROOT> 工作区触发）",
+      "triggers": [
+        "复刻视频",
+        "视频复刻",
+        "第一/二/三/四棒",
+        "P1/P2/P3/P4",
+        "复刻SOP换模型/发布"
+      ],
+      "inputs": [
+        "非主工作区复刻口令"
+      ],
+      "outputs": [
+        "引导切换至 <WORKSPACE_ROOT> 主工作区 video-recreation 总控"
+      ],
+      "cli_entry": "",
+      "state_in": [],
+      "state_out": [],
+      "hard_dep": [
+        "video-recreation"
+      ],
+      "soft_ref": [],
+      "flow_next": [],
+      "policy_lock": [],
+      "anchors": [
+        "root_resolution",
+        "routing_steps"
+      ],
+      "chunk_count": 2,
+      "toc_preview": [
+        {
+          "id": "video-recreation-entry#01",
+          "file": "SKILL.md",
+          "leaf": "(开头)",
+          "bytes": 1367,
+          "anchors": [
+            "root_resolution",
+            "routing_steps"
+          ]
+        },
+        {
+          "id": "video-recreation-entry#02",
+          "file": "SKILL.md",
+          "leaf": "3. SOP 维护类口令（接入新 Skill / 换模型 / 发布）",
+          "bytes": 904,
+          "anchors": []
+        }
+      ],
+      "sha16": "207c04dd5c078ebe"
+    },
+    "video-recreation-ext-collab": {
+      "id": "video-recreation-ext-collab",
+      "scope": "workspace",
+      "domain": "video-recreation",
+      "layer": "L3",
+      "status": "active",
+      "summary": "视频复刻 0agy 外协补充总纲（通用外协工具链 + historical_9x16 纯 Gemini 4 星形缓存拆片 + AB 分屏质检）",
+      "triggers": [
+        "外协复刻",
+        "零AGY复刻",
+        "近零额度复刻",
+        "ext_bridge",
+        "AI Studio写提示词",
+        "GPT审图",
+        "api审图",
+        "Gemini桌面端审图",
+        "历史片复刻",
+        "16:9转9:16",
+        "historical_9x16",
+        "16:9复刻16:9",
+        "historical_16x9",
+        "横屏复刻",
+        "video_eye",
+        "ab_split_qc",
+        "p2_autopilot",
+        "video-recreation-ext-collab"
+      ],
+      "inputs": [
+        "原片视频与项目目录",
+        "--profile historical_9x16 或常规外协参数"
+      ],
+      "outputs": [
+        "外协打包/回流产物",
+        "L1/L2/L3 拆片提示词",
+        "ab_split_qc L4 质检报告"
+      ],
+      "cli_entry": "python tools/ext_collab/ext_bridge.py",
+      "state_in": [],
+      "state_out": [],
+      "hard_dep": [
+        "video-recreation"
+      ],
+      "soft_ref": [
+        "video-recreation-p1",
+        "video-recreation-p2",
+        "video-recreation-p4"
+      ],
+      "flow_next": [],
+      "policy_lock": [
+        "ADR-0007",
+        "ADR-0010"
+      ],
+      "anchors": [
+        "board_ui",
+        "p1_prep",
+        "p2_desk",
+        "p2_qc",
+        "profile_16x9_p1",
+        "profile_16x9_p2",
+        "profile_16x9_p4",
+        "redlines",
+        "video_eye",
+        "vision_qc"
+      ],
+      "chunk_count": 20,
+      "toc_preview": [
+        {
+          "id": "video-recreation-ext-collab#01",
+          "file": "SKILL.md",
+          "leaf": "(开头)",
+          "bytes": 1201,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-ext-collab#02",
+          "file": "SKILL.md",
+          "leaf": "1. 0agy 双流派与主链挂载映射",
+          "bytes": 1221,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-ext-collab#03",
+          "file": "SKILL.md",
+          "leaf": "表 A · 历史复刻双流派专属（`--profile historical_9x16 | historical_16x9",
+          "bytes": 1518,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-ext-collab#04",
+          "file": "SKILL.md",
+          "leaf": "表 B · 常规改名短剧 0agy（含本地看板、交付台与 P2 Autopilot）",
+          "bytes": 1504,
+          "anchors": [
+            "board_ui"
+          ]
+        },
+        {
+          "id": "video-recreation-ext-collab#05",
+          "file": "SKILL.md",
+          "leaf": "3. 0agy 共用绝对红线",
+          "bytes": 896,
+          "anchors": [
+            "redlines"
+          ]
+        },
+        {
+          "id": "video-recreation-ext-collab#06",
+          "file": "references/profile-16x9-to-16x9.md",
+          "leaf": "0agy 流派 B（`16:9 → 16:9` · `--profile historical_16x9`）：横屏同画幅",
+          "bytes": 764,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-ext-collab#07",
+          "file": "references/profile-16x9-to-16x9.md",
+          "leaf": "1. 补入 P1（`p1.w1`–`p1.w4`）：确定性 CFR 切镜、V2 拆片与同画幅提示词",
+          "bytes": 3087,
+          "anchors": [
+            "profile_16x9_p1"
+          ]
+        },
+        {
+          "id": "video-recreation-ext-collab#08",
+          "file": "references/profile-16x9-to-16x9.md",
+          "leaf": "2. 补入 P2 / fix（`p2.waves` / `p2.qc` / `vr.fix`）：16:9 防贴纸重绘、P",
+          "bytes": 2461,
+          "anchors": [
+            "profile_16x9_p2"
+          ]
+        },
+        {
+          "id": "video-recreation-ext-collab#09",
+          "file": "references/profile-16x9-to-16x9.md",
+          "leaf": "3. 补入 P4（`p4.a` / `p4.b`）：16:9 AB 分屏、24fps 预览卷与三级质检",
+          "bytes": 2984,
+          "anchors": [
+            "profile_16x9_p4"
+          ]
+        },
+        {
+          "id": "video-recreation-ext-collab#10",
+          "file": "references/profile-16x9-to-9x16-p1.md",
+          "leaf": "0agy 流派 A（`16:9 → 9:16` · P1 增量）：切镜抽帧与纯 Gemini 4 星形缓存拆片",
+          "bytes": 436,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-ext-collab#11",
+          "file": "references/profile-16x9-to-9x16-p1.md",
+          "leaf": "1. 补入 `p1.w1`：确定性 CFR 切镜、抽帧与动态预检（`hist-cut`）",
+          "bytes": 1561,
+          "anchors": [
+            "p1_prep"
+          ]
+        },
+        {
+          "id": "video-recreation-ext-collab#12",
+          "file": "references/profile-16x9-to-9x16-p1.md",
+          "leaf": "2. 补入 `p1.w2` / `p1.w3`：纯 Gemini 4 星形缓存 L1→L2+L3 拆片（`hist-ru",
+          "bytes": 3004,
+          "anchors": [
+            "video_eye"
+          ]
+        }
+      ],
+      "sha16": "5e35224f71431867"
+    },
+    "video-recreation-fix": {
+      "id": "video-recreation-fix",
+      "scope": "workspace",
+      "domain": "video-recreation",
+      "layer": "L3",
+      "status": "active",
+      "summary": "视频复刻定点返修：单帧改图、Stage A 母图修改与相邻镜头转场重对齐",
+      "triggers": [
+        "改图",
+        "单帧返修",
+        "某张图重画",
+        "转场重对齐"
+      ],
+      "inputs": [
+        "待返修单帧/镜头编号",
+        "既有三表与批次归位目录"
+      ],
+      "outputs": [
+        "重绘定稿单帧与重对齐记录"
+      ],
+      "cli_entry": "",
+      "state_in": [],
+      "state_out": [],
+      "hard_dep": [
+        "character-scene-style"
+      ],
+      "soft_ref": [
+        "flow-image-runner",
+        "video-recreation-p2"
+      ],
+      "flow_next": [],
+      "policy_lock": [
+        "ADR-0006",
+        "ADR-0010"
+      ],
+      "anchors": [
+        "dispatch_card",
+        "surgery_5step"
+      ],
+      "chunk_count": 10,
+      "toc_preview": [
+        {
+          "id": "video-recreation-fix#01",
+          "file": "SKILL.md",
+          "leaf": "(开头)",
+          "bytes": 230,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-fix#02",
+          "file": "SKILL.md",
+          "leaf": "视频复刻 · 定点改图与单帧返修专属流程（V4.7）",
+          "bytes": 1292,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-fix#03",
+          "file": "SKILL.md",
+          "leaf": "vr.fix 定点改图、单帧返修与转场重对齐（5 步手术闭环）",
+          "bytes": 2269,
+          "anchors": [
+            "dispatch_card"
+          ]
+        },
+        {
+          "id": "video-recreation-fix#04",
+          "file": "references/fix-5step-surgery-details.md",
+          "leaf": "定点改图与单帧返修 5 步手术执行细则（迁自 video-recreation-fix/SKILL.md）",
+          "bytes": 2909,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-fix#05",
+          "file": "references/fix-5step-surgery-details.md",
+          "leaf": "一、三大高频场景与级联门禁提醒",
+          "bytes": 1075,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-fix#06",
+          "file": "references/fix-5step-surgery-details.md",
+          "leaf": "步骤 1：纯文本精准定位目标单元（程序先跑 → GPT 默认 `api`（primary） 承接 · 不读大图）",
+          "bytes": 862,
+          "anchors": [
+            "surgery_5step"
+          ]
+        },
+        {
+          "id": "video-recreation-fix#07",
+          "file": "references/fix-5step-surgery-details.md",
+          "leaf": "步骤 2：Gemini 原生多模态视觉工兵诊断并覆写 5 槽位英文词（池 A `gemini-4-neon-high` ",
+          "bytes": 957,
+          "anchors": [
+            "surgery_5step"
+          ]
+        },
+        {
+          "id": "video-recreation-fix#08",
+          "file": "references/fix-5step-surgery-details.md",
+          "leaf": "步骤 3：三选一重绘与落盘（`codex` / `local` / `flow` · AGY 独占工具由 Root/AG",
+          "bytes": 3618,
+          "anchors": [
+            "surgery_5step"
+          ]
+        },
+        {
+          "id": "video-recreation-fix#09",
+          "file": "references/fix-5step-surgery-details.md",
+          "leaf": "步骤 4：Gemini 原生多模态异源 1K 复检与显式 `run_id` 重绑哈希（单工兵 `≤ 25 步`）",
+          "bytes": 883,
+          "anchors": [
+            "surgery_5step"
+          ]
+        },
+        {
+          "id": "video-recreation-fix#10",
+          "file": "references/fix-5step-surgery-details.md",
+          "leaf": "步骤 5：刷新接触表 + `finalize` 原地覆盖归位 + 极简回传（程序先跑 → GPT 默认 `api`（pr",
+          "bytes": 968,
+          "anchors": [
+            "surgery_5step"
+          ]
+        }
+      ],
+      "sha16": "8c360a74b69f59db"
+    },
+    "video-recreation-p1": {
+      "id": "video-recreation-p1",
+      "scope": "workspace",
+      "domain": "video-recreation",
+      "layer": "L3",
+      "status": "active",
+      "summary": "第一棒：切分 ASR、导演圣经锁模、微场次双轨出词盲审与合稿三表终检（W1-W4 单卡）",
+      "triggers": [
+        "第一棒",
+        "P1",
+        "视频切分",
+        "出脚本和视频提示词",
+        "P1-窗1",
+        "P1-窗2",
+        "P1-窗3",
+        "P1-窗4"
+      ],
+      "inputs": [
+        "原片视频",
+        "全局设定/全剧世界观与角色注册表.json"
+      ],
+      "outputs": [
+        "中间文件/原片分析/{ep}/cuts.csv",
+        "中间文件/在制工作区/{ep}/待生图帧清单.json",
+        "中间文件/在制工作区/{ep}/style_and_cast.json",
+        "分集/{ep}/{ep}_视频提示词.md",
+        "分集/{ep}/{ep}_分镜头脚本.xlsx"
+      ],
+      "cli_entry": "",
+      "state_in": [
+        "W1_COLAB_TRANSNET_SPLIT",
+        "P1_A_CUT_AND_BIBLE"
+      ],
+      "state_out": [
+        "P2_PLAN_BATCHES"
+      ],
+      "hard_dep": [
+        "video-prompt-writer",
+        "character-scene-style"
+      ],
+      "soft_ref": [
+        "colab-ssh-rclone",
+        "video-recreation-ext-collab",
+        "image-style-reference",
+        "character-face-hair-reference"
+      ],
+      "flow_next": [
+        {
+          "target": "video-recreation-p2",
+          "artifacts": [
+            "中间文件/原片分析/{ep}/cuts.csv",
+            "中间文件/在制工作区/{ep}/待生图帧清单.json",
+            "中间文件/在制工作区/{ep}/style_and_cast.json"
+          ],
+          "handoff_contract": "governance/contracts/video-recreation.yaml#p1_to_p2"
+        }
+      ],
+      "policy_lock": [
+        "ADR-0007",
+        "ADR-0010"
+      ],
+      "anchors": [
+        "redlines",
+        "w1_cut_asr",
+        "w2_cuts_slice",
+        "w3_prompts_audit",
+        "w4_merge_gate",
+        "window_dispatch"
+      ],
+      "chunk_count": 33,
+      "toc_preview": [
+        {
+          "id": "video-recreation-p1#01",
+          "file": "SKILL.md",
+          "leaf": "(开头)",
+          "bytes": 297,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-p1#02",
+          "file": "SKILL.md",
+          "leaf": "视频复刻 · 第一棒专属总控（P1 · V4.7）",
+          "bytes": 703,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-p1#03",
+          "file": "SKILL.md",
+          "leaf": "一、起手状态检查与顶层硬红线",
+          "bytes": 996,
+          "anchors": [
+            "redlines"
+          ]
+        },
+        {
+          "id": "video-recreation-p1#04",
+          "file": "SKILL.md",
+          "leaf": "p1.w1 切分与ASR窗（`W1_COLAB_TRANSNET_SPLIT` / `P1_A_CUT_AND_BIBL",
+          "bytes": 1235,
+          "anchors": [
+            "window_dispatch"
+          ]
+        },
+        {
+          "id": "video-recreation-p1#05",
+          "file": "SKILL.md",
+          "leaf": "p1.w2 导演圣经、锁模与Stage A窗（`W2_OPUS_BIBLE_AND_MODEL_LOCK`）",
+          "bytes": 1257,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-p1#06",
+          "file": "SKILL.md",
+          "leaf": "p1.w3 微场次双轨出词与独立异源盲审窗（`W3_MICRO_SCENE_PROMPTS_AND_AUDIT` / `",
+          "bytes": 1410,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-p1#07",
+          "file": "SKILL.md",
+          "leaf": "p1.w4 合稿、三表与对齐终检窗（`W4_MERGE_TABLES_AND_ALIGNMENT`）",
+          "bytes": 1377,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-p1#08",
+          "file": "SKILL.md",
+          "leaf": "P1 阶段 SOP 登记速查（V4.9 · 自动同步自 `sop/*.yaml`）",
+          "bytes": 1684,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-p1#09",
+          "file": "references/flow-routing-rules.md",
+          "leaf": "Google Flow 官方能力表、`Omni Flash 1.2` 分档、`2026-12-05` 退役红线与双轨提示",
+          "bytes": 374,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-p1#10",
+          "file": "references/flow-routing-rules.md",
+          "leaf": "一、三款长期主力与生成边界",
+          "bytes": 2937,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-p1#11",
+          "file": "references/flow-routing-rules.md",
+          "leaf": "二、覆盖率、跨景隔离与 Handles 自然余势铁律",
+          "bytes": 998,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-p1#12",
+          "file": "references/flow-routing-rules.md",
+          "leaf": "三、双轨视频提示词标准格式",
+          "bytes": 2910,
+          "anchors": []
+        }
+      ],
+      "sha16": "bd631b28986c4508"
+    },
+    "video-recreation-p2": {
+      "id": "video-recreation-p2",
+      "scope": "workspace",
+      "domain": "video-recreation",
+      "layer": "L3",
+      "status": "active",
+      "summary": "第二棒：48kHz 声线母本、分波物化、三路生图(codex/local/flow)与双检归位",
+      "triggers": [
+        "第二棒",
+        "P2",
+        "跑批次生图",
+        "做声线母本",
+        "Wave 1/2/3/4"
+      ],
+      "inputs": [
+        "中间文件/原片分析/{ep}/cuts.csv",
+        "中间文件/在制工作区/{ep}/待生图帧清单.json",
+        "中间文件/在制工作区/{ep}/style_and_cast.json"
+      ],
+      "outputs": [
+        "中间文件/在制工作区/{ep}/当前制作审核分类.json",
+        "中间文件/在制工作区/{ep}/生成批次/*/jobs.json",
+        "中间文件/在制工作区/{ep}/生成批次/*/finalize_receipt.json"
+      ],
+      "cli_entry": "",
+      "state_in": [
+        "P2_PLAN_BATCHES",
+        "P2_RUN_BATCHES",
+        "P2_WAVE_GENERATION"
+      ],
+      "state_out": [
+        "P3_DELIVERY_VERIFY"
+      ],
+      "hard_dep": [
+        "character-scene-style"
+      ],
+      "soft_ref": [
+        "flow-image-runner",
+        "voice-dubbing-studio",
+        "video-recreation-ext-collab"
+      ],
+      "flow_next": [
+        {
+          "target": "video-recreation-p3",
+          "artifacts": [
+            "中间文件/原片分析/{ep}/cuts.csv",
+            "中间文件/在制工作区/{ep}/当前制作审核分类.json"
+          ],
+          "handoff_contract": "governance/contracts/video-recreation.yaml#p2_to_p3"
+        }
+      ],
+      "policy_lock": [
+        "ADR-0006",
+        "ADR-0010",
+        "ADR-0011"
+      ],
+      "anchors": [
+        "finalize_qc",
+        "plan_batches",
+        "redlines",
+        "stage_dispatch"
+      ],
+      "chunk_count": 17,
+      "toc_preview": [
+        {
+          "id": "video-recreation-p2#01",
+          "file": "SKILL.md",
+          "leaf": "(开头)",
+          "bytes": 253,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-p2#02",
+          "file": "SKILL.md",
+          "leaf": "视频复刻 · 第二棒专属总控（P2 · V4.7）",
+          "bytes": 825,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-p2#03",
+          "file": "SKILL.md",
+          "leaf": "一、起手状态检查与生图后端三选一硬闸门",
+          "bytes": 1503,
+          "anchors": [
+            "redlines"
+          ]
+        },
+        {
+          "id": "video-recreation-p2#04",
+          "file": "SKILL.md",
+          "leaf": "p2.voice（已解耦·可选）48kHz声线母本与批准清单",
+          "bytes": 1347,
+          "anchors": [
+            "stage_dispatch"
+          ]
+        },
+        {
+          "id": "video-recreation-p2#05",
+          "file": "SKILL.md",
+          "leaf": "p2.waves `plan-batches` 分波物化与 `Wave 1–4` 机械生图",
+          "bytes": 1908,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-p2#06",
+          "file": "SKILL.md",
+          "leaf": "p2.qc 异源持图双检、补救与 `finalize` 归位",
+          "bytes": 1682,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-p2#07",
+          "file": "SKILL.md",
+          "leaf": "P2 阶段 SOP 登记速查（V4.9 · 自动同步自 `sop/*.yaml`）",
+          "bytes": 1230,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-p2#08",
+          "file": "references/p2-backend-and-dispatch-details.md",
+          "leaf": "第二棒平台边界、生图三通道展开与子卡路由细则（迁自 video-recreation-p2/SKILL.md）",
+          "bytes": 5153,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-p2#09",
+          "file": "references/p2-backend-and-dispatch-details.md",
+          "leaf": "二、按环节精准加载子卡（严禁一次全读）",
+          "bytes": 1634,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-p2#10",
+          "file": "references/stage-batch-gen-and-qc.md",
+          "leaf": "第二棒 · 环节 4–5（`quota-reserve/reconcile` 机械生图 + 持图双检 + `finali",
+          "bytes": 905,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-p2#11",
+          "file": "references/stage-batch-gen-and-qc.md",
+          "leaf": "1. `quota-reserve` 原子预占 + `image-generator` 单次硬锁 + `quota-re",
+          "bytes": 4989,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-p2#12",
+          "file": "references/stage-batch-gen-and-qc.md",
+          "leaf": "2. `Neon High` 持图双检、显式 `run_id` 哈希防伪与最多补救 1 次",
+          "bytes": 1667,
+          "anchors": []
+        }
+      ],
+      "sha16": "fb51577fa92fb514"
+    },
+    "video-recreation-p3": {
+      "id": "video-recreation-p3",
+      "scope": "workspace",
+      "domain": "video-recreation",
+      "layer": "L3",
+      "status": "active",
+      "summary": "第三棒：Colab 48kHz 心声旁白、投喂手册与配乐词、静态九项终检及 LibTV 衔接",
+      "triggers": [
+        "第三棒",
+        "P3",
+        "克隆台词",
+        "生成投喂手册",
+        "九项终检",
+        "第三棒LibTV"
+      ],
+      "inputs": [
+        "中间文件/原片分析/{ep}/cuts.csv",
+        "中间文件/在制工作区/{ep}/当前制作审核分类.json"
+      ],
+      "outputs": [
+        "中间文件/索引与制作记录/交付自查状态/{ep}_第三棒静态九项核验.json"
+      ],
+      "cli_entry": "",
+      "state_in": [
+        "P3_DELIVERY_VERIFY"
+      ],
+      "state_out": [
+        "WAIT_HUMAN_VIDEO_DROP"
+      ],
+      "hard_dep": [
+        "character-scene-style"
+      ],
+      "soft_ref": [
+        "voice-dubbing-studio",
+        "libtv-video-runner",
+        "flow-music-bgm"
+      ],
+      "flow_next": [
+        {
+          "target": "video-recreation-p4",
+          "artifacts": [
+            "中间文件/原片分析/{ep}/cuts.csv",
+            "中间文件/索引与制作记录/交付自查状态/{ep}_第三棒静态九项核验.json"
+          ],
+          "handoff_contract": "governance/contracts/video-recreation.yaml#p3_to_p4"
+        }
+      ],
+      "policy_lock": [
+        "ADR-0010",
+        "ADR-0011"
+      ],
+      "anchors": [
+        "check_delivery",
+        "dispatch_card",
+        "pack_delivery"
+      ],
+      "chunk_count": 10,
+      "toc_preview": [
+        {
+          "id": "video-recreation-p3#01",
+          "file": "SKILL.md",
+          "leaf": "(开头)",
+          "bytes": 272,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-p3#02",
+          "file": "SKILL.md",
+          "leaf": "视频复刻 · 第三棒专属流程（P3 · V4.7）",
+          "bytes": 1541,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-p3#03",
+          "file": "SKILL.md",
+          "leaf": "p3.delivery 第三棒音频合成、投喂手册、静态九项终检与可选 LibTV 衔接（`P3_DELIVERY_VER",
+          "bytes": 2254,
+          "anchors": [
+            "dispatch_card"
+          ]
+        },
+        {
+          "id": "video-recreation-p3#04",
+          "file": "SKILL.md",
+          "leaf": "P3 阶段 SOP 登记速查（V4.9 · 自动同步自 `sop/*.yaml`）",
+          "bytes": 1030,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-p3#05",
+          "file": "SKILL.md",
+          "leaf": "Flow / 视频模型能力与退役日速查（自动同步自 `sop/models.yaml`）",
+          "bytes": 1057,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-p3#06",
+          "file": "references/p3-execution-details.md",
+          "leaf": "第三棒执行细则（Colab 台词配乐 / pack-delivery / 九项逐项核验 / LibTV · 迁自 vid",
+          "bytes": 304,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-p3#07",
+          "file": "references/p3-execution-details.md",
+          "leaf": "环节 1：Colab 零样本克隆全集台词、心声 OS 与可选纯器乐配乐（可趁 Flow 冷却窗并行）",
+          "bytes": 3162,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-p3#08",
+          "file": "references/p3-execution-details.md",
+          "leaf": "环节 2：按 `cuts.csv` 生成防呆投喂手册与精准积分账单（`pack-delivery`）",
+          "bytes": 4154,
+          "anchors": [
+            "pack_delivery"
+          ]
+        },
+        {
+          "id": "video-recreation-p3#09",
+          "file": "references/p3-execution-details.md",
+          "leaf": "环节 3：正式集静态九项齐套终检（`check-delivery` · 非零退出硬门禁）",
+          "bytes": 1485,
+          "anchors": [
+            "check_delivery"
+          ]
+        },
+        {
+          "id": "video-recreation-p3#10",
+          "file": "references/p3-execution-details.md",
+          "leaf": "环节 4（按需可选 · 即梦生视频之后）：LibTV 画布暂存 / 自动生视频（`libtv-video-runner`",
+          "bytes": 2692,
+          "anchors": []
+        }
+      ],
+      "sha16": "c4f55da4b7f3958a"
+    },
+    "video-recreation-p4": {
+      "id": "video-recreation-p4",
+      "scope": "workspace",
+      "domain": "video-recreation",
+      "layer": "L3",
+      "status": "active",
+      "summary": "第四棒：P4-0 生视频入库、P4A 超分换音色与 FCPXML、P4B 两步封板",
+      "triggers": [
+        "第四棒",
+        "P4",
+        "P4-0",
+        "第四棒生视频",
+        "Veo/Omni生视频",
+        "Flow生视频",
+        "第四棒A/P4A",
+        "第四棒B/P4B",
+        "超分换音色",
+        "生成FCPXML",
+        "成片终检",
+        "封板"
+      ],
+      "inputs": [
+        "中间文件/原片分析/{ep}/cuts.csv",
+        "中间文件/索引与制作记录/交付自查状态/{ep}_第三棒静态九项核验.json",
+        "中间文件/在制工作区/{ep}/原始生成视频/segment_*.mp4"
+      ],
+      "outputs": [
+        "中间文件/在制工作区/{ep}/已超分1K_24fps/segment_*.mp4",
+        "分集/{ep}/{ep}_达芬奇自动时间线.fcpxml",
+        "中间文件/索引与制作记录/交付自查状态/{ep}_第四棒成片母带终检.json",
+        "分集/{ep}/{ep}_1K24fps_成片.mp4"
+      ],
+      "cli_entry": "",
+      "state_in": [
+        "WAIT_HUMAN_VIDEO_DROP",
+        "P4A_COLAB_VSR_AND_FCPXML",
+        "P4B_MASTER_VERIFY"
+      ],
+      "state_out": [
+        "ALL_DONE"
+      ],
+      "hard_dep": [],
+      "soft_ref": [
+        "flow-video-runner",
+        "flow-music-bgm",
+        "colab-video-translate",
+        "colab-ssh-rclone",
+        "video-recreation-ext-collab"
+      ],
+      "flow_next": [],
+      "policy_lock": [
+        "ADR-0007",
+        "ADR-0010",
+        "ADR-0011"
+      ],
+      "anchors": [
+        "p4a_proxy_vsr",
+        "p4b_verify_seal",
+        "redlines",
+        "stage_dispatch"
+      ],
+      "chunk_count": 21,
+      "toc_preview": [
+        {
+          "id": "video-recreation-p4#01",
+          "file": "SKILL.md",
+          "leaf": "(开头)",
+          "bytes": 365,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-p4#02",
+          "file": "SKILL.md",
+          "leaf": "视频复刻 · 第四棒专属总控（P4-0 / P4A / P4B · V4.7）",
+          "bytes": 1309,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-p4#03",
+          "file": "SKILL.md",
+          "leaf": "一、起手状态检查与按需附读",
+          "bytes": 671,
+          "anchors": [
+            "redlines"
+          ]
+        },
+        {
+          "id": "video-recreation-p4#04",
+          "file": "SKILL.md",
+          "leaf": "p4.0 Flow 生视频入库（`WAIT_HUMAN_VIDEO_DROP`）",
+          "bytes": 996,
+          "anchors": [
+            "stage_dispatch"
+          ]
+        },
+        {
+          "id": "video-recreation-p4#05",
+          "file": "SKILL.md",
+          "leaf": "p4.a 720p 代理定稿、Colab 缺口超分/纯音频 VC 与达芬奇 FCPXML（`P4A_COLAB_VSR_",
+          "bytes": 1447,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-p4#06",
+          "file": "SKILL.md",
+          "leaf": "p4.b 成片技术规格自动门禁与人工回看两步封板（`P4B_MASTER_VERIFY` / `WAIT_HUMAN_M",
+          "bytes": 1374,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-p4#07",
+          "file": "SKILL.md",
+          "leaf": "P4 阶段 SOP 登记速查（V4.9 · 自动同步自 `sop/*.yaml`）",
+          "bytes": 1430,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-p4#08",
+          "file": "references/optional-60fps-hfr-sop.md",
+          "leaf": "按需备选：60fps 高刷插帧专项模式 SOP V4.7（默认不触发，仅显式 `--target-fps 60` 读取）",
+          "bytes": 2420,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-p4#09",
+          "file": "references/optional-60fps-hfr-sop.md",
+          "leaf": "铁律 3：全链路 `--target-fps 60` 切换对照",
+          "bytes": 713,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-p4#10",
+          "file": "references/optional-60fps-hfr-sop.md",
+          "leaf": "三、标准执行命令与 Colab / 达芬奇差异核对",
+          "bytes": 1927,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-p4#11",
+          "file": "references/p4-profiles-and-routing-details.md",
+          "leaf": "第四棒状态路由详表与四档生产矩阵细则（迁自 video-recreation-p4/SKILL.md）",
+          "bytes": 2170,
+          "anchors": []
+        },
+        {
+          "id": "video-recreation-p4#12",
+          "file": "references/p4-profiles-and-routing-details.md",
+          "leaf": "二、第四棒四档生产矩阵速查（`--p4-profile` + `--aspect-ratio 16:9|9:16` · ",
+          "bytes": 2641,
+          "anchors": []
+        }
+      ],
+      "sha16": "964c2a7645253a2c"
+    },
+    "voice-dubbing-studio": {
+      "id": "voice-dubbing-studio",
+      "scope": "workspace",
+      "domain": "media-runners",
+      "layer": "L3",
+      "status": "active",
+      "summary": "跨项目独立影视级零拉伸后期配音引擎（合并原 Colab 声音模仿与 V2.0 锁音色/Flow-190ms 口型对齐/跨浏览器盲听 HTML/DRT 交付）",
+      "triggers": [
+        "精配音",
+        "零拉伸配音",
+        "配音流水线",
+        "声音模仿",
+        "视频配音",
+        "Colab配音",
+        "H200配音",
+        "第一集配音返修",
+        "译制精配音",
+        "口型对齐配音",
+        "voice-dubbing-studio",
+        "启动IndexTTS",
+        "启动Fish Speech",
+        "跑开源TTS"
+      ],
+      "inputs": [
+        "dubbing_project.json 或三上游输入（standalone / remake_v4 / translate）",
+        "干声参考音频或声线库"
+      ],
+      "outputs": [
+        "48kHz/24-bit DX/FX/MX/MIX 四轨 WAV",
+        "对齐 SRT 与 DaVinci DRT",
+        "干净审片 MP4 与单文件盲听 HTML",
+        "dubbing_delivery_manifest.json"
+      ],
+      "cli_entry": "python -B -m tools.dubbing_studio",
+      "state_in": [],
+      "state_out": [],
+      "hard_dep": [
+        "colab-ssh-rclone"
+      ],
+      "soft_ref": [],
+      "flow_next": [],
+      "policy_lock": [
+        "ADR-0011",
+        "ADR-0010"
+      ],
+      "anchors": [
+        "adapters",
+        "delivery_contract",
+        "lipsync_flow_190ms",
+        "notebook_cells",
+        "quick_start",
+        "redlines",
+        "stage_cast_synth",
+        "stage_delivery",
+        "stage_lipsync_qc",
+        "troubleshooting"
+      ],
+      "chunk_count": 14,
+      "toc_preview": [
+        {
+          "id": "voice-dubbing-studio#01",
+          "file": "SKILL.md",
+          "leaf": "(开头)",
+          "bytes": 1092,
+          "anchors": []
+        },
+        {
+          "id": "voice-dubbing-studio#02",
+          "file": "SKILL.md",
+          "leaf": "0. 绝对工程红线（ADR-0011）",
+          "bytes": 1449,
+          "anchors": [
+            "redlines"
+          ]
+        },
+        {
+          "id": "voice-dubbing-studio#03",
+          "file": "SKILL.md",
+          "leaf": "1. 统一 CLI 快速启动",
+          "bytes": 637,
+          "anchors": [
+            "quick_start"
+          ]
+        },
+        {
+          "id": "voice-dubbing-studio#04",
+          "file": "SKILL.md",
+          "leaf": "2. 阶段 1–2：母本锻造、音色锁与多引擎零拉伸合成",
+          "bytes": 609,
+          "anchors": [
+            "stage_cast_synth"
+          ]
+        },
+        {
+          "id": "voice-dubbing-studio#05",
+          "file": "SKILL.md",
+          "leaf": "3. 阶段 3–4：原生音轨视觉口型对齐与三层质检",
+          "bytes": 697,
+          "anchors": [
+            "stage_lipsync_qc"
+          ]
+        },
+        {
+          "id": "voice-dubbing-studio#06",
+          "file": "SKILL.md",
+          "leaf": "4. 阶段 5：线性混音、DRT/干净 MP4 交付与云盘校验",
+          "bytes": 1025,
+          "anchors": [
+            "stage_delivery"
+          ]
+        },
+        {
+          "id": "voice-dubbing-studio#07",
+          "file": "SKILL.md",
+          "leaf": "5. 三大上游解耦接入速查",
+          "bytes": 743,
+          "anchors": [
+            "adapters"
+          ]
+        },
+        {
+          "id": "voice-dubbing-studio#08",
+          "file": "references/colab-engines-and-notebooks.md",
+          "leaf": "开源 TTS 引擎选型矩阵与 Colab H200 工作台速查",
+          "bytes": 646,
+          "anchors": []
+        },
+        {
+          "id": "voice-dubbing-studio#09",
+          "file": "references/colab-engines-and-notebooks.md",
+          "leaf": "1. 开源 TTS / VC 选型矩阵",
+          "bytes": 994,
+          "anchors": []
+        },
+        {
+          "id": "voice-dubbing-studio#10",
+          "file": "references/colab-engines-and-notebooks.md",
+          "leaf": "2. Colab H200 Notebook 单元索引",
+          "bytes": 802,
+          "anchors": [
+            "notebook_cells"
+          ]
+        },
+        {
+          "id": "voice-dubbing-studio#11",
+          "file": "references/colab-engines-and-notebooks.md",
+          "leaf": "3. 常见故障速查",
+          "bytes": 674,
+          "anchors": [
+            "troubleshooting"
+          ]
+        },
+        {
+          "id": "voice-dubbing-studio#12",
+          "file": "references/lipsync-and-delivery.md",
+          "leaf": "视觉口型对齐、跨浏览器盲听 HTML 与线性混音交付细则",
+          "bytes": 76,
+          "anchors": []
+        }
+      ],
+      "sha16": "43390c2535d71ebc"
+    }
+  }
+}

@@ -1,0 +1,41 @@
+id: ADR-0006
+title: "主窗热缓存留驻、按需外包禁 inherit 成本边界与审图 SEMANTIC_MISMATCH 一票否决"
+status: accepted
+date: "2026-12-08"
+domain:
+  - infra
+  - llm-economics
+  - quality-gates
+rule_summary: >-
+  完整继承 ADR-0002 全部成本与子代理红线（1-15 步本地读查与小改动留主窗热缓存、按需外包子代理严禁传 Model="inherit"、
+  内置 image-generator 禁读图且单次最多 1 次生图/并发 <= 2），并在静态审图门禁中确立
+  「结构正确 != 表意正确」原则：凡出现叙事表意错位（SEMANTIC_MISMATCH），一律一票否决强制返修，严禁凭画质/构图技术高分放行。
+why: >-
+  1) 保留 ADR-0002 保护主窗前缀缓存与限制旗舰模型低密度吞吐的既有经济边界；
+  2) 《示例历史剧》EP01 实证仅查构图/五官/人数/干净度会漏放“画面精美但偏离剧本核心因果、情绪倾向或跨镜空间锚点”的问题图，
+     造成后续视频生成阶段连锁返工与更高积分损耗，故在 image-generation-quality.md 审图规范中追加 SEMANTIC_MISMATCH 一票否决。
+invariants:
+  - "1-15 步本地查改不新开子代理，保护主窗前缀缓存"
+  - "invoke_subagent / run_workflow 禁传 Model=inherit（由 step_and_role_gate.py 运行时强制）"
+  - "image-generator 禁读图且单次最多 1 次生图、并发 <= 2"
+  - "静态审图执行 SEMANTIC_MISMATCH（叙事表意错位）一票否决，严禁凭构图/画质技术高分放行"
+locks:
+  policy_keys:
+    - llm_economics.subagent_routing.small_task_stay_in_main_window_max_steps
+    - llm_economics.subagent_routing.forbid_inherit_model
+    - llm_economics.subagent_routing.default_research_model
+    - llm_economics.subagent_routing.default_review_model
+  files:
+    - governance/policies.yaml
+    - .agents/rules/image-generation-quality.md
+evidence:
+  code_references:
+    - "~/.gemini/config/GEMINI.md:L11-L15"
+    - "~/.gemini/config/hooks/step_and_role_gate.py (子代理模型运行时门禁)"
+    - "~/.gemini/config/hooks/context_budget_guard.py (5分钟空闲冷续与预算监测)"
+    - ".agents/rules/image-generation-quality.md (SEMANTIC_MISMATCH 审图一票否决条款)"
+do_not_change_unless:
+  - "有跨多任务的实付 token/费用统计证明放宽子代理/缓存规则后总成本下降且未引入质量或上下文膨胀退化"
+  - "若调整审图门禁，需同步验证未引入叙事表意错位漏检返工"
+  - "同步更新 step_and_role_gate.py 单测并新建 ADR（supersedes: ADR-0006）"
+supersedes: ADR-0002

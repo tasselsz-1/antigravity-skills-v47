@@ -1,0 +1,10 @@
+# 少儿科普编剧域契约
+schema: 1
+domain: kids-science
+owner_router: kids-science-script
+handoffs:
+  script_delivery:
+    from: kids-science-script
+    to: anime-s1-script
+    required_artifacts: ["00_项目策划与设定总纲.md", "分卷剧本与完整合集_N集剧本总稿.md"]
+    gate_command: "python ~/.gemini/config/skills/kids-science-script/scripts/audit_and_sync.py"

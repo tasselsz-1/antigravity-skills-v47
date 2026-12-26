@@ -1,0 +1,56 @@
+id: ADR-0010
+title: "主力 OpenAI 兼容 API 默认模型升级至 gpt-6.3-astra 及分级思考强度（批量 high / 深度 max + Responses SSE）"
+status: accepted
+date: "2026-12-16"
+domain:
+  - infra
+  - video-recreation
+  - llm-economics
+rule_summary: >-
+  继承 ADR-0009 全部并发池分层与通道隔离红线（具体供应商地址、共享总池与单工作区并发预算均由本地私有配置注入），
+  将默认 OpenAI 兼容 API 模型统一升级至 gpt-6.3-astra，实行分级思考强度：
+  (1) 高并发自动化批量流水线锁定 high；
+  (2) 深度跨板终审与人工核查支持 max，强制走 /v1/responses SSE 流式、单请求墙钟上限 <= 480s、过载退避与低并发保护（<= 3–5 路）。
+why: >-
+  内部对照验证表明：high 档兼顾速度、检出率与输出成本，适合高并发自动化批量质检；max 档推理耗时与输出 token 显著上升且易在非流式或高并发下触发网关超时，故限定为按需流式低并发使用。
+invariants:
+  - "主力 API 默认模型为 gpt-6.3-astra；高并发批量默认 reasoning_effort=high；深度核查支持 max（强制 /v1/responses SSE 流式、低并发 <= 3–5 路、墙钟 <= 480s）"
+  - "主力 API 总池与单工作区并发预算及备用通道高峰窗口均由私有运行时配置控制（Codex MCP 豁免）"
+  - "任何新任务禁止路由至 gemini_relay_vision；官方 Gemini 客户端锁直连 generativelanguage.googleapis.com"
+locks:
+  policy_keys:
+    - llm_economics.gpt_dual_channel.default_channel
+    - llm_economics.gpt_dual_channel.api_model
+    - llm_economics.gpt_dual_channel.api_default_reasoning_effort
+    - llm_economics.gpt_dual_channel.api_deep_review_reasoning_effort
+    - llm_economics.gpt_dual_channel.api_max_effort_max_concurrency
+    - llm_economics.gpt_dual_channel.retired_channels
+    - concurrency_pools.primary_api_max_concurrency
+    - concurrency_pools.primary_api_worker_max_concurrency
+    - concurrency_pools.primary_api_worker_budget_range
+    - concurrency_pools.secondary_api_peak_block_hours
+    - concurrency_pools.secondary_api_max_concurrency
+  file_keys:
+    .agents/skills/video-recreation/sop/channels.yaml:
+      - channels.api
+      - channels.codex
+      - channels.api_vision
+      - channels.gemini_relay_vision
+      - lanes
+  files:
+    - governance/policies.yaml
+    - .agents/rules/openai-api-limits.md
+    - .agents/rules/secondary-api-limits.md
+    - .agents/rules/gemini-api-boundaries.md
+    - .agents/skills/video-recreation/sop/channels.yaml
+evidence:
+  code_references:
+    - "tools/ext_collab/adapters/openai_api_adapter.py (DEFAULT_OPENAI_MODEL=gpt-6.3-astra, max 白名单与 /v1/responses SSE 流式支持)"
+    - "tools/ext_collab/ab_split_qc.py (DEFAULT_GPT_VISION_MODEL=gpt-6.3-astra, _GPT_REASONING_EFFORTS 含 max)"
+    - ".agents/rules/openai-api-limits.md"
+do_not_change_unless:
+  - "模型能力或并发保护策略发生变更并补齐回归单测"
+  - "用户显式确认并签署新 ADR（supersedes: ADR-0010）"
+supersedes:
+  - ADR-0009
+  - ADR-0008

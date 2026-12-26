@@ -1,0 +1,409 @@
+schema: 1
+pipeline: video-recreation
+# 视频复刻业务线任务路由表（D5 成员隔离 + sop/channels.yaml 多方分流）
+# 共享执行器（flow-image-runner / flow-video-runner / libtv-video-runner / colab-*）统一列在 runners，不放入 cards
+members:
+  - video-recreation
+  - video-recreation-p1
+  - video-recreation-p2
+  - video-recreation-p3
+  - video-recreation-p4
+  - video-recreation-fix
+  - video-recreation-ext-collab
+  - video-recreation-entry
+  - video-prompt-writer
+  - character-scene-style
+  - sop-add-skill
+always_allow:
+  - video-recreation/SKILL.md
+  - video-recreation/index.yaml
+  - video-recreation-ext-collab/SKILL.md
+tasks:
+  - id: p1.w1
+    step: P1-W1
+    title: 第一棒窗1：Colab TransNet切分、ASR与故事板预处理（含0agy 16:9→9:16 CFR切镜抽帧 / 16:9→16:9 留空）
+    triggers:
+      - 第一棒
+      - P1
+      - 视频切分
+      - P1-窗1
+      - P1-W1
+      - 切分与ASR
+      - 外协复刻
+      - 零AGY复刻
+      - 近零额度复刻
+      - 历史片复刻
+      - 16:9转9:16
+      - historical_9x16
+      - 16:9复刻16:9
+      - hist-cut
+      - CFR切镜
+    channel:
+      standard: gemini_agy
+      ext: program
+    cards:
+      - video-recreation-p1/SKILL.md
+    linked:
+      - path: character-scene-style/references/project-01-scope-and-dirs.md
+        reason: 正片范围（禁片头片尾）与目录结构规范（供 W1/外协建档核对）
+      - path: video-recreation-ext-collab/references/profile-16x9-to-9x16-p1.md
+        reason: 按需·0agy 16:9→9:16 流派：hist-cut 确定性CFR切镜、无损抽帧与按引擎拆段（16:9→16:9 留空见 always_allow 总纲）
+    runners:
+      - colab-ssh-rclone
+    inputs:
+      - 完整原视频 + 全局设定/全剧世界观与角色注册表.json
+    outputs:
+      - 中间文件/原片分析/{ep}/物理切点清单.json
+      - 中间文件/原片分析/{ep}/phase1_colab_done.json
+      - 中间文件/原片分析/{ep}/storyboard_grids/storyboard_index.json
+      - 中间文件/原片分析/{ep}/ref_clean_frames
+      - 中间文件/在制工作区/{ep}/asr_transcript.json
+    next: p1.w2
+
+  - id: p1.w2
+    step: P1-W2
+    title: 第一棒窗2：导演圣经、锁模cuts.csv与Stage A母图出词
+    triggers:
+      - P1-窗2
+      - P1-W2
+      - 导演圣经
+      - Stage A出词
+      - 锁模
+      - ext_bridge
+      - AI Studio写提示词
+      - hist-run
+      - video_eye
+      - gemini_video
+    channel:
+      standard: gemini_agy
+      ext: ext_aistudio
+    cards:
+      - video-recreation-p1/SKILL.md
+    linked:
+      - path: video-recreation-p1/references/flow-routing-rules.md
+        reason: "[仅常规改名短剧，historical_9x16 跳过] 锁模 cuts.csv 与 Flow 分档/退役红线参考（外协与执笔按需引用）"
+      - path: character-scene-style/references/project-03-cast-scene-voice.md
+        reason: "[仅常规改名短剧，historical_9x16 跳过] 正式人物四维设计、场景双铁律与声线规范（供 W2 Stage A 外协引用）"
+      - path: video-recreation-ext-collab/references/profile-16x9-to-9x16-p1.md
+        reason: "[仅 --profile historical_9x16] 按需·0agy 16:9→9:16 流派：官方纯 Gemini 4 星形缓存拆片底座（L1/L2 + gemini_video MCP）"
+    runners: []
+    inputs:
+      - 物理切点清单.json + asr_transcript.json + storyboard_grids/ + 跨集薄卡
+    outputs:
+      - 中间文件/在制工作区/{ep}/episode_director_bible.json
+      - 中间文件/在制工作区/{ep}/style_and_cast.json
+      - 中间文件/原片分析/{ep}/cuts.csv
+      - 分集/{ep}/原视频段落/segment_XX.mp4
+      - 中间文件/在制工作区/{ep}/stage_a_visual_audit.json
+    next: p1.w3
+
+  - id: p1.w3
+    step: P1-W3
+    title: 第一棒窗3：微场次双轨出词与独立异源盲审
+    triggers:
+      - P1-窗3
+      - P1-W3
+      - 出脚本和视频提示词
+      - 微场次出词
+      - 双轨出词
+      - P1盲审
+      - 星形缓存拆片
+      - 零裁切重构
+      - GPT审图
+      - api审图
+    channel:
+      standard: gemini_agy
+      ext: ext_aistudio
+    review_channel:
+      standard: gemini_agy
+      ext: api_vision
+    cards:
+      - video-recreation-p1/SKILL.md
+    linked:
+      - path: character-scene-style/references/prompt-01-dual-track-and-global.md
+        reason: "[仅常规改名短剧，historical_9x16 跳过] V4.7 双轨制总览、即梦正文结构与全局设定六项（供外协写词 prompt 引用）"
+      - path: character-scene-style/references/prompt-02-shot-fields-and-transitions.md
+        reason: "[仅常规改名短剧，historical_9x16 跳过] 逐镜执行字段、三阶微导戏与运镜/转场/物理场法则（供外协写词引用）"
+      - path: character-scene-style/references/prompt-03-seedance-advanced-and-acting.md
+        reason: "[仅常规改名短剧，historical_9x16 跳过] 按需·即梦 Seedance 2.5 多模态绑定、双轨微演技与高阶控模利器"
+      - path: character-scene-style/references/prompt-04-template-and-selfcheck.md
+        reason: "[仅常规改名短剧，historical_9x16 跳过] 视频提示词可填写模板与自查清单（盲审/自查核对用）"
+      - path: character-scene-style/references/project-04-frames-naming-check.md
+        reason: "[仅常规改名短剧，historical_9x16 跳过] 片段首尾帧与 segment_XX_镜头YY 扁平命名规范（W3 写生图词核对用）"
+      - path: video-recreation-ext-collab/references/profile-16x9-to-9x16-p1.md
+        reason: "[仅 --profile historical_9x16] 按需·0agy 16:9→9:16 流派：L3 星形出词、零裁切策略A/B与Veo/Omni英文词契约"
+    runners: []
+    inputs:
+      - episode_director_bible.json + style_and_cast.json + cuts.csv + ref_clean_frames/
+    outputs:
+      - 中间文件/在制工作区/{ep}/prompt_visual_audit.json
+      - 微场次5槽位英文生图词与双轨视频提示词草稿
+    next: p1.w4
+
+  - id: p1.w4
+    step: P1-W4
+    title: 第一棒窗4：合稿三表、Wave依赖清单与对齐终检
+    triggers:
+      - P1-窗4
+      - P1-W4
+      - P1合稿
+      - 三表导出
+      - 对齐终检
+    channel:
+      standard: api
+      ext: program
+    cards:
+      - video-recreation-p1/SKILL.md
+    linked:
+      - path: character-scene-style/references/project-02-placement-and-delivery-check.md
+        reason: 生成定位核验、旧目录归并、第N集补齐与三项自查规范（W4 合稿核对用）
+      - path: character-scene-style/references/project-05-delivery-and-final-audit.md
+        reason: 提示词过程交付与最终核验清单（W4 对齐终检核对用）
+    runners: []
+    inputs:
+      - 过审微场次产物 + prompt_visual_audit.json + cuts.csv + asr_transcript.json
+    outputs:
+      - 中间文件/在制工作区/{ep}/待生图帧清单.json
+      - 分集/{ep}/{ep}_剧本故事梗概与逐镜导演脚本.md
+      - 分集/{ep}/{ep}_视频提示词.md
+      - 分集/{ep}/{ep}_分镜头脚本.xlsx
+      - 分集/{ep}/{ep}_台词生成表.xlsx
+      - 分集/{ep}/{ep}_字幕时间轴.csv
+      - production_sheet.csv（按需·0agy 16:9→9:16 流派生产总表）
+    next: p2.waves
+
+  - id: p2.voice
+    step: P2-Voice
+    title: （可选解耦）48kHz声线母本与批准清单（归口 voice-dubbing-studio）
+    triggers:
+      - 做声线母本
+      - 声线母本
+      - P2声线
+      - voice-audit
+    channel:
+      standard: api
+      ext: program
+    cards:
+      - video-recreation-p2/SKILL.md
+    linked:
+      - path: character-scene-style/references/project-03-cast-scene-voice.md
+        reason: 正式人物、场景与声线命名及四维重塑规范（供声线母本与 Stage A 核对）
+    runners:
+      - voice-dubbing-studio
+      - colab-ssh-rclone
+    inputs:
+      - 角色改名与音色映射.json + style_and_cast.json
+    outputs:
+      - 分集/{ep}/声线/*_声线参考.wav
+      - 中间文件/在制工作区/{ep}/声线母本批准清单.json
+    next: p2.waves
+
+  - id: p2.waves
+    step: P2-Waves
+    title: 第二棒环节2-4：plan-batches分波物化与Wave 1-4机械生图
+    triggers:
+      - 第二棒
+      - P2
+      - 跑批次生图
+      - Wave 1/2/3/4
+      - Wave 1
+      - Wave 2
+      - Wave 3
+      - Wave 4
+      - plan-batches
+      - 肖像去平光
+      - 首帧锚定尾帧
+    channel:
+      standard: api
+      ext: program
+    cards:
+      - video-recreation-p2/SKILL.md
+    linked:
+      - path: character-scene-style/references/project-04-frames-naming-check.md
+        reason: 片段首尾帧扁平唯一命名与缺帧自查规则（供 Wave 1-4 生图核对）
+      - path: video-recreation-ext-collab/references/profile-16x9-to-9x16-p2.md
+        reason: 按需·0agy 16:9→9:16 流派：肖像去平光打光、首帧锚定尾帧与静态链式定稿
+    runners:
+      - flow-image-runner
+    inputs:
+      - 待生图帧清单.json + style_and_cast.json + ref_clean_frames/
+    outputs:
+      - 中间文件/在制工作区/{ep}/生成批次/*/jobs.json
+      - 人物肖像二列核验表_wave1.jpg + 人物原型三列对照表_wave2.jpg
+      - 角色合集缓存/合集_*.png + 各波次待审图
+    next: p2.qc
+
+  - id: p2.qc
+    step: P2-QC
+    title: 第二棒环节4-5：异源持图双检、补救与finalize归位
+    triggers:
+      - P2双检
+      - 持图双检
+      - 批次双检
+      - P2审图
+      - 批次归位
+      - hist-qc-frames
+      - 9:16首尾帧审图
+      - Gemini桌面端审图
+    channel:
+      standard: gemini_agy
+      ext: api_vision
+    cards:
+      - video-recreation-p2/SKILL.md
+    linked:
+      - path: character-scene-style/references/project-02-placement-and-delivery-check.md
+        reason: 核验归位、交付补齐与三项自查触发规则（供双检与 finalize 归位核对）
+      - path: video-recreation-ext-collab/references/profile-16x9-to-9x16-p2.md
+        reason: 按需·0agy 16:9→9:16 流派：GPT api_vision 静态多图硬门禁（hist-qc-frames）
+    runners: []
+    inputs:
+      - 生成批次/*/jobs.json + 候选图/接触表 + ref_clean_frames/
+    outputs:
+      - 中间文件/在制工作区/{ep}/当前制作审核分类.json
+      - 中间文件/在制工作区/{ep}/生成批次/*/finalize_receipt.json
+      - 分集/{ep}/人物/ + 分集/{ep}/首尾及关键帧/
+    next: p3.delivery
+
+  - id: p3.delivery
+    step: P3
+    title: 第三棒：Colab 48kHz心声旁白、投喂手册、九项终检与可选LibTV
+    triggers:
+      - 第三棒
+      - P3
+      - 克隆台词
+      - 生成投喂手册
+      - 九项终检
+      - 第三棒LibTV
+    channel:
+      standard: api
+      ext: api
+    cards:
+      - video-recreation-p3/SKILL.md
+    linked:
+      - path: character-scene-style/references/project-05-delivery-and-final-audit.md
+        reason: 提示词交付与正式集最终核验清单（供第三棒静态九项终检核对）
+    runners:
+      - voice-dubbing-studio
+      - colab-ssh-rclone
+      - libtv-video-runner
+    inputs:
+      - cuts.csv + 当前制作审核分类.json + 声线母本批准清单.json + 第NN集_台词生成表.csv
+    outputs:
+      - 分集/{ep}/台词音频/*.wav
+      - 分集/{ep}/{ep}_多模态视频推流投喂手册.md
+      - 中间文件/索引与制作记录/交付自查状态/{ep}_第三棒静态九项核验.json
+    next: p4.0
+
+  - id: p4.0
+    step: P4-0
+    title: 第四棒前置：Flow防限流分波生视频入库（720p代理转1080p原生）
+    triggers:
+      - P4-0
+      - 第四棒生视频
+      - Veo/Omni生视频
+      - Flow生视频
+      - Flow自动出片
+      - Flow分波生视频
+    channel:
+      standard: api
+      ext: api
+    cards:
+      - video-recreation-p4/SKILL.md
+    linked: []
+    runners:
+      - flow-video-runner
+    inputs:
+      - cuts.csv + 第三棒_视频推流投喂总表.json + 分集/{ep}/首尾及关键帧/
+    outputs:
+      - 中间文件/在制工作区/{ep}/原始生成视频/segment_*.mp4
+    next: p4.a
+
+  - id: p4.a
+    step: P4A
+    title: 第四棒A：720p代理定稿、Colab缺口超分/纯音频VC与达芬奇FCPXML
+    triggers:
+      - 第四棒
+      - P4
+      - 第四棒A
+      - P4A
+      - 第四棒A/P4A
+      - 超分换音色
+      - 生成FCPXML
+      - 720p代理
+      - ab_split_qc
+      - AB分屏质检
+      - 左右分屏精检
+      - hist-ab-split
+      - hist-qc-video
+      - hist-qc-batch
+      - L4-1质检
+      - L4-2动态质检
+    channel:
+      standard: api
+      ext: api
+    review_channel:
+      standard: api_vision
+      ext: api_vision
+    cards:
+      - video-recreation-p4/SKILL.md
+    linked:
+      - path: video-recreation-ext-collab/references/profile-16x9-to-9x16-p4.md
+        reason: 按需·0agy 16:9→9:16 流派：AB等高左右分屏压片、L4-1 GPT抽帧与L4-2官方动态精检
+    runners:
+      - colab-ssh-rclone
+    inputs:
+      - 原始生成视频/segment_*.mp4 + cuts.csv + 第三棒静态九项核验.json
+    outputs:
+      - 中间文件/在制工作区/{ep}/已超分1K_24fps/segment_*.mp4
+      - 分集/{ep}/{ep}_达芬奇自动时间线.fcpxml
+    next: p4.b
+
+  - id: p4.b
+    step: P4B
+    title: 第四棒B：成片技术规格自动门禁与人工回看两步封板
+    triggers:
+      - 第四棒B
+      - P4B
+      - 第四棒B/P4B
+      - 成片终检
+      - 封板
+    channel:
+      standard: api
+      ext: api
+    cards:
+      - video-recreation-p4/SKILL.md
+    linked: []
+    runners: []
+    inputs:
+      - 分集/{ep}/{ep}_1K24fps_成片.mp4 + 分集/{ep}/{ep}_达芬奇自动时间线.fcpxml
+    outputs:
+      - 中间文件/索引与制作记录/交付自查状态/{ep}_第四棒成片母带终检.json
+    next: ""
+
+  - id: vr.fix
+    step: FIX
+    title: 定点改图、单帧返修、Stage A母图修改与转场重对齐
+    triggers:
+      - 改图
+      - 定点改图
+      - 单帧返修
+      - 某张图重画
+      - 转场重对齐
+    channel:
+      standard: api
+      ext: program
+    review_channel:
+      standard: gemini_agy
+      ext: api_vision
+    cards:
+      - video-recreation-fix/SKILL.md
+    linked:
+      - path: video-recreation-ext-collab/references/profile-16x9-to-9x16-p2.md
+        reason: 按需·0agy 16:9→9:16 流派：承接 REDO_FRAMES 返修与 hist-qc-frames 静态复检
+    runners:
+      - flow-image-runner
+    inputs:
+      - 生成批次/批次XX/jobs.json + ref_clean_frames/ + 用户返修意见
+    outputs:
+      - 更新后的 jobs.json / 完整提示词.txt / 复检通过图 / finalize_receipt.json
+    next: ""

@@ -1,0 +1,163 @@
+# 复刻 SOP 三层分流矩阵（单一事实源）。由 sop_lint.py --fix 渲染到 ROUTING_TABLE.md 与 video-recreation/SKILL.md 自动区块。
+# 联动来源：
+#   L1 任务后端分流（谁来执行）：本地确定性程序 > LLM。能用可复用脚本/CLI 完成的环节一律先跑程序，LLM 只做程序做不了的判断与写作。
+#   L2 双通道分流（LLM 走哪条线）：以 global:codex-sol-commander 为准——GPT 默认 api（gpt-6.3-astra · 批量 high / 深度 max 走 Responses SSE，经 tools/openai_api_guard 共享并发池），
+#      用户点名才切 codex（codex_sol_bridge），Gemini 自审/桌面端/网页端亦需点名。看图写词与视觉盲审恒留 Gemini 多模态。
+#   L3 外协分流（是否近零 AGY 额度）：standard 标准模式（AGY 内部子代理/蜂群）| ext 外协补充（video-recreation-ext-collab：挂入现有 P1–P4/fix 路由，含流派 A 16:9→9:16 + 流派 B 16:9→16:9 留空占位）。
+# 每个 lane 的 stage 必须为 registry.yaml stages 的 id；states 必须属于 registry.yaml states；skill 必须已登记。
+schema: 1
+source_of_truth:
+  dual_channel: global:codex-sol-commander/SKILL.md
+  ext_mode: .agents/skills/video-recreation-ext-collab/SKILL.md
+
+# L2 通道字典：id 供 lanes 引用；switch 为用户切换口令
+channels:
+  program:
+    label: 本地确定性程序
+    detail: "batch_ops.py / cloud_pipeline.py / ext_bridge.py / flow_*_runner.py 等可复用脚本，零 LLM 额度"
+    switch: []
+  api:
+    label: GPT api · primary（默认）
+    detail: "OPENAI_BASE_URL=https://api.openai.com/v1 · gpt-6.3-astra（高并发批量默认 high；深度终审/直派核查支持 max + /v1/responses SSE + 低并发 ≤ 3–5 路），强制经 tools/openai_api_guard（私有配置共享并发池，单工作区可配置并发预算，429 退避）；默认不走 SecondaryAPI（api.secondary-gateway.example）"
+    switch: ["走api", "用API"]
+  codex:
+    label: GPT codex（点名）
+    detail: "gpt-6.2-sol via codex_sol_bridge（codex_sol_run / codex_sol_reply 同集复用 thread_id），禁手拼 codex exec"
+    switch: ["派codex", "让codex干活", "指挥codex", "交给gpt/codex"]
+  api_vision:
+    label: GPT api 视觉审图 · primary（静态审图主力）
+    detail: "OPENAI_BASE_URL=https://api.openai.com/v1 · 默认 gpt-6.3-astra（via tools/openai_api_guard；批量默认 high，跨板终审/深度连贯性核查推荐 max 走 /v1/responses SSE），承担 P1 盲审 / P2 4x 选优 / 历史片 9:16 首尾帧多图比对 / L4-1 抽帧审图，支持 segment_then_scene 同会话连贯审图（已全面替代已弃用的 gemini-relay）"
+    switch: ["GPT审图", "api审图"]
+  gemini_agy:
+    label: Gemini AGY 内部
+    detail: "Neon（看图写词、P1 盲审 XHigh、P2/fix 持图双检 High）/ Hydrogen（Root/W1 调度与工具中继）经 invoke_subagent / swarm"
+    switch: ["Gemini自审"]
+  ext_aistudio:
+    label: AI Studio（外协）
+    detail: "ext_bridge pack-w2 / pack-w3 投喂 Google AI Studio 直看原片写词"
+    switch: ["AI Studio写提示词"]
+  gemini_official_video:
+    label: 官方 Gemini API（专责原生动态视频）
+    detail: "GEMINI_API_KEY 直连官方 Interactions + Files API（video_eye.py / gemini_api_adapter.py / gemini_video MCP）：纯 Gemini 4 V2 定型（L1/L2/L3 全锁 gemini-4-neon，默认 high、允许同链一致 medium、硬禁 low；V2 整集 L1 总根 2.5 FPS high + 星形 previous_interaction_id 吃满 95% 缓存 + 高动尾部补看；L4-2 锁 gemini-4-hydrogen 强制 high 分辨率 + medium 思考）；整集复用 file_uri，专责原生动态视频拆解与 L4-2 分屏精检，禁作静态审图"
+    switch: ["官方API拆片", "官方Gemini拆视频"]
+  gemini_relay_vision:
+    label: Gemini 中转 API（已弃用 · DEPRECATED）
+    detail: "已于 2026-12-05 正式弃用，所有静态审图统一切换至 GPT api 视觉通道（api_vision · gpt-6.3-astra）；仅保留 ID 供历史兼容，禁止新任务路由"
+    switch: []
+  ext_gemini_desktop:
+    label: Gemini 桌面端（外协）
+    detail: "ext_bridge pack-p1-audit / pack-p2-qc 图板投喂，每轮附件 ≤ 10"
+    switch: ["Gemini桌面端审图"]
+  agy_exclusive:
+    label: AGY 独占工具单步
+    detail: "image-generator / codex_image_bridge / gflow / libtv MCP，由 AGY 轻量路由代跑单步落盘后交回"
+    switch: []
+
+# L3 模式字典
+modes:
+  standard:
+    label: 标准模式
+    switch: ["视频复刻", "复刻主控", "主控开跑"]
+  ext:
+    label: 外协补充（0agy · 流派 A 16:9→9:16 / 流派 B 16:9→16:9 留空）
+    skill: video-recreation-ext-collab
+    switch: ["外协复刻", "零AGY复刻", "近零额度复刻", "ext_bridge", "历史片复刻", "16:9转9:16", "historical_9x16", "16:9复刻16:9", "ab_split_qc"]
+
+# 分流矩阵：program 先跑；llm.standard / llm.ext 为该模式下的默认通道；alt 为点名备选；forbid 为禁止通道
+lanes:
+  - id: P1-W1
+    stage: P1
+    states: [W1_COLAB_TRANSNET_SPLIT, P1_A_CUT_AND_BIBLE]
+    skill: video-recreation-p1
+    program: "cloud_pipeline.py Colab TransNet 切分 + ASR（零 SSH 优先）"
+    llm: {standard: gemini_agy, ext: program}
+    alt: []
+    forbid: [codex]
+    note: "仅调度；无写作判断"
+  - id: P1-W2
+    stage: P1
+    states: [W2_OPUS_BIBLE_AND_MODEL_LOCK]
+    skill: video-recreation-p1
+    program: "ext_bridge.py pack-w2（外协打包）"
+    llm: {standard: gemini_agy, ext: ext_aistudio}
+    alt: [gemini_official_video]
+    forbid: [api, codex, gemini_relay_vision]
+    note: "--profile historical_9x16 写词默认直走 gemini_official_video（hist-run · gemini-4-neon medium），严禁走 ext_aistudio 与 01/02_aistudio_* 模板；常规看片拆分写导演圣经与锁模：外协支持 AI Studio 或官方 Gemini API（同款原生 FPS+分辨率）；禁中转（无视频 FPS/分辨率上传）"
+  - id: P1-W3
+    stage: P1
+    states: [W3_MICRO_SCENE_PROMPTS_AND_AUDIT, P1_B_SCENE_DIRECT_WRITE]
+    skill: video-recreation-p1
+    program: "ext_bridge.py pack-w3 / validate-p1 / pack-p1-audit / merge-p1-audit"
+    llm: {standard: gemini_agy, ext: ext_aistudio}
+    review: {standard: gemini_agy, ext: api_vision}
+    alt: [gemini_official_video, ext_gemini_desktop]
+    forbid: [api, codex, gemini_relay_vision]
+    note: "--profile historical_9x16 写词默认直走 gemini_official_video（hist-run · gemini-4-neon medium），严禁走 ext_aistudio 与 01/02_aistudio_* 模板；常规写词走 AI Studio 或官方 Gemini API（原生 FPS+分辨率）；外协静态盲审默认走 GPT api 视觉通道（api_vision · gpt-6.3-astra，gemini-relay 已弃用），严禁用官方 API 审静态图，author != inspector"
+  - id: P1-W4
+    stage: P1
+    states: [W4_MERGE_TABLES_AND_ALIGNMENT]
+    skill: video-recreation-p1
+    program: "本地零额度确定性 W4 合稿（ext_bridge / p1_w4）+ stamp-visual-audit + 对齐终检"
+    llm: {standard: api, ext: program}
+    alt: [codex]
+    forbid: []
+    note: "程序产出三表后，仅剩判断/修稿才交 GPT"
+  - id: P2
+    stage: P2
+    states: [P2_PLAN_BATCHES, P2_RUN_BATCHES, P2_WAVE_GENERATION]
+    skill: video-recreation-p2
+    program: "batch_ops.py plan-batches / quota-reserve / save-unit / finalize + flow_image_runner.py"
+    llm: {standard: api, ext: program}
+    review: {standard: gemini_agy, ext: api_vision}
+    image_backend: [codex, local, flow]
+    alt: [codex, ext_gemini_desktop]
+    forbid: [gemini_official_video, gemini_relay_vision]
+    note: "生图后端三选一须先 ask_question；外协静态多图质检（4x 选优/历史片 9:16 首尾帧对比）默认走 GPT api 视觉通道（api_vision · gpt-6.3-astra，gemini-relay 已弃用）；禁官方 Gemini API 审静态图；local 生图走 agy_exclusive"
+  - id: P3
+    stage: P3
+    states: [P3_DELIVERY_VERIFY]
+    skill: video-recreation-p3
+    program: "batch_ops.py pack-delivery / check-delivery + Colab 心声旁白与配乐"
+    llm: {standard: api, ext: api}
+    alt: [codex]
+    forbid: []
+    note: "libtv MCP 由 AGY 单步中继"
+  - id: P4-0
+    stage: P3
+    states: [WAIT_HUMAN_VIDEO_DROP]
+    skill: flow-video-runner
+    program: "flow-video-runner 单飞锁分波生视频 + build-proxy-fcpxml"
+    llm: {standard: api, ext: api}
+    alt: [codex]
+    forbid: []
+    note: "gflow MCP 由 AGY 单步中继"
+  - id: P4A
+    stage: P4
+    states: [P4A_COLAB_VSR_AND_FCPXML]
+    skill: video-recreation-p4
+    program: "ab_split_qc.py（16:9→9:16 片段级 AB 分屏与 L4 质检）+ cloud_pipeline.py Colab 超分/换音色 + build-fcpxml"
+    llm: {standard: api, ext: api}
+    review: {standard: api_vision, ext: api_vision}
+    alt: [codex, gemini_official_video]
+    forbid: [gemini_relay_vision]
+    note: "historical_9x16 必过三级漏斗：L4-0（本地 ffprobe/OpenCV 硬检）→ L4-1（api_vision · gpt-6.3-astra）→ L4-2（官方 gemini_official_video · gemini-4-hydrogen 强制 high+medium 去音频）；gemini-relay 已弃用"
+  - id: P4B
+    stage: P4
+    states: [P4B_MASTER_VERIFY, WAIT_HUMAN_MASTER_REVIEW, ALL_DONE]
+    skill: video-recreation-p4
+    program: "phase4-verify-master / phase4-confirm-master（人工签字不变，可选附验 P4A 产出的 qc_summary.json）"
+    llm: {standard: api, ext: api}
+    alt: [codex]
+    forbid: [gemini_relay_vision]
+    note: "仅做最终母带技术规格门禁与人工回看两步封板（gemini-relay 已弃用）"
+  - id: fix
+    stage: null
+    states: []
+    skill: video-recreation-fix
+    program: "batch_ops.py 定位与归位"
+    llm: {standard: api, ext: program}
+    review: {standard: gemini_agy, ext: api_vision}
+    image_backend: [codex, local, flow]
+    alt: [codex, ext_gemini_desktop]
+    forbid: [gemini_official_video, gemini_relay_vision]
+    note: "重绘后端三选一须先 ask_question；外协视觉诊断与静态复检统一走 GPT api 视觉通道（api_vision · gpt-6.3-astra，gemini-relay 已弃用），禁官方 Gemini API 审静态图"

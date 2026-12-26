@@ -1,0 +1,37 @@
+id: ADR-0004
+title: "声音复刻与配音禁走本地 GPU 及 Colab 强释卡回收红线"
+status: superseded
+superseded_by: ADR-0011
+date: "2026-12-06"
+domain:
+  - media-runners
+  - video-recreation
+  - infra
+rule_summary: >-
+  未获用户明确要求“用本地模型/本地 GPU”前，严禁调用本机 GPU 跑声音复刻/TTS 模型，
+  且严禁在云端失败时静默降级本地；默认统一走 Colab 云端 GPU（P2 母本 VoxCPM 2 48kHz，
+  P3 心声/旁白默认 IndexTTS-2.5），作业结束在 try/finally 中强制清理 /tmp/rclone.conf 并 colab stop
+  核验 Active assignments: 0。
+why: >-
+  本地 GPU 显存与环境隔离成本高且极易静默产出劣化音质；Colab 不强制释卡会持续空烧算力配额并泄漏 rclone 凭据。
+invariants:
+  - "forbid_local_gpu_tts == true 且 forbid_silent_local_fallback == true"
+  - "Colab 任务必须具备 try/finally 强释卡与凭据清理"
+locks:
+  policy_keys:
+    - voice_and_gpu.forbid_local_gpu_tts
+    - voice_and_gpu.forbid_silent_local_fallback
+    - voice_and_gpu.colab_mandatory_release
+  files:
+    - governance/policies.yaml
+    - .agents/skills/colab-ssh-rclone/SKILL.md
+evidence:
+  retired_paths:
+    - ".agents/skills/colab-voice-dubbing/SKILL.md (已于 2026-12-19 经 ADR-0011 合并至 .agents/skills/voice-dubbing-studio/SKILL.md)"
+  code_references:
+    - "AGENTS.md (第1节 顶层绝对红线)"
+    - "~/.gemini/config/GEMINI.md (全局硬红线)"
+do_not_change_unless:
+  - "用户明确在特定任务或全局政策中授权开启本地 GPU 配音栈"
+  - "签署新 ADR（supersedes: ADR-0004）"
+supersedes: null
